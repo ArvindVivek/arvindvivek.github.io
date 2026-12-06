@@ -1,1 +1,820 @@
-{"wall":{"desktop":[],"mobile":[]},"thumbs":{}}
+{
+  "wall": {
+    "desktop": [
+      {
+        "slug": "simplecell",
+        "name": "SimpleCell",
+        "accent": "#38A1DB",
+        "cell": 0
+      },
+      {
+        "slug": "valvision",
+        "name": "ValVision",
+        "accent": "#FF4655",
+        "cell": 1
+      },
+      {
+        "slug": "mango",
+        "name": "Mango",
+        "accent": "#F59E0B",
+        "cell": 2
+      },
+      {
+        "slug": "day1",
+        "name": "Day 1",
+        "accent": "#14A6A0",
+        "cell": 3
+      },
+      {
+        "slug": "lumina",
+        "name": "Lumina",
+        "accent": "#E11D48",
+        "cell": 4
+      },
+      {
+        "slug": "mosaic",
+        "name": "Mosaic",
+        "accent": "#0F766E",
+        "cell": 5
+      },
+      {
+        "slug": "synapse",
+        "name": "Synapse",
+        "accent": "#592673",
+        "cell": 6
+      },
+      {
+        "slug": "strawberry",
+        "name": "Strawberry",
+        "accent": "#A3195B",
+        "cell": 7
+      },
+      {
+        "slug": "stilltrue",
+        "name": "StillTrue",
+        "accent": "#2563EB",
+        "cell": 8
+      },
+      {
+        "slug": "valkey-qnx",
+        "name": "Valkey for QNX",
+        "accent": "#0F172A",
+        "cell": 9
+      },
+      {
+        "slug": "loop",
+        "name": "Loop",
+        "accent": "#E8A33D",
+        "cell": 10
+      },
+      {
+        "slug": "simpleflow",
+        "name": "SimpleFlow",
+        "accent": "#7C3AED",
+        "cell": 11
+      },
+      {
+        "slug": "bridgegood-careers",
+        "name": "BRIDGEGOOD Careers",
+        "accent": "#EA580C",
+        "cell": 12
+      },
+      {
+        "slug": "autolabel",
+        "name": "AutoLabel",
+        "accent": "#32B34E",
+        "cell": 13
+      },
+      {
+        "slug": "ukiyoduels",
+        "name": "Ukiyo Duels",
+        "accent": "#D23A40",
+        "cell": 14
+      },
+      {
+        "slug": "ukiyo",
+        "name": "Ukiyo",
+        "accent": "#B8332A",
+        "cell": 15
+      },
+      {
+        "slug": "on-notice",
+        "name": "On Notice",
+        "accent": "#0F766E",
+        "cell": 16
+      },
+      {
+        "slug": "replug",
+        "name": "Replug",
+        "accent": "#16A34A",
+        "cell": 17
+      },
+      {
+        "slug": "rulesmith",
+        "name": "Rulesmith",
+        "accent": "#B45309",
+        "cell": 18
+      },
+      {
+        "slug": "platecard",
+        "name": "Platecard",
+        "accent": "#E11D48",
+        "cell": 19
+      },
+      {
+        "slug": "sayable",
+        "name": "Sayable",
+        "accent": "#0284C7",
+        "cell": 20
+      },
+      {
+        "slug": "budgetd",
+        "name": "Budgetd",
+        "accent": "#7C3AED",
+        "cell": 21
+      },
+      {
+        "slug": "ntoflame",
+        "name": "ntoflame",
+        "accent": "#EA580C",
+        "cell": 22
+      },
+      {
+        "slug": "overdraft",
+        "name": "Overdraft",
+        "accent": "#14B874",
+        "cell": 23
+      },
+      {
+        "slug": "thrifty",
+        "name": "Thrifty",
+        "accent": "#A3C614",
+        "cell": 24
+      },
+      {
+        "slug": "meridian",
+        "name": "Meridian",
+        "accent": "#8A9E1C",
+        "cell": 25
+      },
+      {
+        "slug": "drift",
+        "name": "Drift",
+        "accent": "#8A6328",
+        "cell": 26
+      },
+      {
+        "slug": "gridiron",
+        "name": "Gridiron",
+        "accent": "#FF4FDF",
+        "cell": 27
+      },
+      {
+        "slug": "nexus",
+        "name": "Nexus",
+        "accent": "#1F6F8B",
+        "cell": 28
+      },
+      {
+        "slug": "flow",
+        "name": "Flow",
+        "accent": "#4F46E5",
+        "cell": 29
+      },
+      {
+        "slug": "portfolio",
+        "name": "Portfolio",
+        "accent": "#B038C4",
+        "cell": 30
+      },
+      {
+        "slug": "appetiteai",
+        "name": "AppetiteAI",
+        "accent": "#27557F",
+        "cell": 31
+      },
+      {
+        "slug": "resumio",
+        "name": "Resumio",
+        "accent": "#0F5132",
+        "cell": 32
+      },
+      {
+        "slug": "flux",
+        "name": "Flux",
+        "accent": "#FF8800",
+        "cell": 33
+      },
+      {
+        "slug": "ledgewise",
+        "name": "Ledgewise",
+        "accent": "#6B4FA0",
+        "cell": 34
+      },
+      {
+        "slug": "playground",
+        "name": "Playground",
+        "accent": "#5B7CFF",
+        "cell": 35
+      },
+      {
+        "slug": "doppel",
+        "name": "Doppel",
+        "accent": "#7E8CFF",
+        "cell": 36
+      },
+      {
+        "slug": "whobot",
+        "name": "WhoBot",
+        "accent": "#22C3E0",
+        "cell": 37
+      },
+      {
+        "slug": "chessai",
+        "name": "ChessAI",
+        "accent": "#57963A",
+        "cell": 38
+      },
+      {
+        "slug": "blackjack",
+        "name": "Blackjack",
+        "accent": "#0E9F6E",
+        "cell": 39
+      },
+      {
+        "slug": "roulette",
+        "name": "Roulette",
+        "accent": "#0E9F6E",
+        "cell": 40
+      },
+      {
+        "slug": "upgrade",
+        "name": "Upgrade",
+        "accent": "#E0C25A",
+        "cell": 41
+      },
+      {
+        "slug": "simpletype",
+        "name": "SimpleType",
+        "accent": "#3F3F46",
+        "cell": 42
+      },
+      {
+        "slug": "thetiktokrefugee",
+        "name": "The TikTok Refugee",
+        "accent": "#DC2626",
+        "cell": 43
+      }
+    ],
+    "mobile": [
+      {
+        "slug": "simplecell",
+        "name": "SimpleCell",
+        "accent": "#38A1DB",
+        "cell": 0
+      },
+      {
+        "slug": "valvision",
+        "name": "ValVision",
+        "accent": "#FF4655",
+        "cell": 1
+      },
+      {
+        "slug": "mango",
+        "name": "Mango",
+        "accent": "#F59E0B",
+        "cell": 2
+      },
+      {
+        "slug": "day1",
+        "name": "Day 1",
+        "accent": "#14A6A0",
+        "cell": 3
+      },
+      {
+        "slug": "lumina",
+        "name": "Lumina",
+        "accent": "#E11D48",
+        "cell": 4
+      },
+      {
+        "slug": "mosaic",
+        "name": "Mosaic",
+        "accent": "#0F766E",
+        "cell": 5
+      },
+      {
+        "slug": "synapse",
+        "name": "Synapse",
+        "accent": "#592673",
+        "cell": 6
+      },
+      {
+        "slug": "strawberry",
+        "name": "Strawberry",
+        "accent": "#A3195B",
+        "cell": 7
+      },
+      {
+        "slug": "stilltrue",
+        "name": "StillTrue",
+        "accent": "#2563EB",
+        "cell": 8
+      },
+      {
+        "slug": "valkey-qnx",
+        "name": "Valkey for QNX",
+        "accent": "#0F172A",
+        "cell": 9
+      },
+      {
+        "slug": "loop",
+        "name": "Loop",
+        "accent": "#E8A33D",
+        "cell": 10
+      },
+      {
+        "slug": "simpleflow",
+        "name": "SimpleFlow",
+        "accent": "#7C3AED",
+        "cell": 11
+      },
+      {
+        "slug": "bridgegood-careers",
+        "name": "BRIDGEGOOD Careers",
+        "accent": "#EA580C",
+        "cell": 12
+      },
+      {
+        "slug": "autolabel",
+        "name": "AutoLabel",
+        "accent": "#32B34E",
+        "cell": 13
+      },
+      {
+        "slug": "ukiyoduels",
+        "name": "Ukiyo Duels",
+        "accent": "#D23A40",
+        "cell": 14
+      },
+      {
+        "slug": "ukiyo",
+        "name": "Ukiyo",
+        "accent": "#B8332A",
+        "cell": 15
+      },
+      {
+        "slug": "on-notice",
+        "name": "On Notice",
+        "accent": "#0F766E",
+        "cell": 16
+      },
+      {
+        "slug": "replug",
+        "name": "Replug",
+        "accent": "#16A34A",
+        "cell": 17
+      },
+      {
+        "slug": "rulesmith",
+        "name": "Rulesmith",
+        "accent": "#B45309",
+        "cell": 18
+      },
+      {
+        "slug": "platecard",
+        "name": "Platecard",
+        "accent": "#E11D48",
+        "cell": 19
+      },
+      {
+        "slug": "sayable",
+        "name": "Sayable",
+        "accent": "#0284C7",
+        "cell": 20
+      },
+      {
+        "slug": "budgetd",
+        "name": "Budgetd",
+        "accent": "#7C3AED",
+        "cell": 21
+      },
+      {
+        "slug": "ntoflame",
+        "name": "ntoflame",
+        "accent": "#EA580C",
+        "cell": 22
+      },
+      {
+        "slug": "overdraft",
+        "name": "Overdraft",
+        "accent": "#14B874",
+        "cell": 23
+      },
+      {
+        "slug": "thrifty",
+        "name": "Thrifty",
+        "accent": "#A3C614",
+        "cell": 24
+      },
+      {
+        "slug": "meridian",
+        "name": "Meridian",
+        "accent": "#8A9E1C",
+        "cell": 25
+      },
+      {
+        "slug": "drift",
+        "name": "Drift",
+        "accent": "#8A6328",
+        "cell": 26
+      },
+      {
+        "slug": "gridiron",
+        "name": "Gridiron",
+        "accent": "#FF4FDF",
+        "cell": 27
+      },
+      {
+        "slug": "nexus",
+        "name": "Nexus",
+        "accent": "#1F6F8B",
+        "cell": 28
+      },
+      {
+        "slug": "flow",
+        "name": "Flow",
+        "accent": "#4F46E5",
+        "cell": 29
+      },
+      {
+        "slug": "portfolio",
+        "name": "Portfolio",
+        "accent": "#B038C4",
+        "cell": 30
+      },
+      {
+        "slug": "appetiteai",
+        "name": "AppetiteAI",
+        "accent": "#27557F",
+        "cell": 31
+      }
+    ],
+    "atlas": {
+      "desktop": {
+        "src": "/wall/wall-48.webp",
+        "w": 2048,
+        "h": 1696,
+        "cellW": 340,
+        "cellH": 212,
+        "cols": 6
+      },
+      "mobile": {
+        "src": "/wall/wall-32.webp",
+        "w": 1024,
+        "h": 1280,
+        "cellW": 256,
+        "cellH": 160,
+        "cols": 4
+      }
+    }
+  },
+  "thumbs": {
+    "diploy": {
+      "src": "/thumbs/diploy.webp",
+      "alt": "Diploy, AI hiring software for the skilled trades",
+      "w": 640,
+      "h": 427
+    },
+    "simplecell": {
+      "src": "/thumbs/simplecell.webp",
+      "alt": "SimpleCell chat beside a script editor and data chart",
+      "w": 600,
+      "h": 338
+    },
+    "valvision": {
+      "src": "/thumbs/valvision.webp",
+      "alt": "ValVision detecting players and map positions in a Valorant clip",
+      "w": 640,
+      "h": 360
+    },
+    "mango": {
+      "src": "/thumbs/mango.webp",
+      "alt": "Mango clinical trial search for rare disease patients",
+      "w": 640,
+      "h": 329
+    },
+    "day1": {
+      "src": "/thumbs/day1.webp",
+      "alt": "The first slide of a deck",
+      "w": 640,
+      "h": 400
+    },
+    "lumina": {
+      "src": "/thumbs/lumina.webp",
+      "alt": "A match report: what won it and what to fix",
+      "w": 640,
+      "h": 400
+    },
+    "mosaic": {
+      "src": "/thumbs/mosaic.webp",
+      "alt": "A scouting report on Cloud9",
+      "w": 640,
+      "h": 400
+    },
+    "synapse": {
+      "src": "/thumbs/synapse.webp",
+      "alt": "Pick suggestions with the reason for each",
+      "w": 640,
+      "h": 400
+    },
+    "strawberry": {
+      "src": "/thumbs/strawberry.webp",
+      "alt": "Every email sorted by topic and urgency",
+      "w": 640,
+      "h": 400
+    },
+    "stilltrue": {
+      "src": "/thumbs/stilltrue.webp",
+      "alt": "StillTrue app banner",
+      "w": 640,
+      "h": 313
+    },
+    "valkey-qnx": {
+      "src": "/thumbs/valkey-qnx.webp",
+      "alt": "Valkey running on QNX 8.0",
+      "w": 640,
+      "h": 360
+    },
+    "loop": {
+      "src": "/thumbs/loop.webp",
+      "alt": "Two pointers, animated step by step",
+      "w": 640,
+      "h": 400
+    },
+    "hanoot": {
+      "src": "/thumbs/hanoot.webp",
+      "alt": "A day out planned stop by stop, with a photo of every place",
+      "w": 640,
+      "h": 1390
+    },
+    "simpleflow": {
+      "src": "/thumbs/simpleflow.webp",
+      "alt": "SimpleFlow engagement readout from brain-wave data",
+      "w": 640,
+      "h": 487
+    },
+    "bridgegood-careers": {
+      "src": "/thumbs/bridgegood-careers.webp",
+      "alt": "BRIDGEGOOD Careers role matches for a design student",
+      "w": 512,
+      "h": 320
+    },
+    "autolabel": {
+      "src": "/thumbs/autolabel.webp",
+      "alt": "Boxes drawn on a busy street, ready to check",
+      "w": 640,
+      "h": 400
+    },
+    "ukiyoduels": {
+      "src": "/thumbs/ukiyoduels.webp",
+      "alt": "Pick a card each turn; both of you see every hand",
+      "w": 640,
+      "h": 400
+    },
+    "ukiyo": {
+      "src": "/thumbs/ukiyo.webp",
+      "alt": "The final fight: both fighters roll a critical hit",
+      "w": 640,
+      "h": 400
+    },
+    "pass-muster": {
+      "src": "/thumbs/pass-muster.webp",
+      "alt": "Pass Muster NIST 800-171 score board",
+      "w": 640,
+      "h": 834
+    },
+    "on-notice": {
+      "src": "/thumbs/on-notice.webp",
+      "alt": "On Notice flagged support requests with day-zero dates",
+      "w": 640,
+      "h": 463
+    },
+    "why-red": {
+      "src": "/thumbs/why-red.webp",
+      "alt": "Why Red root cause for a failing build",
+      "w": 640,
+      "h": 752
+    },
+    "replug": {
+      "src": "/thumbs/replug.webp",
+      "alt": "Replug EV charging retry planner on QNX",
+      "w": 640,
+      "h": 360
+    },
+    "rulesmith": {
+      "src": "/thumbs/rulesmith.webp",
+      "alt": "Rulesmith timing rules to a C monitor on QNX",
+      "w": 640,
+      "h": 360
+    },
+    "platecard": {
+      "src": "/thumbs/platecard.webp",
+      "alt": "Platecard allergy menu reader on iPhone",
+      "w": 640,
+      "h": 427
+    },
+    "sayable": {
+      "src": "/thumbs/sayable.webp",
+      "alt": "Sayable naming unlabeled buttons on a bank toolbar",
+      "w": 640,
+      "h": 400
+    },
+    "budgetd": {
+      "src": "/thumbs/budgetd.webp",
+      "alt": "Budgetd CPU budget caps for QNX 8.0",
+      "w": 640,
+      "h": 360
+    },
+    "ntoflame": {
+      "src": "/thumbs/ntoflame.webp",
+      "alt": "ntoflame flame graphs for QNX 8.0",
+      "w": 640,
+      "h": 360
+    },
+    "overdraft": {
+      "src": "/thumbs/overdraft.webp",
+      "alt": "Bidding on the big screen: Jordan leads at $3",
+      "w": 640,
+      "h": 400
+    },
+    "thrifty": {
+      "src": "/thumbs/thrifty.webp",
+      "alt": "Things fall from the shelves; steer your cart",
+      "w": 640,
+      "h": 400
+    },
+    "meridian": {
+      "src": "/thumbs/meridian.webp",
+      "alt": "How the paper fleet is doing, in plain words",
+      "w": 640,
+      "h": 400
+    },
+    "drift": {
+      "src": "/thumbs/drift.webp",
+      "alt": "Carry and basis across venues, measured",
+      "w": 640,
+      "h": 400
+    },
+    "gridiron": {
+      "src": "/thumbs/gridiron.webp",
+      "alt": "A live draft room with advice",
+      "w": 640,
+      "h": 400
+    },
+    "nexus": {
+      "src": "/thumbs/nexus.webp",
+      "alt": "Projects, notes and markets on one page",
+      "w": 640,
+      "h": 400
+    },
+    "flow": {
+      "src": "/thumbs/flow.webp",
+      "alt": "A draggable timeline of every project",
+      "w": 640,
+      "h": 400
+    },
+    "portfolio": {
+      "src": "/thumbs/portfolio.webp",
+      "alt": "A clean public profile to share",
+      "w": 640,
+      "h": 400
+    },
+    "appetiteai": {
+      "src": "/thumbs/appetiteai.webp",
+      "alt": "Ask which carriers write a class of business",
+      "w": 640,
+      "h": 400
+    },
+    "resumio": {
+      "src": "/thumbs/resumio.webp",
+      "alt": "A clean one-page resume from messy notes",
+      "w": 640,
+      "h": 400
+    },
+    "flux": {
+      "src": "/thumbs/flux.webp",
+      "alt": "A beat on the 16-step grid",
+      "w": 640,
+      "h": 400
+    },
+    "ledgewise": {
+      "src": "/thumbs/ledgewise.webp",
+      "alt": "Every answer explained, right or wrong",
+      "w": 640,
+      "h": 400
+    },
+    "playground": {
+      "src": "/thumbs/playground.webp",
+      "alt": "Everyone's card on the big screen while they play",
+      "w": 640,
+      "h": 400
+    },
+    "doppel": {
+      "src": "/thumbs/doppel.webp",
+      "alt": "Pick anyone in the server and their Doppel answers in their style",
+      "w": 640,
+      "h": 400
+    },
+    "whobot": {
+      "src": "/thumbs/whobot.webp",
+      "alt": "Guess right and the point is yours",
+      "w": 640,
+      "h": 400
+    },
+    "chessai": {
+      "src": "/thumbs/chessai.webp",
+      "alt": "A game against the bot, with every move graded",
+      "w": 640,
+      "h": 400
+    },
+    "smartmenu": {
+      "src": "/thumbs/smartmenu.webp",
+      "alt": "A Japanese menu, every dish explained",
+      "w": 640,
+      "h": 1390
+    },
+    "titan": {
+      "src": "/thumbs/titan.webp",
+      "alt": "Log a set in a tap, with the rest timer running",
+      "w": 640,
+      "h": 1390
+    },
+    "cosmiq": {
+      "src": "/thumbs/cosmiq.webp",
+      "alt": "Today's card, drawn and explained",
+      "w": 640,
+      "h": 1390
+    },
+    "undertone": {
+      "src": "/thumbs/undertone.webp",
+      "alt": "The feeling of a whole playlist in one line",
+      "w": 640,
+      "h": 1390
+    },
+    "anagrid": {
+      "src": "/thumbs/anagrid.webp",
+      "alt": "Swap letters until every row spells a word",
+      "w": 640,
+      "h": 1390
+    },
+    "blackjackpro": {
+      "src": "/thumbs/blackjackpro.webp",
+      "alt": "Every decision graded, with the better play explained",
+      "w": 640,
+      "h": 1390
+    },
+    "blackjack": {
+      "src": "/thumbs/blackjack.webp",
+      "alt": "Your turn, with the best play shown",
+      "w": 640,
+      "h": 400
+    },
+    "roulette": {
+      "src": "/thumbs/roulette.webp",
+      "alt": "A winning spin, paid out",
+      "w": 640,
+      "h": 400
+    },
+    "upgrade": {
+      "src": "/thumbs/upgrade.webp",
+      "alt": "Fights where the odds are shown on every move",
+      "w": 640,
+      "h": 400
+    },
+    "simpletype": {
+      "src": "/thumbs/simpletype.webp",
+      "alt": "Typed by resting, then gently corrected",
+      "w": 640,
+      "h": 400
+    },
+    "thetiktokrefugee": {
+      "src": "/thumbs/thetiktokrefugee.webp",
+      "alt": "Three Chinese names and what they mean",
+      "w": 640,
+      "h": 400
+    },
+    "ketchup": {
+      "src": "/thumbs/ketchup.webp",
+      "alt": "Ketchup group chat summary cards",
+      "w": 333,
+      "h": 222
+    },
+    "styleai": {
+      "src": "/thumbs/styleai.webp",
+      "alt": "StyleAI logo",
+      "w": 640,
+      "h": 480
+    }
+  }
+}
