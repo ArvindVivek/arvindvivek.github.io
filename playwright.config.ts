@@ -1,15 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// E2E runs against the real static export (what GitHub Pages serves), not the dev server.
+// The gate runs e2e against the real static export (what GitHub Pages serves).
+// Builder agents may point at their own dev server with PW_BASE_URL=http://localhost:<port>.
+const external = process.env.PW_BASE_URL;
+
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 45_000,
-  use: { baseURL: "http://localhost:3778" },
-  webServer: {
-    command: "npx serve out -l 3778",
-    url: "http://localhost:3778",
-    reuseExistingServer: true,
-  },
+  use: { baseURL: external ?? "http://localhost:3778" },
+  webServer: external
+    ? undefined
+    : { command: "npx serve out -l 3778", url: "http://localhost:3778", reuseExistingServer: true },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
     { name: "mobile", use: { ...devices["iPhone 15"], browserName: "chromium" } },
