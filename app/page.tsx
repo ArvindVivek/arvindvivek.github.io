@@ -26,6 +26,7 @@ import EducationRoom from "@/components/rooms/EducationRoom";
 import ToolsRoom from "@/components/rooms/ToolsRoom";
 import BeyondRoom from "@/components/rooms/BeyondRoom";
 import ExitRoom from "@/components/rooms/ExitRoom";
+import RoomLights from "@/components/system/RoomLights";
 
 export default function Home() {
   const profile = getProfile();
@@ -51,6 +52,7 @@ export default function Home() {
       <ToolsRoom groups={getSkills()} />
       <BeyondRoom volunteer={getVolunteer()} languages={profile.languages} />
       <ExitRoom profile={profile} wall={wall} />
+      <RoomLights />
     </>
   );
 }

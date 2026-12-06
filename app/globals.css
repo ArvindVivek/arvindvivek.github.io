@@ -140,3 +140,62 @@ html.lenis, html.lenis body { height: auto; }
   :root { transition: none; }
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+/* Room lights (components/system/RoomLights.tsx). With the lights on, each home-page room waits in
+   the dark until the visitor walks in: a warm dark scrim over the room (feathered at the top so the
+   lit room above bleeds into it) and dimmer frames. On entry the scrim flickers like a fluorescent
+   tube catching, a faint warm bloom spills from the ceiling, and the frames light in sequence.
+   Only JS adds html.rooms-armed (never under reduced motion), so no-JS visitors see every room lit.
+   The scrim is a pointer-events-none overlay: text stays in the DOM, readable and clickable. */
+html.rooms-armed[data-lights="on"] .room[data-room]:not(#contact):not([data-room-lit="on"])::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  /* Warm brown-black, not neutral: over the cream wall a neutral dark mixes to flat gray. */
+  background: linear-gradient(to bottom, rgb(34 22 10 / .64), rgb(18 12 6 / .72) min(70vh, 640px));
+  mask-image: linear-gradient(to bottom, transparent, #000 min(22vh, 200px));
+}
+html.rooms-armed[data-lights="on"] .room[data-room]:not(#contact):not([data-room-lit]) .av-frame {
+  filter: brightness(.6) saturate(.75);
+}
+/* 650ms: three quick pulses in the first 350ms (FLICKER_MS), then a 300ms fade to fully lit. */
+html.rooms-armed[data-lights="on"] .room[data-room-lit="flicker"]::before {
+  animation: room-flicker 650ms linear forwards;
+}
+html.rooms-armed[data-lights="on"] .room[data-room-lit="flicker"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(60vh, 520px);
+  z-index: 41;
+  pointer-events: none;
+  background: radial-gradient(ellipse 55% 75% at 50% 0%, rgb(255 226 176 / .3), transparent 70%);
+  opacity: 0;
+  animation: room-bloom 1000ms var(--ease-out) forwards;
+}
+/* Each frame starts dim and brightens; the delay (set by RoomLights) staggers them in order. */
+html.rooms-armed[data-lights="on"] .room[data-room-lit="flicker"] .av-frame {
+  animation: room-frame-on 300ms var(--ease-out) var(--room-frame-delay, 350ms) backwards;
+}
+@keyframes room-flicker {
+  0% { opacity: 1; }
+  6% { opacity: .15; }
+  11% { opacity: .95; }
+  19% { opacity: .1; }
+  25% { opacity: .85; }
+  34% { opacity: .05; }
+  42% { opacity: .5; }
+  54% { opacity: .3; }
+  100% { opacity: 0; }
+}
+@keyframes room-bloom {
+  0%, 30% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes room-frame-on {
+  from { filter: brightness(.6) saturate(.75); }
+  to { filter: brightness(1) saturate(1); }
+}
