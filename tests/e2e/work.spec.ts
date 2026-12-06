@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGE = "/preview-c/"; // re-point to "/" at integration
+const PAGE = "/";
 const R = fileURLToPath(new URL("../..", import.meta.url));
 const projects = JSON.parse(readFileSync(join(R, "content/projects.json"), "utf8")) as {
   slug: string;

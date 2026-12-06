@@ -41,10 +41,10 @@ test.describe("Lobby", () => {
     expect(errors).toEqual([]);
   });
 
-  test("the placeholder switch fires the same sequence", async ({ page }) => {
+  test("the lobby light switch fires the same sequence", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-lights", "off");
-    await page.getByTestId("placeholder-switch").click();
+    await page.locator("#lobby").getByRole("button", { name: "Lights off" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-lights", "on");
     await expect(page.locator("[data-lobby-stage]")).toHaveAttribute("data-phase", "lit", { timeout: 5000 });
   });
@@ -54,7 +54,8 @@ test.describe("Lobby", () => {
     const page = await ctx.newPage();
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-lights", "on");
-    await expect(page.locator("[data-wall-static]")).toHaveCount(1);
+    // Scoped to the lobby: the Contact room reuses the static wall too.
+    await expect(page.locator("#lobby [data-wall-static]")).toHaveCount(1);
     await expect(page.locator("[data-lobby-stage]")).toHaveAttribute("data-phase", "lit");
     await page.waitForTimeout(800);
     await expect(page.locator("canvas")).toHaveCount(0);

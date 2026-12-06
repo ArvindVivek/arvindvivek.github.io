@@ -43,7 +43,7 @@ function MedalButton({ award, index, onOpen }: { award: AwardView; index: number
   };
 
   return (
-    <li ref={ref} className="flex flex-col items-center text-center">
+    <li ref={ref} className="flex min-w-0 flex-col items-center text-center">
       <button
         type="button"
         onClick={() => onOpen(award)}
@@ -70,10 +70,10 @@ function MedalButton({ award, index, onOpen }: { award: AwardView; index: number
             />
           </span>
         </Tilt>
-        <span className="line-clamp-2 min-h-[2.6em] text-[15px] font-semibold leading-[1.3] text-ink max-md:text-[13px]">
+        <span className="line-clamp-2 min-h-[2.6em] max-w-full [overflow-wrap:anywhere] text-[15px] font-semibold leading-[1.3] text-ink max-md:text-[13px]">
           {award.title}
         </span>
-        <span className="line-clamp-2 -mt-1 font-mono text-[12px] leading-4 tracking-[.04em] text-ink-3 md:uppercase md:tracking-[.08em]">{award.event}</span>
+        <span className="line-clamp-2 -mt-1 max-w-full font-mono [overflow-wrap:anywhere] text-[12px] leading-4 tracking-[.04em] text-ink-3 md:uppercase md:tracking-[.08em]">{award.event}</span>
       </button>
     </li>
   );

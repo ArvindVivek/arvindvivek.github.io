@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 
-const PAGE = "/preview-e/"; // re-point to "/" at integration
+const PAGE = "/";
 const R = fileURLToPath(new URL("../..", import.meta.url));
 const awards = JSON.parse(readFileSync(join(R, "content/awards.json"), "utf8")) as { category: string }[];
 const certs = JSON.parse(readFileSync(join(R, "content/certifications.json"), "utf8")) as {

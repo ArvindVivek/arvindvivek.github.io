@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // Orchestrator: re-point to "/" at integration.
-const PAGE = "/preview-d/";
+const PAGE = "/";
 
 function collectErrors(page: Page) {
   const errors: string[] = [];
