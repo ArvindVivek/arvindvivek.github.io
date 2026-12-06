@@ -1,4 +1,5 @@
-// 404: night style (DESIGN.md §5). The .night class re-themes this wrapper even when the page lights are on.
+// 404: night style (DESIGN.md §5). The .night class re-themes this wrapper even when the page lights are on;
+// data-scene="night" tells the Nav to wear night tokens while it sits over this page.
 import type { Metadata } from "next";
 import { ArrowLeft, LayoutGrid } from "lucide-react";
 import LinkButton from "@/components/ui/LinkButton";
@@ -7,7 +8,7 @@ export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <div className="night relative isolate flex min-h-svh items-center overflow-hidden bg-wall text-ink">
+    <div data-scene="night" className="night relative isolate flex min-h-svh items-center overflow-hidden bg-wall text-ink">
       {/* One cold beam from above, like a single light left on. */}
       <div
         aria-hidden

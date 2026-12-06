@@ -10,11 +10,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { registerGsap } from "@/lib/motion";
 
 const KIT_CSS = `
-.av-frame-img { transition: filter 420ms var(--ease-out), scale 900ms var(--ease-out); }
-[data-lights="off"] .av-frame-img { filter: brightness(.6) saturate(.85); }
-[data-lights="off"] .av-frame:hover .av-frame-img,
-[data-lights="off"] .av-frame:focus-visible .av-frame-img,
-[data-lights="off"] .av-frame:focus-within .av-frame-img { filter: none; }
+.av-frame-img { transition: scale 900ms var(--ease-out); }
 .av-frame:hover .av-frame-img { scale: 1.02; }
 @media (prefers-reduced-motion: reduce) { .av-frame:hover .av-frame-img { scale: 1; } }
 `;

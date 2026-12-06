@@ -53,11 +53,55 @@ function useCurrentRoom(enabled: boolean): RoomId | null {
   return enabled ? current : null;
 }
 
+/** Which fixed chrome sits over a night-only scene, so it can wear night tokens too. */
+interface NightUnder {
+  bar: boolean;
+  rail: boolean;
+  menu: boolean;
+}
+const DAY: NightUnder = { bar: false, rail: false, menu: false };
+
+/**
+ * Night-only scenes (the Contact room, the 404) carry `data-scene="night"` and stay dark whatever
+ * the lights say. Checks, per scroll frame, whether one sits under the top bar (its 28px center
+ * line), the rail (viewport center) or the mobile Menu button (44px above the bottom edge).
+ */
+function useNightUnder(): NightUnder {
+  const [night, setNight] = useState<NightUnder>(DAY);
+  const pathname = usePathname();
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene="night"]')].map((s) => s.getBoundingClientRect());
+      const over = (y: number) => scenes.some((r) => r.top <= y && r.bottom > y);
+      const h = window.innerHeight;
+      const next = { bar: over(28), rail: over(h / 2), menu: over(h - 44) };
+      setNight((prev) => (prev.bar === next.bar && prev.rail === next.rail && prev.menu === next.menu ? prev : next));
+    };
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [pathname]);
+  return night;
+}
+
 export default function Nav() {
   const pathname = usePathname();
   const onHome = pathname === "/";
-  const showRail = !pathname.startsWith("/work");
+  // The rail lists the home page's rooms, so it only shows where those rooms hang: the home page,
+  // and /kit/ (the system kit carries one section per room id).
+  const showRail = onHome || pathname.startsWith("/kit");
   const current = useCurrentRoom(showRail);
+  const night = useNightUnder();
   const [sound, setSound] = useSound();
   const [sheet, setSheet] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -91,6 +135,7 @@ export default function Nav() {
         className={clsx(
           "fixed inset-x-0 top-0 z-[var(--z-nav)] h-14 transition-[background-color,border-color,backdrop-filter] duration-[420ms]",
           scrolled ? "border-b border-line bg-wall/80 backdrop-blur-md" : "border-b border-transparent",
+          night.bar && "night",
         )}
       >
         <nav aria-label="Site" className="container-x flex h-full items-center justify-between gap-3">
@@ -140,7 +185,7 @@ export default function Nav() {
       {showRail && (
         <nav
           aria-label="Rooms"
-          className="fixed right-2 top-1/2 z-[var(--z-nav)] hidden -translate-y-1/2 lg:block"
+          className={clsx("fixed right-2 top-1/2 z-[var(--z-nav)] hidden -translate-y-1/2 lg:block", night.rail && "night")}
         >
           <ol className="flex flex-col gap-0.5 rounded-full border border-line/70 bg-wall/70 px-1 py-2 backdrop-blur-sm">
             {ROOMS.map((r) => {
@@ -179,11 +224,15 @@ export default function Nav() {
         type="button"
         onClick={() => setSheet(true)}
         aria-haspopup="dialog"
-        aria-expanded={sheet}
-        className="fixed bottom-5 right-5 z-[var(--z-nav)] inline-flex h-12 items-center gap-2 rounded-full bg-ink px-5 text-[15px] font-semibold text-wall shadow-[0_10px_30px_-10px_rgb(0_0_0/.5)] lg:hidden"
+        aria-label="Menu"
+        title="Menu"
+        className={clsx(
+          // A compact solid disc in the corner: small enough not to sit over a line of body text.
+          "fixed bottom-4 right-4 z-[var(--z-nav)] grid size-11 place-items-center rounded-full bg-ink text-wall ring-1 ring-wall/40 shadow-[0_8px_24px_-8px_rgb(0_0_0/.55)] lg:hidden",
+          night.menu && "night",
+        )}
       >
-        <Menu size={18} aria-hidden />
-        Menu
+        <Menu size={20} aria-hidden />
       </button>
 
       <Dialog open={sheet} onClose={() => setSheet(false)} label="Menu" variant="sheet">

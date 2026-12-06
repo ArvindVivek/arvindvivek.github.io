@@ -22,6 +22,7 @@ export default function ExitRoom({ profile, wall }: ExitRoomProps) {
       aria-labelledby="contact-title"
       data-room="11"
       data-lights="off"
+      data-scene="night"
       className="room night relative isolate flex min-h-svh flex-col overflow-hidden bg-wall text-ink"
       style={{ paddingBlock: "var(--room-pad) 0" }}
     >

@@ -27,7 +27,7 @@ export default function LogoPlaque({ src, name, size = "md", shape = "square", c
     <span
       className={clsx(
         "inline-flex shrink-0 items-center justify-center overflow-hidden border border-[#E4DFD3] bg-[#FBFAF6] shadow-[0_1px_0_rgb(20_19_17/.06),0_8px_18px_-12px_rgb(20_19_17/.4)]",
-        "in-data-[lights=off]:border-transparent in-data-[lights=off]:shadow-[0_0_0_1px_rgb(255_255_255/.04)]",
+        "in-data-[lights=off]:border-transparent in-data-[lights=off]:bg-[#E6E0D3] in-data-[lights=off]:shadow-[0_0_0_1px_rgb(255_255_255/.04)]",
         size === "sm" ? "rounded-[8px]" : "rounded-[12px]",
         className,
       )}

@@ -46,7 +46,8 @@ export default function GeneratedCover({ name, accent, kindLabel, ratio = "16/10
     <div
       role="img"
       aria-label={kindLabel ? `${name}, ${kindLabel.toLowerCase()}` : name}
-      className={clsx("@container relative isolate overflow-hidden", ratio === "auto" ? "h-full w-full" : "w-full", className)}
+      // av-cover: the night vignette in globals.css, shared with framed art.
+      className={clsx("av-cover @container relative isolate overflow-hidden", ratio === "auto" ? "h-full w-full" : "w-full", className)}
       style={{
         aspectRatio: ratio === "auto" ? undefined : ratio,
         color: ink,

@@ -51,9 +51,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-// Runs before first paint: the home page opens in the dark (lights off) unless the visitor prefers
-// reduced motion or has already scrolled past the lobby. Every other route opens with lights on.
-const PRE_PAINT = `(function(){try{var d=document.documentElement;var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(location.pathname==='/'&&!rm&&window.scrollY<window.innerHeight*0.5){d.dataset.lights='off';}}catch(e){}})();`;
+// Runs before first paint, so the page never flashes the wrong mode. Mirrors initialLights() in
+// lib/lights.ts (same "av-lights" sessionStorage key): the home page opens in the dark unless the
+// visitor prefers reduced motion, reloaded past the lobby, or turned the lights on this session.
+// Every other route opens lit unless the visitor turned the lights off this session.
+const PRE_PAINT = `(function(){try{var d=document.documentElement;var s=null;try{s=sessionStorage.getItem('av-lights');}catch(e){}var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;var off=location.pathname==='/'?(!rm&&s!=='on'&&window.scrollY<window.innerHeight*0.5):s==='off';if(off){d.dataset.lights='off';}}catch(e){}})();`;
 
 const jsonLd = {
   "@context": "https://schema.org",

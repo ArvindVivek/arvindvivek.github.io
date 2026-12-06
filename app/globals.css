@@ -111,6 +111,26 @@ body {
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
+/* Framed art at night (DESIGN.md §2): a dark edge vignette, as if one spotlight hits the middle of
+   the frame. The center keeps full color, so pale covers never turn flat gray and read as disabled.
+   Covers drawn outside a frame (GeneratedCover on /kit/) get the same treatment; inside a frame the
+   frame's own vignette covers them, so theirs is skipped. Hover or focus brings the room light back. */
+.av-frame::after,
+.av-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(ellipse 80% 80% at 50% 50%, transparent 52%, rgb(11 10 9 / .5) 100%);
+  box-shadow: inset 0 0 36px 4px rgb(11 10 9 / .45);
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
+}
+.av-frame .av-cover::after { content: none; }
+[data-lights="off"] :is(.av-frame, .av-cover)::after { opacity: 1; }
+[data-lights="off"] :is(.av-frame:hover, .av-frame:focus-visible, .av-frame:focus-within)::after { opacity: .35; }
+
 /* Lenis */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }

@@ -1,5 +1,6 @@
 "use client";
-// Framed work image (DESIGN.md §2): lit shadow by day; dimmed with a hairline at night until hover/focus.
+// Framed work image (DESIGN.md §2): lit shadow by day; a hairline and a dark edge vignette at night
+// (.av-frame::after in globals.css), which fades back on hover/focus. The center keeps full color.
 import clsx from "clsx";
 import type { CSSProperties } from "react";
 import type { FrameProps } from "@/lib/contracts";
