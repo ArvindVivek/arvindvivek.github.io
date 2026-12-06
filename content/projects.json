@@ -1,0 +1,4455 @@
+[
+  {
+    "id": "diploy",
+    "slug": "diploy",
+    "name": "Diploy",
+    "tagline": "AI hiring software for the skilled trades.",
+    "description": "Diploy builds AI hiring tools for skilled-trades employers: interview notes, scorecards a recruiter confirms, and a recruiter assistant that drafts outreach and follow-ups. A human approves every action the AI proposes.",
+    "year": 2025,
+    "start": "2025-08",
+    "end": null,
+    "kind": "company",
+    "status": "in-progress",
+    "role": "Co-Founder and CTO",
+    "stack": [
+      "TypeScript",
+      "Next.js",
+      "Python",
+      "LLM agents",
+      "Evals"
+    ],
+    "highlights": [
+      "Interview-notes product built end to end and live in 35 days",
+      "Recruiter assistant with 17 tools and 5 background agents, built in 4 days",
+      "AI changes gated by 23 evals and a 5% shadow test"
+    ],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Website",
+        "href": "https://www.diploy.io",
+        "kind": "live"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/diploy/og-image.webp",
+      "alt": "Diploy, AI hiring software for the skilled trades",
+      "w": 1536,
+      "h": 1024
+    },
+    "gallery": [],
+    "accent": "#4F6BED",
+    "featured": true,
+    "rank": 1,
+    "icon": {
+      "src": "/media/projects/diploy/icon.png",
+      "alt": "Diploy app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "simplecell",
+    "slug": "simplecell",
+    "name": "SimpleCell",
+    "tagline": "Bioinformatics analysis from plain-English requests.",
+    "description": "SimpleCell is an LLM agent platform that turns natural-language prompts into bioinformatics analysis workflows for academic research teams. It cut analysis effort by 60 percent for UC Berkeley and UCSF labs.",
+    "year": 2024,
+    "start": "2024-01",
+    "end": "2024-11",
+    "kind": "company",
+    "status": "archived",
+    "role": "Co-Founder and CTO",
+    "stack": [
+      "GPT-4-turbo",
+      "Assistants API",
+      "FastAPI",
+      "Next.js",
+      "Python"
+    ],
+    "highlights": [
+      "$145K pre-seed from Forum Ventures",
+      "2nd at Berkeley SCET Collider Cup XIV, 3rd at General Catalyst x Berkeley",
+      "Analysis effort cut by 60% for UC Berkeley and UCSF labs"
+    ],
+    "award": "2nd Place, UC Berkeley SCET Collider Cup XIV",
+    "hackathon": null,
+    "links": [],
+    "cover": {
+      "src": "/media/projects/simplecell/demo-1.webp",
+      "alt": "SimpleCell chat beside a script editor and data chart",
+      "w": 600,
+      "h": 338
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/simplecell/demo-2.webp",
+        "alt": "SimpleCell chat and live data visualizer",
+        "w": 600,
+        "h": 338
+      }
+    ],
+    "accent": "#38A1DB",
+    "featured": true,
+    "rank": 2,
+    "icon": {
+      "src": "/media/projects/simplecell/icon.png",
+      "alt": "SimpleCell app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "valvision",
+    "slug": "valvision",
+    "name": "ValVision",
+    "tagline": "AI Valorant coaching from your own gameplay.",
+    "description": "ValVision signs players in with Riot OAuth and feeds their match data through 33 rank-specific ML models. A custom-trained YOLO11 vision model reads gameplay video to coach every round.",
+    "year": 2025,
+    "start": null,
+    "end": null,
+    "kind": "product",
+    "status": "in-progress",
+    "role": "Builder",
+    "stack": [
+      "Next.js",
+      "Python",
+      "YOLO11",
+      "Riot Games API",
+      "Computer vision"
+    ],
+    "highlights": [
+      "33 rank-specific ML models",
+      "Custom YOLO11 vision model with 210 detection classes"
+    ],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live site",
+        "href": "https://valvision.vercel.app",
+        "kind": "live"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/valvision/vod-analysis-1.webp",
+      "alt": "ValVision detecting players and map positions in a Valorant clip",
+      "w": 1600,
+      "h": 900
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/valvision/vod-analysis-2.webp",
+        "alt": "ValVision detections on a second moment of the same clip",
+        "w": 1600,
+        "h": 900
+      }
+    ],
+    "accent": "#FF4655",
+    "featured": true,
+    "rank": 3,
+    "icon": {
+      "src": "/media/projects/valvision/icon.png",
+      "alt": "ValVision app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "mango",
+    "slug": "mango",
+    "name": "Mango",
+    "tagline": "Rare disease patients find the right clinical trials.",
+    "description": "Mango helps rare disease patients search for and access clinical trials that fit them. It also helps early-stage biotech companies find and recruit trial patients at lower cost.",
+    "year": 2024,
+    "start": "2024-12",
+    "end": "2024-12",
+    "kind": "hackathon",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "TypeScript",
+      "AI agents"
+    ],
+    "highlights": [
+      "1st place at Open Source AI Hackathon #12 (AI Agents)"
+    ],
+    "award": "1st Place, Open Source AI Hackathon #12",
+    "hackathon": {
+      "event": "Open Source AI Hackathon #12: AI Agents",
+      "date": "2024-12",
+      "result": "1st place",
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/mango",
+        "kind": "repo"
+      },
+      {
+        "label": "Pitch deck",
+        "href": "https://www.figma.com/deck/MekANrCYvVNWJm9EBOx0vd/MSFT-Hackathon-Dec-2024?node-id=1-447&viewport=-86%2C-65%2C0.51&t=sNIEZsXZP9mSWCpF-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/mango/screen-1.webp",
+      "alt": "Mango clinical trial search for rare disease patients",
+      "w": 1600,
+      "h": 823
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/mango/screen-2.webp",
+        "alt": "Mango matching a patient profile to trials",
+        "w": 1600,
+        "h": 872
+      },
+      {
+        "src": "/media/projects/mango/screen-3.webp",
+        "alt": "Mango trial details and eligibility",
+        "w": 1600,
+        "h": 849
+      }
+    ],
+    "accent": "#F59E0B",
+    "featured": true,
+    "rank": 4
+  },
+  {
+    "id": "day1",
+    "slug": "day1",
+    "name": "Day 1",
+    "tagline": "Understand any codebase in five minutes.",
+    "description": "Paste a public GitHub repo and Day 1 makes a short slide deck: what it does, how it's organized, where to start.",
+    "year": 2025,
+    "start": "2025-01",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "highlights": [],
+    "award": "1st Place, Amazon Q Internal Developer Hackathon",
+    "hackathon": {
+      "event": "Amazon Q Internal Developer Hackathon",
+      "date": "2025-01",
+      "result": "1st place",
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://day1-pearl-eta.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/day1",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/day1/mac-02-example-deck-1600.webp",
+      "alt": "The first slide of a deck",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/day1/mac-05-code-map-1600.webp",
+        "alt": "How the code is organized",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/day1/iphone-04-at-a-glance-800.webp",
+        "alt": "A repo at a glance",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/day1/iphone-01-home-800.webp",
+        "alt": "Day 1 on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#14A6A0",
+    "featured": true,
+    "rank": 5,
+    "icon": {
+      "src": "/media/projects/day1/icon.png",
+      "alt": "Day 1 app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "lumina",
+    "slug": "lumina",
+    "name": "Lumina",
+    "tagline": "Every VALORANT round, explained.",
+    "description": "Pro match logs turned into scouting notes: opening duels, trades, economy, clutches, round by round.",
+    "year": 2026,
+    "start": "2026-01",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase",
+      "LLM"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "Cloud9 x JetBrains Hackathon",
+      "date": "2026-01",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://lumina-ten-amber.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/lumina",
+        "kind": "repo"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/lumina",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/lumina/mac-02-match-report-1600.webp",
+      "alt": "A match report: what won it and what to fix",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/lumina/mac-03-round-1600.webp",
+        "alt": "One round, kill by kill",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/lumina/iphone-01-home-800.webp",
+        "alt": "Lumina on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/lumina/iphone-03-round-800.webp",
+        "alt": "A round on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#E11D48",
+    "featured": true,
+    "rank": 6,
+    "icon": {
+      "src": "/media/projects/lumina/icon.png",
+      "alt": "Lumina app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "mosaic",
+    "slug": "mosaic",
+    "name": "Mosaic",
+    "tagline": "Scout any VCT Americas team.",
+    "description": "Pick an opponent and Mosaic tells you how they play, where they're weak and how to beat them.",
+    "year": 2026,
+    "start": "2026-01",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "Cloud9 x JetBrains Hackathon",
+      "date": "2026-01",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://mosaic-plum.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/mosaic",
+        "kind": "repo"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/mosaic",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/mosaic/mac-02-overview-1600.webp",
+      "alt": "A scouting report on Cloud9",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/mosaic/mac-01-pick-team-1600.webp",
+        "alt": "Pick any VCT Americas team",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/mosaic/iphone-01-pick-team-800.webp",
+        "alt": "Mosaic on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/mosaic/iphone-03-strategy-800.webp",
+        "alt": "Strategy numbers on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#0F766E",
+    "featured": true,
+    "rank": 7,
+    "icon": {
+      "src": "/media/projects/mosaic/icon.png",
+      "alt": "Mosaic app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "synapse",
+    "slug": "synapse",
+    "name": "Synapse",
+    "tagline": "Practise pro League drafts with a coach.",
+    "description": "Ban and pick in tournament order against a sparring opponent; Synapse explains every suggestion and scores the draft.",
+    "year": 2026,
+    "start": "2026-01",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "Cloud9 x JetBrains Hackathon",
+      "date": "2026-01",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://synapse-henna-eight.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/synapse",
+        "kind": "repo"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/synapse",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/synapse/mac-04-recommendations-1600.webp",
+      "alt": "Pick suggestions with the reason for each",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/synapse/mac-01-home-1600.webp",
+        "alt": "Practise pro drafts with a coach",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/synapse/iphone-01-home-800.webp",
+        "alt": "Synapse on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/synapse/iphone-04-recommendations-800.webp",
+        "alt": "Suggestions on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#592673",
+    "featured": true,
+    "rank": 8,
+    "icon": {
+      "src": "/media/projects/synapse/icon.png",
+      "alt": "Synapse app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "strawberry",
+    "slug": "strawberry",
+    "name": "Strawberry",
+    "tagline": "An AI support inbox for an airline.",
+    "description": "Each customer email is sorted by topic and urgency, matched to the airline policy rules that apply (quoted in full), and given a drafted reply you can edit and send. The airline and its customers are made up.",
+    "year": 2025,
+    "start": "2025-04",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://strawberry-pied.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/strawberry",
+        "kind": "repo"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/strawberry",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/strawberry/mac-01-inbox-1600.webp",
+      "alt": "Every email sorted by topic and urgency",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/strawberry/mac-02-lost-bag-1600.webp",
+        "alt": "The policy rules that apply, quoted in full",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/strawberry/iphone-01-inbox-800.webp",
+        "alt": "Strawberry on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/strawberry/iphone-03-triage-800.webp",
+        "alt": "Triage on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#A3195B",
+    "featured": true,
+    "rank": 9,
+    "icon": {
+      "src": "/media/projects/strawberry/icon.png",
+      "alt": "Strawberry app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "stilltrue",
+    "slug": "stilltrue",
+    "name": "StillTrue",
+    "tagline": "Know when answers sent to customers go stale.",
+    "description": "StillTrue records which customer was sent each security-questionnaire answer and which policy page or Jira ticket backs it. When a source changes, it tells the deal owner who was told something that may no longer be true and opens a Jira task per customer.",
+    "year": 2026,
+    "start": "2026-11",
+    "end": null,
+    "kind": "hackathon",
+    "status": "shipped",
+    "role": "Builder",
+    "stack": [
+      "Atlassian Forge",
+      "TypeScript",
+      "Jira",
+      "Confluence",
+      "Rovo agent"
+    ],
+    "highlights": [
+      "Free app submitted for Atlassian Marketplace listing"
+    ],
+    "award": null,
+    "hackathon": {
+      "event": "Atlassian Codegeist 2026",
+      "date": "2026-12",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/stilltrue",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/stilltrue/banner.webp",
+      "alt": "StillTrue app banner",
+      "w": 1120,
+      "h": 548
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/stilltrue/grid.webp",
+        "alt": "StillTrue grid of answers sent to customers",
+        "w": 1600,
+        "h": 1458
+      },
+      {
+        "src": "/media/projects/stilltrue/sent-at-risk.webp",
+        "alt": "StillTrue panel flagging customers who were sent a stale answer",
+        "w": 1120,
+        "h": 2074
+      },
+      {
+        "src": "/media/projects/stilltrue/change-diff.webp",
+        "alt": "StillTrue showing the old and new policy text",
+        "w": 1600,
+        "h": 1000
+      }
+    ],
+    "accent": "#2563EB",
+    "featured": true,
+    "rank": 10,
+    "icon": {
+      "src": "/media/projects/stilltrue/icon.png",
+      "alt": "StillTrue app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "valkey-qnx",
+    "slug": "valkey-qnx",
+    "name": "Valkey for QNX",
+    "tagline": "The Valkey database, native on QNX 8.0.",
+    "description": "Valkey 9.2.1 running on QNX 8.0 with a native event loop built on ionotify() and pulses instead of select(). It passes every check on a QNX 8.0 guest under QEMU.",
+    "year": 2026,
+    "start": "2026-11",
+    "end": null,
+    "kind": "hackathon",
+    "status": "shipped",
+    "role": "Builder",
+    "stack": [
+      "C",
+      "QNX 8.0",
+      "Valkey"
+    ],
+    "highlights": [
+      "71 of 71 checks on the native MsgSend front door",
+      "10.4x and 11.0x the requests of TCP loopback for SET and GET"
+    ],
+    "award": null,
+    "hackathon": {
+      "event": "QNX Global Hackathon 2026",
+      "date": "2026-12",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/valkey-qnx",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/valkey-qnx/thumbnail.webp",
+      "alt": "Valkey running on QNX 8.0",
+      "w": 1280,
+      "h": 720
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/valkey-qnx/problem.webp",
+        "alt": "The select() limit when serving 3,000 connections",
+        "w": 1600,
+        "h": 900
+      },
+      {
+        "src": "/media/projects/valkey-qnx/tests.webp",
+        "alt": "Valkey test suite passing on QNX",
+        "w": 1600,
+        "h": 900
+      }
+    ],
+    "accent": "#0F172A",
+    "featured": true,
+    "rank": 11
+  },
+  {
+    "id": "loop",
+    "slug": "loop",
+    "name": "Loop",
+    "tagline": "Interview prep that shows its work.",
+    "description": "Data structures, system design and AI engineering, taught through 59 step-by-step animations and a curated set of practice problems.",
+    "year": 2026,
+    "start": "2026-08",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase"
+    ],
+    "highlights": [
+      "59 step-by-step animations"
+    ],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://loop-chi-three.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/loop",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/loop/mac-03-viz-two-pointers-1600.webp",
+      "alt": "Two pointers, animated step by step",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/loop/mac-01-dashboard-1600.webp",
+        "alt": "Your progress across every track",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/loop/iphone-01-dashboard-800.webp",
+        "alt": "Loop on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/loop/iphone-03-viz-two-pointers-800.webp",
+        "alt": "Animations work on a phone too",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#E8A33D",
+    "featured": true,
+    "rank": 12,
+    "icon": {
+      "src": "/media/projects/loop/icon.png",
+      "alt": "Loop app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "hanoot",
+    "slug": "hanoot",
+    "name": "Hanoot",
+    "tagline": "Plan a trip the way a local would.",
+    "description": "Pick a city and a mood, and Hanoot builds a day-by-day route of places worth the walk, with tips for each stop. It is a native iPhone app, coming to the App Store.",
+    "year": 2023,
+    "start": "2023-06",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "in-progress",
+    "role": "Co-Founder and CEO",
+    "stack": [
+      "Swift",
+      "SwiftUI"
+    ],
+    "highlights": [
+      "Started in 2023 as an AI day-trip companion",
+      "Native iPhone app in SwiftUI"
+    ],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Original site",
+        "href": "https://hanoot.framer.ai/",
+        "kind": "other"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/hanoot",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/hanoot/iphone-02-trip-800.webp",
+      "alt": "A day out planned stop by stop, with a photo of every place",
+      "w": 800,
+      "h": 1738
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/hanoot/iphone-01-discover-chat-800.webp",
+        "alt": "Say what you feel like and where you are",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/hanoot/iphone-04-place-800.webp",
+        "alt": "Tap a stop for its photo, tip and directions",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/hanoot/iphone-05-swap-800.webp",
+        "alt": "Swipe to keep or swap a stop",
+        "w": 800,
+        "h": 1738
+      }
+    ],
+    "accent": "#FF5B22",
+    "featured": true,
+    "rank": 13,
+    "icon": {
+      "src": "/media/projects/hanoot/icon.png",
+      "alt": "Hanoot app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "asclepius",
+    "slug": "asclepius",
+    "name": "Asclepius",
+    "tagline": "A physical therapy assistant that checks your form.",
+    "description": "Asclepius monitors and guides patients through corrective exercises, giving real-time feedback on their form. It won the 2019 Congressional App Challenge in California's 47th District and was named Best Overall Hack at Retro Hacks 2020.",
+    "year": 2019,
+    "start": "2019-06",
+    "end": "2019-12",
+    "kind": "hackathon",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [],
+    "highlights": [
+      "Winner, 2019 Congressional App Challenge (CA-47)",
+      "1st place and Best Overall Hack at Retro Hacks 2020"
+    ],
+    "award": "Winner, 2019 Congressional App Challenge (CA-47); 1st Place and Best Overall Hack, Retro Hacks 2020",
+    "hackathon": {
+      "event": "Retro Hacks 2020",
+      "date": "2020-07",
+      "result": "1st place and Best Overall Hack",
+      "devpost": null
+    },
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#0EA5E9",
+    "featured": true,
+    "rank": 14
+  },
+  {
+    "id": "simpleflow",
+    "slug": "simpleflow",
+    "name": "SimpleFlow",
+    "tagline": "Brain-wave engagement readout for students.",
+    "description": "SimpleFlow reads brain waves in real time to show how engaged a student is while listening to audio. It was built with an OpenBCI headset and a classifier over the live signal.",
+    "year": 2024,
+    "start": "2024-03",
+    "end": "2024-03",
+    "kind": "hackathon",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "OpenBCI",
+      "Python",
+      "scikit-learn",
+      "HTML/CSS",
+      "JavaScript"
+    ],
+    "highlights": [
+      "2nd place at Neurotech@Berkeley Hackathon 2024"
+    ],
+    "award": "2nd Place, Neurotech@Berkeley Hackathon 2024",
+    "hackathon": {
+      "event": "Neurotech@Berkeley Hackathon 2024",
+      "date": "2024-03",
+      "result": "2nd place",
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/neurotech-hack2024",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/simpleflow/dashboard-1.webp",
+      "alt": "SimpleFlow engagement readout from brain-wave data",
+      "w": 1600,
+      "h": 1217
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/simpleflow/dashboard-2.webp",
+        "alt": "SimpleFlow live engagement chart while listening",
+        "w": 1600,
+        "h": 878
+      }
+    ],
+    "accent": "#7C3AED",
+    "featured": true,
+    "rank": 15
+  },
+  {
+    "id": "carbonsustain",
+    "slug": "carbonsustain",
+    "name": "CarbonSustain Chatbot",
+    "tagline": "Carbon accounting and AI insights for small businesses.",
+    "description": "CarbonSustain is a carbon-emission accounting bot for small and mid-sized businesses that also gives AI insights on the numbers. It was built with Coze.",
+    "year": 2024,
+    "start": "2024-04",
+    "end": "2024-04",
+    "kind": "hackathon",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "Coze",
+      "LLM"
+    ],
+    "highlights": [
+      "1st place at the AI Entrepreneurs at Berkeley x Coze Hackathon"
+    ],
+    "award": "1st Place, AI Entrepreneurs at Berkeley x Coze Hackathon",
+    "hackathon": {
+      "event": "AI Entrepreneurs at Berkeley x Coze Hackathon",
+      "date": "2024-04",
+      "result": "1st place",
+      "devpost": null
+    },
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#16A34A",
+    "featured": false,
+    "rank": 16
+  },
+  {
+    "id": "bridgegood-careers",
+    "slug": "bridgegood-careers",
+    "name": "BRIDGEGOOD Careers",
+    "tagline": "Matching design students with tech roles.",
+    "description": "BRIDGEGOOD Careers reads a design student's portfolio site or resume and recommends the best roles to apply to from an internal job database. It helps design students get into the tech industry.",
+    "year": 2024,
+    "start": "2024-02",
+    "end": "2024-02",
+    "kind": "hackathon",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "OpenAI",
+      "FastAPI",
+      "BeautifulSoup4",
+      "Vespa",
+      "Python"
+    ],
+    "highlights": [
+      "Winner of the BRIDGEGOOD track and the Hack for Equitable Education Award"
+    ],
+    "award": "1st Place, Hack for Equitable Education Award, Hack for Impact 2024",
+    "hackathon": {
+      "event": "Hack for Impact 2024",
+      "date": "2024-02",
+      "result": "1st place, Hack for Equitable Education Award",
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/bg-careers",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/bridgegood-careers/screen-1.webp",
+      "alt": "BRIDGEGOOD Careers role matches for a design student",
+      "w": 512,
+      "h": 320
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/bridgegood-careers/screen-2.webp",
+        "alt": "BRIDGEGOOD Careers recommended roles list",
+        "w": 512,
+        "h": 320
+      }
+    ],
+    "accent": "#EA580C",
+    "featured": false,
+    "rank": 17
+  },
+  {
+    "id": "autolabel",
+    "slug": "autolabel",
+    "name": "AutoLabel",
+    "tagline": "Label images for object detection in minutes.",
+    "description": "Load a model and AutoLabel draws the boxes in your browser; you fix the few it gets wrong and export in YOLO format.",
+    "year": 2025,
+    "start": "2025-12",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase",
+      "YOLO"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://autolabel.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/autolabel",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/autolabel/mac-03-busy-street-1600.webp",
+      "alt": "Boxes drawn on a busy street, ready to check",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/autolabel/mac-01-landing-1600.webp",
+        "alt": "Label images for object detection in minutes",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/autolabel/iphone-01-landing-800.webp",
+        "alt": "AutoLabel on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/autolabel/iphone-02-demo-labeled-800.webp",
+        "alt": "Labelling on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#32B34E",
+    "featured": false,
+    "rank": 18,
+    "icon": {
+      "src": "/media/projects/autolabel/icon.png",
+      "alt": "AutoLabel app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "ukiyoduels",
+    "slug": "ukiyoduels",
+    "name": "Ukiyo Duels",
+    "tagline": "One-on-one card duels in old Japan.",
+    "description": "Build a hand of weapons, shields and charms, then outguess another player turn by turn in a bright 3D arena. Climb the Road to Kyoto as your fighter levels up. Nothing random is sold.",
+    "year": 2026,
+    "start": "2026-10",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase",
+      "Three.js"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "Reddit Game of the Day Hackathon",
+      "date": "2026-11",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://ukiyoduels.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/ukiyoduels",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/ukiyoduels/mac-02-duel-1600.webp",
+      "alt": "Pick a card each turn; both of you see every hand",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/ukiyoduels/mac-11-ko-print-1600.webp",
+        "alt": "Every knockout becomes a print you can share",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/ukiyoduels/iphone-03-hands-800.webp",
+        "alt": "Your hands and cards",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/ukiyoduels/iphone-10-ability-800.webp",
+        "alt": "Every ability has its own scene",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#D23A40",
+    "featured": false,
+    "rank": 19,
+    "icon": {
+      "src": "/media/projects/ukiyoduels/icon.png",
+      "alt": "Ukiyo Duels app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "ukiyo",
+    "slug": "ukiyo",
+    "name": "Ukiyo",
+    "tagline": "Casino and party games for the whole room.",
+    "description": "Friends join from their phones and play blackjack, hold'em, liar's dice and more on the big screen, drawn in a Japanese woodblock-print style.",
+    "year": 2025,
+    "start": "2025-02",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://ukiyo-party.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/ukiyo",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/ukiyo/mac-14-fight-crit-1600.webp",
+      "alt": "The final fight: both fighters roll a critical hit",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/ukiyo/mac-15-fight-hit-1600.webp",
+        "alt": "Every hit lands on the big screen",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/ukiyo/iphone-02-join-800.webp",
+        "alt": "Join a game with a four-letter code",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#B8332A",
+    "featured": false,
+    "rank": 20,
+    "icon": {
+      "src": "/media/projects/ukiyo/icon.png",
+      "alt": "Ukiyo app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "pass-muster",
+    "slug": "pass-muster",
+    "name": "Pass Muster",
+    "tagline": "NIST 800-171 score and fix-plan rules from Jira.",
+    "description": "Pass Muster computes a working NIST SP 800-171 score from the Jira work that closes each gap. It answers whether open gaps may wait on a fix plan, with each reason in plain words and its rule section beside it.",
+    "year": 2026,
+    "start": "2026-11",
+    "end": null,
+    "kind": "hackathon",
+    "status": "shipped",
+    "role": "Builder",
+    "stack": [
+      "Atlassian Forge",
+      "TypeScript",
+      "Jira",
+      "Rovo agent"
+    ],
+    "highlights": [
+      "Scores all 110 NIST SP 800-171 requirements"
+    ],
+    "award": null,
+    "hackathon": {
+      "event": "Atlassian Codegeist 2026",
+      "date": "2026-12",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/pass-muster",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/pass-muster/board.webp",
+      "alt": "Pass Muster NIST 800-171 score board",
+      "w": 1600,
+      "h": 2085
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/pass-muster/plan.webp",
+        "alt": "Pass Muster fix-plan answer",
+        "w": 1600,
+        "h": 1587
+      },
+      {
+        "src": "/media/projects/pass-muster/math.webp",
+        "alt": "Pass Muster score math",
+        "w": 1600,
+        "h": 1589
+      }
+    ],
+    "accent": "#1D4ED8",
+    "featured": false,
+    "rank": 21
+  },
+  {
+    "id": "on-notice",
+    "slug": "on-notice",
+    "name": "On Notice",
+    "tagline": "Catch side-effect reports hidden in support tickets.",
+    "description": "On Notice screens a Jira Service Management queue for customers who mention a bad reaction in passing. It shows the exact quoted words behind each valid-report detail and the due date of the 15-business-day FDA clock.",
+    "year": 2026,
+    "start": "2026-11",
+    "end": null,
+    "kind": "hackathon",
+    "status": "shipped",
+    "role": "Builder",
+    "stack": [
+      "Atlassian Forge",
+      "TypeScript",
+      "Jira Service Management",
+      "Rovo agent"
+    ],
+    "highlights": [
+      "Tracks the 15-business-day FDA reporting clock"
+    ],
+    "award": null,
+    "hackathon": {
+      "event": "Atlassian Codegeist 2026",
+      "date": "2026-12",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/on-notice",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/on-notice/cases.webp",
+      "alt": "On Notice flagged support requests with day-zero dates",
+      "w": 1600,
+      "h": 1158
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/on-notice/quality.webp",
+        "alt": "On Notice report quality check",
+        "w": 1600,
+        "h": 1548
+      }
+    ],
+    "accent": "#0F766E",
+    "featured": false,
+    "rank": 22
+  },
+  {
+    "id": "why-red",
+    "slug": "why-red",
+    "name": "Why Red",
+    "tagline": "Is your red build your change? Proof or no verdict.",
+    "description": "Why Red says Not your change on a Jira work item only when it has proof, such as the same failure on a run that cannot contain the change. It files one Jira issue per lasting cause and writes every cause into the Atlassian Teamwork Graph.",
+    "year": 2026,
+    "start": "2026-11",
+    "end": null,
+    "kind": "hackathon",
+    "status": "shipped",
+    "role": "Builder",
+    "stack": [
+      "Atlassian Forge",
+      "TypeScript",
+      "Jira",
+      "Teamwork Graph"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "Atlassian Codegeist 2026",
+      "date": "2026-12",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/why-red",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/why-red/cause.webp",
+      "alt": "Why Red root cause for a failing build",
+      "w": 1600,
+      "h": 1879
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/why-red/proof.webp",
+        "alt": "Why Red proof the failure is not your change",
+        "w": 1600,
+        "h": 1737
+      },
+      {
+        "src": "/media/projects/why-red/ready.webp",
+        "alt": "Why Red setup ready screen",
+        "w": 1600,
+        "h": 1737
+      }
+    ],
+    "accent": "#DC2626",
+    "featured": false,
+    "rank": 23
+  },
+  {
+    "id": "replug",
+    "slug": "replug",
+    "name": "Replug",
+    "tagline": "Safer automatic retries after a failed EV charge.",
+    "description": "When a DC fast charging session fails to start, Replug running in the EV on QNX picks the settings for the next try. A hard 8.0 second deadline and a fixed C safety check hold even with no network, and an AI planner can only suggest within them.",
+    "year": 2026,
+    "start": "2026-11",
+    "end": null,
+    "kind": "hackathon",
+    "status": "shipped",
+    "role": "Builder",
+    "stack": [
+      "C",
+      "TypeScript",
+      "QNX 8.0"
+    ],
+    "highlights": [
+      "6.0% of California DC fast-charge attempts fail",
+      "Covers 74 failure types from the ChargeX Seamless Retry table"
+    ],
+    "award": null,
+    "hackathon": {
+      "event": "QNX Global Hackathon 2026",
+      "date": "2026-12",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/replug-qnx",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/replug/thumbnail.webp",
+      "alt": "Replug EV charging retry planner on QNX",
+      "w": 1280,
+      "h": 720
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/replug/architecture.webp",
+        "alt": "Replug architecture",
+        "w": 1600,
+        "h": 900
+      },
+      {
+        "src": "/media/projects/replug/result.webp",
+        "alt": "Replug test results",
+        "w": 1600,
+        "h": 900
+      }
+    ],
+    "accent": "#16A34A",
+    "featured": false,
+    "rank": 24
+  },
+  {
+    "id": "rulesmith",
+    "slug": "rulesmith",
+    "name": "Rulesmith",
+    "tagline": "Write a timing rule in English, get a C monitor.",
+    "description": "Rulesmith turns a plain-English timing rule and six approved example timelines into a small fixed-size C monitor that watches a device live on QNX. It targets rules like those in medical devices.",
+    "year": 2026,
+    "start": "2026-11",
+    "end": null,
+    "kind": "hackathon",
+    "status": "shipped",
+    "role": "Builder",
+    "stack": [
+      "C",
+      "TypeScript",
+      "QNX 8.0"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "QNX Global Hackathon 2026",
+      "date": "2026-12",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/rulesmith",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/rulesmith/thumbnail.webp",
+      "alt": "Rulesmith timing rules to a C monitor on QNX",
+      "w": 1280,
+      "h": 720
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/rulesmith/six-timelines.webp",
+        "alt": "Rulesmith six example timelines",
+        "w": 1600,
+        "h": 900
+      },
+      {
+        "src": "/media/projects/rulesmith/violation.webp",
+        "alt": "Rulesmith catching a timing violation on QNX",
+        "w": 1600,
+        "h": 900
+      }
+    ],
+    "accent": "#B45309",
+    "featured": false,
+    "rank": 25
+  },
+  {
+    "id": "platecard",
+    "slug": "platecard",
+    "name": "Platecard",
+    "tagline": "Allergy questions for any menu, in any language.",
+    "description": "Platecard scans a menu abroad, shows the allergens it does not print, and lets the server answer your questions with a tap in their own language. It never says a dish is safe.",
+    "year": 2026,
+    "start": "2026-11",
+    "end": "2026-11",
+    "kind": "hackathon",
+    "status": "shipped",
+    "role": "Builder",
+    "stack": [
+      "Swift",
+      "SwiftUI",
+      "Firebase AI Logic",
+      "On-device AI"
+    ],
+    "highlights": [
+      "Built-in dish lists for Japan and Spain: 40 dishes each",
+      "Allergen table of 981 words and spellings"
+    ],
+    "award": null,
+    "hackathon": {
+      "event": "#BuildHybridAI 2026",
+      "date": "2026-11",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/platecard",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/platecard/cover.webp",
+      "alt": "Platecard allergy menu reader on iPhone",
+      "w": 1600,
+      "h": 1067
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/platecard/scan-results.webp",
+        "alt": "Platecard scan results with on-device badge",
+        "w": 1600,
+        "h": 1067
+      },
+      {
+        "src": "/media/projects/platecard/staff-card.webp",
+        "alt": "Platecard staff card in the server's language",
+        "w": 1600,
+        "h": 1067
+      }
+    ],
+    "accent": "#E11D48",
+    "featured": true,
+    "rank": 26
+  },
+  {
+    "id": "sayable",
+    "slug": "sayable",
+    "name": "Sayable",
+    "tagline": "Names for the buttons your screen reader skips.",
+    "description": "Sayable is a Chrome extension that gives unlabeled buttons, links and fields a name for screen-reader and voice-control users. Every name is marked as a suggestion, and private pages stay on your own device.",
+    "year": 2026,
+    "start": "2026-11",
+    "end": "2026-11",
+    "kind": "hackathon",
+    "status": "shipped",
+    "role": "Builder",
+    "stack": [
+      "TypeScript",
+      "Chrome extension",
+      "Gemini Nano",
+      "On-device AI"
+    ],
+    "highlights": [
+      "Empty buttons on 30.6% of home pages (WebAIM Million 2026)"
+    ],
+    "award": null,
+    "hackathon": {
+      "event": "#BuildHybridAI 2026",
+      "date": "2026-11",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/sayable",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/sayable/bank-after.webp",
+      "alt": "Sayable naming unlabeled buttons on a bank toolbar",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/sayable/popup-bank.webp",
+        "alt": "Sayable extension popup on a bank page",
+        "w": 760,
+        "h": 1628
+      },
+      {
+        "src": "/media/projects/sayable/ladder-nano-form.webp",
+        "alt": "Sayable on-device naming for a form",
+        "w": 1600,
+        "h": 1000
+      }
+    ],
+    "accent": "#0284C7",
+    "featured": false,
+    "rank": 27
+  },
+  {
+    "id": "budgetd",
+    "slug": "budgetd",
+    "name": "Budgetd",
+    "tagline": "CPU budget caps as a service for QNX.",
+    "description": "Budgetd caps the CPU of whole processes you did not write, with a bound written down in advance and an honest map of what leaks. One command gives a program, for example, 2 ms of CPU every 10 ms.",
+    "year": 2026,
+    "start": "2026-11",
+    "end": null,
+    "kind": "hackathon",
+    "status": "shipped",
+    "role": "Builder",
+    "stack": [
+      "C",
+      "TypeScript",
+      "QNX 8.0"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "QNX Global Hackathon 2026",
+      "date": "2026-12",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/budgetd",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/budgetd/thumbnail.webp",
+      "alt": "Budgetd CPU budget caps for QNX 8.0",
+      "w": 1280,
+      "h": 720
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/budgetd/numbers.webp",
+        "alt": "Budgetd measured numbers",
+        "w": 1600,
+        "h": 900
+      },
+      {
+        "src": "/media/projects/budgetd/attack.webp",
+        "alt": "Budgetd shared-server attack test",
+        "w": 1600,
+        "h": 900
+      }
+    ],
+    "accent": "#7C3AED",
+    "featured": false,
+    "rank": 28
+  },
+  {
+    "id": "ntoflame",
+    "slug": "ntoflame",
+    "name": "ntoflame",
+    "tagline": "Flame graphs for QNX 8.0 processes.",
+    "description": "ntoflame is a sampling profiler with flame graphs for QNX 8.0 processes, run from the command line. Its numbers were recorded on a QNX 8.0 x86_64 guest under QEMU.",
+    "year": 2026,
+    "start": "2026-11",
+    "end": null,
+    "kind": "hackathon",
+    "status": "shipped",
+    "role": "Builder",
+    "stack": [
+      "C",
+      "TypeScript",
+      "QNX 8.0"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "QNX Global Hackathon 2026",
+      "date": "2026-12",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/ntoflame",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/ntoflame/thumbnail.webp",
+      "alt": "ntoflame flame graphs for QNX 8.0",
+      "w": 1280,
+      "h": 720
+    },
+    "gallery": [],
+    "accent": "#EA580C",
+    "featured": false,
+    "rank": 29
+  },
+  {
+    "id": "forge-agent-kit",
+    "slug": "forge-agent-kit",
+    "name": "forge-agent-kit",
+    "tagline": "A safe base library for AI-powered Forge apps.",
+    "description": "forge-agent-kit is a small tested library that gives Atlassian Forge apps one safe way to call AI models, with schema-checked answers, daily and monthly spend caps, durable jobs and eval receipts. It is shared by the four Codegeist entries.",
+    "year": 2026,
+    "start": "2026-11",
+    "end": null,
+    "kind": "hackathon",
+    "status": "shipped",
+    "role": "Builder",
+    "stack": [
+      "TypeScript",
+      "Atlassian Forge"
+    ],
+    "highlights": [
+      "Spend caps checked before every model call"
+    ],
+    "award": null,
+    "hackathon": {
+      "event": "Atlassian Codegeist 2026",
+      "date": "2026-12",
+      "result": null,
+      "devpost": null
+    },
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#475569",
+    "featured": false,
+    "rank": 30
+  },
+  {
+    "id": "overdraft",
+    "slug": "overdraft",
+    "name": "Overdraft",
+    "tagline": "The $20 auction-draft party game.",
+    "description": "Three to six friends bid from their phones to build the best lineup of anything, then the room votes and an AI judge rules.",
+    "year": 2026,
+    "start": "2026-09",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://overdraft-one.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/overdraft",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/overdraft/mac-05-tv-bidding-1600.webp",
+      "alt": "Bidding on the big screen: Jordan leads at $3",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/overdraft/mac-03-tv-lobby-1600.webp",
+        "alt": "Friends join by scanning a code with their phones",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/overdraft/iphone-04-bidding-800.webp",
+        "alt": "Bid from your phone: raise, or go all in",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/overdraft/iphone-05-roster-800.webp",
+        "alt": "Every lineup, and what it cost",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#14B874",
+    "featured": false,
+    "rank": 31,
+    "icon": {
+      "src": "/media/projects/overdraft/icon.png",
+      "alt": "Overdraft app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "thrifty",
+    "slug": "thrifty",
+    "name": "Thrifty",
+    "tagline": "Catch bargains, mind the budget.",
+    "description": "An arcade game where things fall from the shelves: fill your cart before the clock runs out without overspending.",
+    "year": 2026,
+    "start": "2026-01",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "Cloud9 x JetBrains Hackathon",
+      "date": "2026-01",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://thrifty-kappa.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/thrifty",
+        "kind": "repo"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/thrifty",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/thrifty/mac-02-gameplay-1600.webp",
+      "alt": "Things fall from the shelves; steer your cart",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/thrifty/mac-01-title-1600.webp",
+        "alt": "Catch bargains before the clock runs out",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/thrifty/iphone-04-game-over-800.webp",
+        "alt": "Your final score",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/thrifty/iphone-01-title-800.webp",
+        "alt": "Thrifty on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#A3C614",
+    "featured": false,
+    "rank": 32,
+    "icon": {
+      "src": "/media/projects/thrifty/icon.png",
+      "alt": "Thrifty app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "meridian",
+    "slug": "meridian",
+    "name": "Meridian",
+    "tagline": "A paper-trading fleet held to strict rules.",
+    "description": "Strategies must pass validation gates before they ever touch money. The demo shows the fleet on sample paper data.",
+    "year": 2026,
+    "start": "2026-08",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live demo",
+        "href": "https://meridian-three-sepia.vercel.app/demo",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/meridian",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/meridian/mac-01-how-its-going-1600.webp",
+      "alt": "How the paper fleet is doing, in plain words",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/meridian/mac-03-fleet-1600.webp",
+        "alt": "Every strategy in the fleet",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/meridian/iphone-01-how-its-going-800.webp",
+        "alt": "Meridian on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/meridian/iphone-06-readiness-800.webp",
+        "alt": "Readiness on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#8A9E1C",
+    "featured": false,
+    "rank": 33,
+    "icon": {
+      "src": "/media/projects/meridian/icon.png",
+      "alt": "Meridian app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "drift",
+    "slug": "drift",
+    "name": "Drift",
+    "tagline": "Measure crypto carry before you trade it.",
+    "description": "Measures funding and basis across venues on paper, and says plainly when nothing is worth doing.",
+    "year": 2026,
+    "start": "2026-08",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live demo",
+        "href": "https://drift-one-tawny.vercel.app/login",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/drift",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/drift/mac-01-overview-1600.webp",
+      "alt": "Carry and basis across venues, measured",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/drift/mac-03-carry-1600.webp",
+        "alt": "Carry trades, on paper",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/drift/iphone-01-overview-800.webp",
+        "alt": "Drift on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/drift/iphone-03-carry-800.webp",
+        "alt": "Carry on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#8A6328",
+    "featured": false,
+    "rank": 34,
+    "icon": {
+      "src": "/media/projects/drift/icon.png",
+      "alt": "Drift app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "gridiron",
+    "slug": "gridiron",
+    "name": "Gridiron",
+    "tagline": "One command center for every fantasy league.",
+    "description": "Lineup checks across leagues, a live draft room with advice, and news that tells you what matters.",
+    "year": 2026,
+    "start": "2026-08",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live demo",
+        "href": "https://gridiron-peach.vercel.app/demo",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/gridiron",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/gridiron/mac-05-draft-room-1600.webp",
+      "alt": "A live draft room with advice",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/gridiron/mac-01-dashboard-1600.webp",
+        "alt": "Every fantasy league in one place",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/gridiron/iphone-01-dashboard-800.webp",
+        "alt": "Gridiron on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/gridiron/iphone-05-draft-room-800.webp",
+        "alt": "The draft room on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#FF4FDF",
+    "featured": false,
+    "rank": 35,
+    "icon": {
+      "src": "/media/projects/gridiron/icon.png",
+      "alt": "Gridiron app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "nexus",
+    "slug": "nexus",
+    "name": "Nexus",
+    "tagline": "A personal dashboard for projects and markets.",
+    "description": "Projects, notes and a paper-trading watchlist on one page. The demo runs on sample data.",
+    "year": 2026,
+    "start": "2026-06",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live demo",
+        "href": "https://nexus-sand-two.vercel.app/demo",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/nexus",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/nexus/mac-01-home-1600.webp",
+      "alt": "Projects, notes and markets on one page",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/nexus/mac-03-watchlist-1600.webp",
+        "alt": "A paper-trading watchlist",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/nexus/iphone-03-watchlist-800.webp",
+        "alt": "The watchlist on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/nexus/iphone-01-home-800.webp",
+        "alt": "Nexus on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#1F6F8B",
+    "featured": false,
+    "rank": 36,
+    "icon": {
+      "src": "/media/projects/nexus/icon.png",
+      "alt": "Nexus app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "flow",
+    "slug": "flow",
+    "name": "Flow",
+    "tagline": "Plan your whole term in one place.",
+    "description": "Classes, projects and tasks with a dashboard, a draggable timeline and a board.",
+    "year": 2024,
+    "start": "2024-10",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live demo",
+        "href": "https://flow-xi-seven.vercel.app/demo",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/flow",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/flow/mac-02-timeline-1600.webp",
+      "alt": "A draggable timeline of every project",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/flow/mac-01-dashboard-1600.webp",
+        "alt": "Your term at a glance",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/flow/iphone-03-board-800.webp",
+        "alt": "The board on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/flow/iphone-01-dashboard-800.webp",
+        "alt": "Flow on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#4F46E5",
+    "featured": false,
+    "rank": 37,
+    "icon": {
+      "src": "/media/projects/flow/icon.png",
+      "alt": "Flow app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "portfolio",
+    "slug": "portfolio",
+    "name": "Portfolio",
+    "tagline": "Your career, one shareable page.",
+    "description": "Edit experience, projects and education in one place and share a clean public profile with a link.",
+    "year": 2026,
+    "start": "2026-02",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live demo",
+        "href": "https://portfolio-six-opal-hcclr3j97q.vercel.app/demo",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/portfolio",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/portfolio/mac-08-public-profile-1600.webp",
+      "alt": "A clean public profile to share",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/portfolio/mac-01-profile-1600.webp",
+        "alt": "Edit your profile in one place",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/portfolio/iphone-08-public-profile-800.webp",
+        "alt": "A public profile on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/portfolio/iphone-01-profile-800.webp",
+        "alt": "Editing on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#B038C4",
+    "featured": false,
+    "rank": 38,
+    "icon": {
+      "src": "/media/projects/portfolio/icon.png",
+      "alt": "Portfolio app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "appetiteai",
+    "slug": "appetiteai",
+    "name": "AppetiteAI",
+    "tagline": "Which carrier writes this risk?",
+    "description": "For insurance brokers: read carriers' appetite guides once, then ask who writes a class, and check your own book.",
+    "year": 2026,
+    "start": "2026-03",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live demo",
+        "href": "https://appetite-ai-kappa.vercel.app/demo",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/appetiteai",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/appetiteai/mac-01-search-1600.webp",
+      "alt": "Ask which carriers write a class of business",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/appetiteai/mac-02-carrier-1600.webp",
+        "alt": "One carrier's appetite, read from its guide",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/appetiteai/iphone-01-search-800.webp",
+        "alt": "AppetiteAI on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/appetiteai/iphone-02-carrier-800.webp",
+        "alt": "A carrier on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#27557F",
+    "featured": false,
+    "rank": 39,
+    "icon": {
+      "src": "/media/projects/appetiteai/icon.png",
+      "alt": "AppetiteAI app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "resumio",
+    "slug": "resumio",
+    "name": "Resumio",
+    "tagline": "Messy career notes in, a clean one-page resume out.",
+    "description": "Paste your notes, pick one of three print-ready templates, edit on the page, and export a PDF, Markdown or plain text. Drafts stay in your browser.",
+    "year": 2026,
+    "start": "2026-10",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://resumio-gamma-three.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/resumio",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/resumio/mac-01-classic-1600.webp",
+      "alt": "A clean one-page resume from messy notes",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/resumio/mac-04-edit-1600.webp",
+        "alt": "Edit any line right on the page",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/resumio/iphone-01-classic-800.webp",
+        "alt": "Resumio on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/resumio/iphone-06-notes-800.webp",
+        "alt": "Paste your notes on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#0F5132",
+    "featured": false,
+    "rank": 40,
+    "icon": {
+      "src": "/media/projects/resumio/icon.png",
+      "alt": "Resumio app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "flux",
+    "slug": "flux",
+    "name": "Flux",
+    "tagline": "Make a beat in a minute.",
+    "description": "Tap a 16-step grid, start from a preset, or describe a vibe and let AI write the pattern.",
+    "year": 2026,
+    "start": "2026-02",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Tone.js"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://flux-ten-psi.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/flux",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/flux/mac-02-beat-on-the-grid-1600.webp",
+      "alt": "A beat on the 16-step grid",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/flux/mac-01-home-1600.webp",
+        "alt": "Make a beat in a minute",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/flux/iphone-01-home-800.webp",
+        "alt": "Flux on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/flux/iphone-02-beat-on-the-grid-800.webp",
+        "alt": "The grid on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#FF8800",
+    "featured": false,
+    "rank": 41,
+    "icon": {
+      "src": "/media/projects/flux/icon.png",
+      "alt": "Flux app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "ledgewise",
+    "slug": "ledgewise",
+    "name": "Ledgewise",
+    "tagline": "Money skills, one short lesson at a time.",
+    "description": "Three short lessons from the basics to investing, each with ten slides, a quiz and a final test, plus a growth calculator, a blog and an AI money tutor. Free, no account.",
+    "year": 2026,
+    "start": "2026-10",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "highlights": [
+      "3 short lessons with a quiz and final test"
+    ],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://ledgewise-app.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/ledgewise",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/ledgewise/mac-03-quiz-feedback-1600.webp",
+      "alt": "Every answer explained, right or wrong",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/ledgewise/mac-01-home-1600.webp",
+        "alt": "Three paths from the basics to investing",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/ledgewise/iphone-01-home-800.webp",
+        "alt": "Ledgewise on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/ledgewise/iphone-03-quiz-feedback-800.webp",
+        "alt": "A quiz on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#6B4FA0",
+    "featured": false,
+    "rank": 42,
+    "icon": {
+      "src": "/media/projects/ledgewise/icon.png",
+      "alt": "Ledgewise app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "playground",
+    "slug": "playground",
+    "name": "Playground",
+    "tagline": "Quick party minigames on everyone's phone.",
+    "description": "Friends join one room with a four-letter code and play quick minigames on their own phones: race a maze, bluff in Liar's Bar, then spend points on sabotages between rounds. A big screen can show the scores.",
+    "year": 2025,
+    "start": "2025-02",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://playground-party.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/playground",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/playground/mac-02-tv-liars-bar-1600.webp",
+      "alt": "Everyone's card on the big screen while they play",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/playground/mac-01-tv-lobby-1600.webp",
+        "alt": "The big screen: friends scan the code to join",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/playground/iphone-05-liars-bar-800.webp",
+        "alt": "Liar's Bar: play your cards or call a bluff",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/playground/iphone-03-nara-shootout-800.webp",
+        "alt": "Nara Shootout: grab biscuits and act like a deer",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#5B7CFF",
+    "featured": false,
+    "rank": 43,
+    "icon": {
+      "src": "/media/projects/playground/icon.png",
+      "alt": "Playground app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "doppel",
+    "slug": "doppel",
+    "name": "Doppel",
+    "tagline": "Chat with an AI double of your friends.",
+    "description": "A Discord bot that learns how everyone in your server writes. Ask anyone's Doppel about their weekend and it answers in their style, labelled as an AI imitation. An admin starts it, and anyone can opt out. Try a made-up chat on the site.",
+    "year": 2026,
+    "start": "2026-10",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase",
+      "Discord"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://doppel-bot.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/doppel",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/doppel/mac-02-demo-juniper-1600.webp",
+      "alt": "Pick anyone in the server and their Doppel answers in their style",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/doppel/mac-03-demo-mateo-1600.webp",
+        "alt": "Every member sounds like themselves",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/doppel/iphone-03-demo-mateo-800.webp",
+        "alt": "Doppel on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/doppel/iphone-02-demo-juniper-800.webp",
+        "alt": "A chat on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#7E8CFF",
+    "featured": false,
+    "rank": 44,
+    "icon": {
+      "src": "/media/projects/doppel/icon.png",
+      "alt": "Doppel app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "whobot",
+    "slug": "whobot",
+    "name": "WhoBot",
+    "tagline": "Guess who said it, right in your Discord server.",
+    "description": "A Discord bot that quotes a random old message from your server. Everyone picks who they think wrote it, the first right answer scores, and no message repeats in a session. Try a round on a made-up server on the site.",
+    "year": 2025,
+    "start": "2025-01",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Supabase",
+      "Discord"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://whobot-eight.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/whobot",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/whobot/mac-02-demo-right-1600.webp",
+      "alt": "Guess right and the point is yours",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/whobot/mac-03-demo-wrong-1600.webp",
+        "alt": "Guess wrong and see who really wrote it",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/whobot/iphone-01-home-800.webp",
+        "alt": "WhoBot on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/whobot/iphone-02-demo-right-800.webp",
+        "alt": "A round on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#22C3E0",
+    "featured": false,
+    "rank": 45,
+    "icon": {
+      "src": "/media/projects/whobot/icon.png",
+      "alt": "WhoBot app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "chessai",
+    "slug": "chessai",
+    "name": "ChessAI",
+    "tagline": "A chess bot that plays at your level.",
+    "description": "Stockfish in your browser, a bot that adapts to you, analysis, and a scanner that reads a board from a photo.",
+    "year": 2025,
+    "start": "2025-09",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Stockfish",
+      "chess.js"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://chess-ai-six.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/chessai",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/chessai/mac-02-game-1600.webp",
+      "alt": "A game against the bot, with every move graded",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/chessai/mac-03-analysis-1600.webp",
+        "alt": "Stockfish analysis of the position",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/chessai/iphone-02-game-800.webp",
+        "alt": "Playing on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/chessai/iphone-03-analysis-800.webp",
+        "alt": "Analysis on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#57963A",
+    "featured": false,
+    "rank": 46,
+    "icon": {
+      "src": "/media/projects/chessai/icon.png",
+      "alt": "ChessAI app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "smartmenu",
+    "slug": "smartmenu",
+    "name": "SmartMenu",
+    "tagline": "Point your camera at any menu.",
+    "description": "SmartMenu reads a menu in any language, explains each dish, flags allergens and shows what it looks like. It is a native iPhone app, coming to the App Store.",
+    "year": 2025,
+    "start": "2025-02",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "in-progress",
+    "role": "Designer and developer",
+    "stack": [
+      "Swift",
+      "SwiftUI"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/smartmenu",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/smartmenu/iphone-1-menu-explained-800.webp",
+      "alt": "A Japanese menu, every dish explained",
+      "w": 800,
+      "h": 1738
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/smartmenu/iphone-2-dish-detail-800.webp",
+        "alt": "What a dish is, how to say it and what's in it",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/smartmenu/iphone-3-what-to-order-800.webp",
+        "alt": "What to order for how hungry you are",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/smartmenu/iphone-4-scan-pages-800.webp",
+        "alt": "Photograph a menu, page by page",
+        "w": 800,
+        "h": 1738
+      }
+    ],
+    "accent": "#FFB020",
+    "featured": false,
+    "rank": 47,
+    "icon": {
+      "src": "/media/projects/smartmenu/icon.png",
+      "alt": "SmartMenu app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "titan",
+    "slug": "titan",
+    "name": "Titan",
+    "tagline": "A training log that coaches back.",
+    "description": "Log sets in seconds, follow a plan that adjusts itself, and track every lift over time, synced across your devices. It is a native iPhone app, coming to the App Store.",
+    "year": 2026,
+    "start": "2026-03",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "in-progress",
+    "role": "Designer and developer",
+    "stack": [
+      "Swift",
+      "SwiftUI"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/titan",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/titan/iphone-01-log-sets-800.webp",
+      "alt": "Log a set in a tap, with the rest timer running",
+      "w": 800,
+      "h": 1738
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/titan/iphone-06-today-800.webp",
+        "alt": "Today: your week's goal and quick-start routines",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/titan/iphone-02-lift-progress-800.webp",
+        "alt": "Estimated max and heaviest set over time",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/titan/iphone-03-history-calendar-800.webp",
+        "alt": "A calendar of every workout",
+        "w": 800,
+        "h": 1738
+      }
+    ],
+    "accent": "#3B5BFF",
+    "featured": false,
+    "rank": 48,
+    "icon": {
+      "src": "/media/projects/titan/icon.png",
+      "alt": "Titan app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "cosmiq",
+    "slug": "cosmiq",
+    "name": "Cosmiq",
+    "tagline": "A full tarot deck in your pocket.",
+    "description": "Shuffle, cut and draw a real 78-card deck, keep a reading journal, and get a written reading of every spread. It is a native iPhone app, coming to the App Store.",
+    "year": 2026,
+    "start": "2026-03",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "in-progress",
+    "role": "Designer and developer",
+    "stack": [
+      "Swift",
+      "SwiftUI"
+    ],
+    "highlights": [
+      "Full 78-card tarot deck"
+    ],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/cosmiq",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/cosmiq/iphone-01-today-daily-revealed-800.webp",
+      "alt": "Today's card, drawn and explained",
+      "w": 800,
+      "h": 1738
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/cosmiq/iphone-02-fan-800.webp",
+        "alt": "Pick three cards from the fan",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/cosmiq/iphone-03-reveal-done-800.webp",
+        "alt": "Past, present and future, turned over",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/cosmiq/iphone-04-reading-800.webp",
+        "alt": "A written reading of your spread",
+        "w": 800,
+        "h": 1738
+      }
+    ],
+    "accent": "#8B5CF6",
+    "featured": false,
+    "rank": 49,
+    "icon": {
+      "src": "/media/projects/cosmiq/icon.png",
+      "alt": "Cosmiq app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "undertone",
+    "slug": "undertone",
+    "name": "Undertone",
+    "tagline": "Hear the mood behind your playlist.",
+    "description": "Paste a Spotify or Apple Music playlist and Undertone reads the feeling of every song, then maps the whole mix. It is a native iPhone app, coming to the App Store.",
+    "year": 2024,
+    "start": "2024-12",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "in-progress",
+    "role": "Designer and developer",
+    "stack": [
+      "Swift",
+      "SwiftUI"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/undertone",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/undertone/iphone-02-reading-top-800.webp",
+      "alt": "The feeling of a whole playlist in one line",
+      "w": 800,
+      "h": 1738
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/undertone/iphone-01-home-800.webp",
+        "alt": "Paste a list, a link or screenshots",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/undertone/iphone-03-reading-timeline-800.webp",
+        "alt": "How the mood moves from the first song to the last",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/undertone/iphone-04-reading-songs-800.webp",
+        "alt": "The mood of every song",
+        "w": 800,
+        "h": 1738
+      }
+    ],
+    "accent": "#F0368A",
+    "featured": false,
+    "rank": 50,
+    "icon": {
+      "src": "/media/projects/undertone/icon.png",
+      "alt": "Undertone app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "anagrid",
+    "slug": "anagrid",
+    "name": "Anagrid",
+    "tagline": "A new word puzzle every day.",
+    "description": "Slide letters through a grid to spell the day's words. One puzzle a day, no ads, no accounts. It is a native iPhone app, coming to the App Store.",
+    "year": 2024,
+    "start": "2024-12",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "in-progress",
+    "role": "Designer and developer",
+    "stack": [
+      "Swift",
+      "SwiftUI"
+    ],
+    "highlights": [
+      "One puzzle a day, no ads, no accounts"
+    ],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/anagrid",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/anagrid/iphone-2-game-800.webp",
+      "alt": "Swap letters until every row spells a word",
+      "w": 800,
+      "h": 1738
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/anagrid/iphone-1-home-800.webp",
+        "alt": "One new puzzle every day",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/anagrid/iphone-3-solved-800.webp",
+        "alt": "Solved, with your time and swaps",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/anagrid/iphone-4-stats-800.webp",
+        "alt": "Your streaks and best times",
+        "w": 800,
+        "h": 1738
+      }
+    ],
+    "accent": "#0EA5E9",
+    "featured": false,
+    "rank": 51,
+    "icon": {
+      "src": "/media/projects/anagrid/icon.png",
+      "alt": "Anagrid app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "blackjackpro",
+    "slug": "blackjackpro",
+    "name": "Blackjack Pro",
+    "tagline": "Learn perfect blackjack, hand by hand.",
+    "description": "A real casino table that grades every decision against basic strategy and explains why, from first hand to card counting. It is a native iPhone app, coming to the App Store.",
+    "year": 2025,
+    "start": "2025-09",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "in-progress",
+    "role": "Designer and developer",
+    "stack": [
+      "Swift",
+      "SwiftUI"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/blackjackpro",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/blackjackpro/iphone-1-graded-play-800.webp",
+      "alt": "Every decision graded, with the better play explained",
+      "w": 800,
+      "h": 1738
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/blackjackpro/iphone-2-blackjack-800.webp",
+        "alt": "A real table with chips and a six-deck shoe",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/blackjackpro/iphone-3-chart-800.webp",
+        "alt": "The full basic strategy chart for your table rules",
+        "w": 800,
+        "h": 1738
+      },
+      {
+        "src": "/media/projects/blackjackpro/iphone-4-train-800.webp",
+        "alt": "Daily drills and a streak",
+        "w": 800,
+        "h": 1738
+      }
+    ],
+    "accent": "#0E9F6E",
+    "featured": false,
+    "rank": 52,
+    "icon": {
+      "src": "/media/projects/blackjackpro/icon.png",
+      "alt": "Blackjack Pro app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "blackjack",
+    "slug": "blackjack",
+    "name": "Blackjack",
+    "tagline": "A full blackjack table in your browser.",
+    "description": "Play with up to six seats and a best-play hint on every hand, powered by the same engine as Blackjack Pro.",
+    "year": 2025,
+    "start": "2025-03",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "highlights": [
+      "Up to 6 seats with a best-play hint on every hand"
+    ],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://blackjack-one-zeta.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/blackjack",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/blackjack/mac-01-your-turn-with-the-best-play-1600.webp",
+      "alt": "Your turn, with the best play shown",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/blackjack/mac-02-double-down-and-win-1600.webp",
+        "alt": "Double down and win",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/blackjack/iphone-01-your-turn-with-the-best-play-800.webp",
+        "alt": "The table on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/blackjack/iphone-03-split-a-pair-800.webp",
+        "alt": "Splitting a pair",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#0E9F6E",
+    "featured": false,
+    "rank": 53,
+    "icon": {
+      "src": "/media/projects/blackjack/icon.png",
+      "alt": "Blackjack app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "roulette",
+    "slug": "roulette",
+    "name": "Roulette",
+    "tagline": "Free roulette with pretend chips.",
+    "description": "European or American wheel, every legal bet, honest payouts. Nothing to buy.",
+    "year": 2025,
+    "start": "2025-02",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://roulette-zeta-nine.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/roulette",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/roulette/mac-02-a-winning-spin-1600.webp",
+      "alt": "A winning spin, paid out",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/roulette/mac-01-bets-on-the-table-1600.webp",
+        "alt": "Chips on the table, ready to spin",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/roulette/iphone-01-bets-on-the-table-800.webp",
+        "alt": "The whole table on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/roulette/iphone-02-a-winning-spin-800.webp",
+        "alt": "A winning spin",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#0E9F6E",
+    "featured": false,
+    "rank": 54,
+    "icon": {
+      "src": "/media/projects/roulette/icon.png",
+      "alt": "Roulette app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "upgrade",
+    "slug": "upgrade",
+    "name": "Upgrade",
+    "tagline": "Start as a nobody. Finish as a legend.",
+    "description": "A text adventure in five regions: take on missions, make choices that test your Might, Wits and Charm, level up, gear up, and face the Hollow King. About 45 minutes, four endings, and different every time.",
+    "year": 2025,
+    "start": "2025-04",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "highlights": [
+      "5 regions, 4 endings, about 45 minutes"
+    ],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://upgrade-kl.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/upgrade",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/upgrade/mac-04-fight-1600.webp",
+      "alt": "Fights where the odds are shown on every move",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/upgrade/mac-03-scene-1600.webp",
+        "alt": "Every choice tests your Might, Wits or Charm",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/upgrade/iphone-04-fight-800.webp",
+        "alt": "Upgrade on a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/upgrade/iphone-03-scene-800.webp",
+        "alt": "A choice on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#E0C25A",
+    "featured": false,
+    "rank": 55,
+    "icon": {
+      "src": "/media/projects/upgrade/icon.png",
+      "alt": "Upgrade app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "simpletype",
+    "slug": "simpletype",
+    "name": "SimpleType",
+    "tagline": "A keyboard you type on by resting on a key.",
+    "description": "Type by hovering over a key, with light autocorrect. Used for prototyping with Neuralink engineers.",
+    "year": 2024,
+    "start": "2024-11",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://simpletype.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/simpletype",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/simpletype/mac-02-typed-and-corrected-1600.webp",
+      "alt": "Typed by resting, then gently corrected",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/simpletype/mac-01-keyboard-1600.webp",
+        "alt": "A large on-screen keyboard",
+        "w": 1600,
+        "h": 1000
+      }
+    ],
+    "accent": "#3F3F46",
+    "featured": false,
+    "rank": 56,
+    "icon": {
+      "src": "/media/projects/simpletype/icon.png",
+      "alt": "SimpleType app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "thetiktokrefugee",
+    "slug": "thetiktokrefugee",
+    "name": "The TikTok Refugee",
+    "tagline": "Get a viral Chinese name for Red Note.",
+    "description": "Enter your name and a selfie and get three Chinese names with their meanings.",
+    "year": 2025,
+    "start": "2025-01",
+    "end": null,
+    "kind": "kitchenlabs",
+    "status": "live",
+    "role": "Designer and developer",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://thetiktokrefugee.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Kitchen Labs page",
+        "href": "https://kitchenlabs-one.vercel.app/apps/thetiktokrefugee",
+        "kind": "other"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/thetiktokrefugee/mac-03-names-1600.webp",
+      "alt": "Three Chinese names and what they mean",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/thetiktokrefugee/mac-01-home-1600.webp",
+        "alt": "Enter your name and add a selfie",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/thetiktokrefugee/iphone-01-home-800.webp",
+        "alt": "On a phone",
+        "w": 800,
+        "h": 1734
+      },
+      {
+        "src": "/media/projects/thetiktokrefugee/iphone-03-names-800.webp",
+        "alt": "Your names on a phone",
+        "w": 800,
+        "h": 1734
+      }
+    ],
+    "accent": "#DC2626",
+    "featured": false,
+    "rank": 57,
+    "icon": {
+      "src": "/media/projects/thetiktokrefugee/icon.png",
+      "alt": "The TikTok Refugee app icon",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
+    "id": "prism",
+    "slug": "prism",
+    "name": "PRISM",
+    "tagline": "Maps skills across a company from real work.",
+    "description": "PRISM maps employee skills across an organization by analyzing work products and communications. It was built for the Amazon ALX Build-a-thon 2025 and is proprietary.",
+    "year": 2025,
+    "start": "2025-06",
+    "end": "2025-06",
+    "kind": "hackathon",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "AI"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "Amazon ALX Build-a-thon 2025",
+      "date": "2025-06",
+      "result": null,
+      "devpost": null
+    },
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#F97316",
+    "featured": false,
+    "rank": 58
+  },
+  {
+    "id": "litrix",
+    "slug": "litrix",
+    "name": "Litrix",
+    "tagline": "Better membranes for hydrogen fuel cells.",
+    "description": "Litrix is a business plan built around advanced polymer membrane separators for anion-exchange membrane fuel cells in medium and heavy-duty fuel cell electric vehicles. It was a Western Regional semi-finalist in the US Department of Energy EnergyTech University Prize.",
+    "year": 2024,
+    "start": "2024-01",
+    "end": "2024-07",
+    "kind": "research",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "Fuel cell research",
+      "Business plan"
+    ],
+    "highlights": [
+      "Semi-finalist, US Department of Energy EnergyTech UP Western Regional"
+    ],
+    "award": "Western Regional Semi-Finalist, EnergyTech University Prize",
+    "hackathon": null,
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#65A30D",
+    "featured": false,
+    "rank": 59
+  },
+  {
+    "id": "auger-network",
+    "slug": "auger-network",
+    "name": "The Auger Network",
+    "tagline": "A decentralized marketplace for AI data.",
+    "description": "The Auger Network is a decentralized marketplace where people host and share consumable data. It was built on Ocean Protocol's Commons marketplace for the UN Sustainable Development Goals.",
+    "year": 2019,
+    "start": "2019-11",
+    "end": "2020-01",
+    "kind": "hackathon",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "TypeScript",
+      "Ocean Protocol"
+    ],
+    "highlights": [
+      "Bounty winner, Ocean Protocol Data Economy Challenge"
+    ],
+    "award": "Bounty Winner, Ocean Protocol Data Economy Challenge",
+    "hackathon": {
+      "event": "Ocean Protocol Data Economy Challenge",
+      "date": "2020-01",
+      "result": "Bounty winner",
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/The-Auger-Network",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#8B5CF6",
+    "featured": false,
+    "rank": 60
+  },
+  {
+    "id": "ketchup",
+    "slug": "ketchup",
+    "name": "Ketchup",
+    "tagline": "Summaries of the group chats you missed.",
+    "description": "Ketchup summarizes unread group chats into short topic cards so you can catch up in seconds. It is a desktop app with a Python backend.",
+    "year": 2023,
+    "start": "2023-06",
+    "end": "2023-07",
+    "kind": "hackathon",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "OpenAI",
+      "FastAPI",
+      "TypeScript",
+      "Python",
+      "Tauri"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "Berkeley AI/LLM Hackathon",
+      "date": "2023-06",
+      "result": null,
+      "devpost": "https://devpost.com/software/ketchup-cd3pfg"
+    },
+    "links": [
+      {
+        "label": "Devpost",
+        "href": "https://devpost.com/software/ketchup-cd3pfg",
+        "kind": "devpost"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/ketchup/devpost-cover.webp",
+      "alt": "Ketchup group chat summary cards",
+      "w": 333,
+      "h": 222
+    },
+    "gallery": [],
+    "accent": "#DC2626",
+    "featured": false,
+    "rank": 61
+  },
+  {
+    "id": "snarky-peek",
+    "slug": "snarky-peek",
+    "name": "Snarky Peek",
+    "tagline": "Find slow queries and how to fix them.",
+    "description": "Snarky Peek is an internal tool that visualizes and analyzes slow and inefficient queries and mutations. It suggests ways to speed them up.",
+    "year": 2023,
+    "start": "2023-07",
+    "end": "2023-08",
+    "kind": "company",
+    "status": "archived",
+    "role": "Software Engineer Intern",
+    "stack": [
+      "Python",
+      "LLMs",
+      "GraphQL",
+      "SQL"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#F43F5E",
+    "featured": false,
+    "rank": 62
+  },
+  {
+    "id": "styleai",
+    "slug": "styleai",
+    "name": "StyleAI",
+    "tagline": "Manage your wardrobe and get fashion suggestions.",
+    "description": "StyleAI lets users manage their wardrobe and get intelligent outfit suggestions. It was built at Cal Hacks 2023.",
+    "year": 2023,
+    "start": "2023-10",
+    "end": "2023-10",
+    "kind": "hackathon",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "Python"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "Cal Hacks 2023",
+      "date": "2023-10",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/style-ai",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/styleai/logo.webp",
+      "alt": "StyleAI logo",
+      "w": 1600,
+      "h": 1200
+    },
+    "gallery": [],
+    "accent": "#DB2777",
+    "featured": false,
+    "rank": 63
+  },
+  {
+    "id": "simplehealth",
+    "slug": "simplehealth",
+    "name": "SimpleHealth",
+    "tagline": "LLM sorts patient data into likely conditions.",
+    "description": "SimpleHealth uses an LLM classifier to sort unstructured patient records from a breast cancer clinic against a disease database. It pairs a FastAPI backend with a Next.js front end.",
+    "year": 2024,
+    "start": "2024-06",
+    "end": "2024-06",
+    "kind": "hackathon",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "Python",
+      "FastAPI",
+      "Next.js",
+      "Lamini"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "Berkeley AI Hackathon 2024",
+      "date": "2024-06",
+      "result": null,
+      "devpost": null
+    },
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#0891B2",
+    "featured": false,
+    "rank": 64
+  },
+  {
+    "id": "hymn",
+    "slug": "hymn",
+    "name": "Hymn",
+    "tagline": "A convenient home exercise tool.",
+    "description": "Hymn is a home exercise tool built for LA Hacks 2020.",
+    "year": 2020,
+    "start": "2020-03",
+    "end": "2020-03",
+    "kind": "hackathon",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "TypeScript"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "LA Hacks 2020",
+      "date": "2020-03",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/Hymn",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#14B8A6",
+    "featured": false,
+    "rank": 65
+  },
+  {
+    "id": "mesgmail",
+    "slug": "mesgmail",
+    "name": "mesgMail",
+    "tagline": "Decentralized mail automation.",
+    "description": "mesgMail is a decentralized mail automation service built with the MESG SDK. It includes an Email Mandrill service for sending email.",
+    "year": 2020,
+    "start": "2020-04",
+    "end": "2020-04",
+    "kind": "hackathon",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "JavaScript",
+      "MESG SDK",
+      "Mandrill"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "MESG Hackathon",
+      "date": "2020-04",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/MESG-Email-Mandrill",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#2563EB",
+    "featured": false,
+    "rank": 66
+  },
+  {
+    "id": "bullet",
+    "slug": "bullet",
+    "name": "Bullet",
+    "tagline": "Same-day, in-person gigs for everyday people.",
+    "description": "Bullet is an online marketplace to find or request same-day, in-person gigs for the everyday consumer.",
+    "year": 2021,
+    "start": "2021-08",
+    "end": "2021-12",
+    "kind": "product",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#F59E0B",
+    "featured": false,
+    "rank": 67
+  },
+  {
+    "id": "iota-net",
+    "slug": "iota-net",
+    "name": "IoTa Net",
+    "tagline": "A Raspberry Pi hub for home IoT security.",
+    "description": "IoTa Net is a hardware hub built on a Raspberry Pi with a companion mobile app for IoT security.",
+    "year": 2020,
+    "start": "2020-06",
+    "end": "2020-09",
+    "kind": "early",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "Raspberry Pi",
+      "Mobile app"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#0EA5E9",
+    "featured": false,
+    "rank": 68
+  },
+  {
+    "id": "tempest-microbots",
+    "slug": "tempest-microbots",
+    "name": "TEMPEST Microbots",
+    "tagline": "Pulse-emitting microbots, an ExploraVision idea.",
+    "description": "TEMPEST stands for Telecommunicated Electromagnetic Pulse-Emitting Systems Terminator Microbots, a student proposal for the Toshiba/NSTA ExploraVision competition. It earned an Honorable Mention in 2018.",
+    "year": 2018,
+    "start": "2017-12",
+    "end": "2018-05",
+    "kind": "early",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "Science research"
+    ],
+    "highlights": [
+      "Honorable Mention, 2018 Toshiba/NSTA ExploraVision"
+    ],
+    "award": "Honorable Mention, 2018 Toshiba/NSTA ExploraVision",
+    "hackathon": null,
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#78716C",
+    "featured": false,
+    "rank": 69
+  },
+  {
+    "id": "spam-classifier",
+    "slug": "spam-classifier",
+    "name": "Spam Email Classifier",
+    "tagline": "The math behind machine-learning spam filters.",
+    "description": "A research project that explains the fundamental math behind machine learning for spam classification. It was written for Codefy CSApps 2020 with two teammates.",
+    "year": 2020,
+    "start": "2020-06",
+    "end": "2020-08",
+    "kind": "research",
+    "status": "archived",
+    "role": "Co-author",
+    "stack": [
+      "Python",
+      "Jupyter",
+      "Machine learning"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/SpamEmailClassifier",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#64748B",
+    "featured": false,
+    "rank": 70
+  },
+  {
+    "id": "vcounselor",
+    "slug": "vcounselor",
+    "name": "vCounselor",
+    "tagline": "Free, personal guidance counseling for students.",
+    "description": "vCounselor is a free guidance counseling app for high school students who lack access to counselors and career planning. It builds a personalized plan for each student.",
+    "year": 2020,
+    "start": "2020-07",
+    "end": "2020-07",
+    "kind": "early",
+    "status": "archived",
+    "role": "Co-creator",
+    "stack": [
+      "Python",
+      "Jupyter"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/vCounselor",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#6366F1",
+    "featured": false,
+    "rank": 71
+  },
+  {
+    "id": "intelcrop",
+    "slug": "intelcrop",
+    "name": "IntelCrop",
+    "tagline": "Smarter, cheaper farm management.",
+    "description": "IntelCrop is an intelligent, cost-effective agricultural management system.",
+    "year": 2019,
+    "start": "2019-11",
+    "end": "2020-06",
+    "kind": "early",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "Agriculture tech"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#22C55E",
+    "featured": false,
+    "rank": 72
+  },
+  {
+    "id": "covcast",
+    "slug": "covcast",
+    "name": "CovCast",
+    "tagline": "Track and forecast COVID-19 cases.",
+    "description": "CovCast tracks and forecasts COVID-19 case counts.",
+    "year": 2020,
+    "start": "2020-04",
+    "end": "2020-05",
+    "kind": "early",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "Data forecasting"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#EF4444",
+    "featured": false,
+    "rank": 73
+  },
+  {
+    "id": "patriotapp",
+    "slug": "patriotapp",
+    "name": "PatriotApp",
+    "tagline": "A better home for Oxford Academy's resources.",
+    "description": "PatriotApp is an alternative to the Oxford Academy website and its resources, built by students for students.",
+    "year": 2019,
+    "start": "2019-09",
+    "end": "2020-05",
+    "kind": "school",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#1E40AF",
+    "featured": false,
+    "rank": 74
+  },
+  {
+    "id": "medessentials",
+    "slug": "medessentials",
+    "name": "MedEssentials",
+    "tagline": "Connecting healthcare workers to essential suppliers.",
+    "description": "MedEssentials connects healthcare professionals to essential supply providers. It was built in April 2020 during the early COVID-19 response.",
+    "year": 2020,
+    "start": "2020-04",
+    "end": "2020-04",
+    "kind": "early",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "Java"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/MedEssentials",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#DC2626",
+    "featured": false,
+    "rank": 75
+  },
+  {
+    "id": "musiclens",
+    "slug": "musiclens",
+    "name": "MusicLens",
+    "tagline": "Home music therapy for Alzheimer's patients.",
+    "description": "MusicLens is a home-use therapy device for Alzheimer's patients.",
+    "year": 2019,
+    "start": "2019-11",
+    "end": "2020-01",
+    "kind": "early",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "Hardware"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [],
+    "cover": null,
+    "gallery": [],
+    "accent": "#A855F7",
+    "featured": false,
+    "rank": 76
+  },
+  {
+    "id": "evliion",
+    "slug": "evliion",
+    "name": "Evliion",
+    "tagline": "Find nearby EV charging and battery swap stations.",
+    "description": "Evliion is a full-stack app that finds nearby EV charging stations and battery-swapping stations. It includes a backend API with sign-up and login.",
+    "year": 2019,
+    "start": "2019-10",
+    "end": "2019-12",
+    "kind": "early",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "Java",
+      "AWS Elastic Beanstalk"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/Evliion",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#10B981",
+    "featured": false,
+    "rank": 77
+  },
+  {
+    "id": "gitlet",
+    "slug": "gitlet",
+    "name": "Gitlet",
+    "tagline": "A version-control system modeled on Git.",
+    "description": "Gitlet is a version-control system that mimics some of the basic features of Git. It was a Java course project.",
+    "year": 2022,
+    "start": "2022-05",
+    "end": "2022-05",
+    "kind": "school",
+    "status": "archived",
+    "role": "Solo author",
+    "stack": [
+      "Java"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/Gitlet",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#F97316",
+    "featured": false,
+    "rank": 78
+  },
+  {
+    "id": "encrypted-file-sharing",
+    "slug": "encrypted-file-sharing",
+    "name": "Encrypted File Sharing System",
+    "tagline": "End-to-end encrypted file sharing, built in Go.",
+    "description": "An encrypted file sharing system written in Go.",
+    "year": 2023,
+    "start": "2023-06",
+    "end": "2023-06",
+    "kind": "school",
+    "status": "archived",
+    "role": "Solo author",
+    "stack": [
+      "Go",
+      "Cryptography"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/Encrypted-File-Sharing-System",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#0369A1",
+    "featured": false,
+    "rank": 79
+  },
+  {
+    "id": "planet-fire-detection",
+    "slug": "planet-fire-detection",
+    "name": "Planet ML Fire Detection",
+    "tagline": "Spotting wildfires in satellite images.",
+    "description": "A machine-learning project that detects fire in Planet satellite imagery.",
+    "year": 2022,
+    "start": "2022-04",
+    "end": "2022-04",
+    "kind": "school",
+    "status": "archived",
+    "role": "Team member",
+    "stack": [
+      "Python",
+      "Jupyter",
+      "Machine learning"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/Planet-ML-Fire-Detection",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#EA580C",
+    "featured": false,
+    "rank": 80
+  },
+  {
+    "id": "bfr-dashpcb",
+    "slug": "bfr-dashpcb",
+    "name": "BFR Dash PCB Firmware",
+    "tagline": "Dashboard firmware for a Formula SAE car.",
+    "description": "Firmware for the dashboard circuit board of the Berkeley Formula Racing car.",
+    "year": 2022,
+    "start": "2022-05",
+    "end": "2022-05",
+    "kind": "school",
+    "status": "archived",
+    "role": "Firmware contributor",
+    "stack": [
+      "C++",
+      "Embedded"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/BFR-DashPCB-Firmware",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#B91C1C",
+    "featured": false,
+    "rank": 81
+  },
+  {
+    "id": "fusion-chocobreak",
+    "slug": "fusion-chocobreak",
+    "name": "Fusion ChocoBreak",
+    "tagline": "A first game made in MultiMedia Fusion.",
+    "description": "A simple game made from tutorials with MultiMedia Fusion 2.5.",
+    "year": 2017,
+    "start": "2017-10",
+    "end": "2017-10",
+    "kind": "early",
+    "status": "archived",
+    "role": "Solo author",
+    "stack": [
+      "MultiMedia Fusion"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/Fusion-ChocoBreak",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#92400E",
+    "featured": false,
+    "rank": 82
+  },
+  {
+    "id": "imaginex-stealthbot",
+    "slug": "imaginex-stealthbot",
+    "name": "StealthBot",
+    "tagline": "A stealth game built in Unity.",
+    "description": "A StealthBot game created from the ImagineX tutorials with Visual Studio 2017 and Unity.",
+    "year": 2017,
+    "start": "2017-10",
+    "end": "2017-10",
+    "kind": "early",
+    "status": "archived",
+    "role": "Solo author",
+    "stack": [
+      "C#",
+      "Unity"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": null,
+    "links": [
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/ImagineX-StealthBot",
+        "kind": "repo"
+      }
+    ],
+    "cover": null,
+    "gallery": [],
+    "accent": "#475569",
+    "featured": false,
+    "rank": 83
+  }
+]

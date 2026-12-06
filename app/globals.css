@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+/* Registered so the night-to-day flip can transition colors (DESIGN.md §2, §6). */
+@property --wall { syntax: "<color>"; inherits: true; initial-value: #F3F0E8; }
+@property --wall-2 { syntax: "<color>"; inherits: true; initial-value: #FBFAF6; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #141311; }
+@property --ink-2 { syntax: "<color>"; inherits: true; initial-value: #55514A; }
+@property --ink-3 { syntax: "<color>"; inherits: true; initial-value: #6B665D; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #D9D4C8; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #E8412A; }
+
+:root {
+  --signal: #E8412A;
+  --beam: #FFE2B0;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-inout: cubic-bezier(.65, 0, .35, 1);
+  --dur-micro: 160ms;
+  --dur: 420ms;
+  --dur-reveal: 900ms;
+  --dur-scene: 1400ms;
+  --gutter: max(20px, 4vw);
+  --room-pad: clamp(96px, 14vh, 200px);
+  --r-frame: 10px;
+  --r-card: 14px;
+  --z-content: 10;
+  --z-sticky: 20;
+  --z-nav: 50;
+  --z-overlay: 70;
+  --z-curtain: 80;
+  --z-grain: 90;
+  --z-cursor: 100;
+  transition:
+    --wall 700ms var(--ease-out), --wall-2 700ms var(--ease-out), --ink 700ms var(--ease-out),
+    --ink-2 700ms var(--ease-out), --ink-3 700ms var(--ease-out), --line 700ms var(--ease-out);
+}
+
+[data-lights="off"], .night {
+  --wall: #0B0A09;
+  --wall-2: #151412;
+  --ink: #F3F0E8;
+  --ink-2: #B4AEA2;
+  --ink-3: #8A857B;
+  --line: #2A2824;
+  --signal: #FF5A3C;
+}
+
+@theme inline {
+  --color-wall: var(--wall);
+  --color-wall-2: var(--wall-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-signal: var(--signal);
+  --font-display: var(--font-bricolage);
+  --font-serif: var(--font-instrument);
+  --font-mono: var(--font-plex);
+}
+
+html {
+  background: var(--wall);
+  color: var(--ink);
+  font-family: var(--font-display), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--wall);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 26px;
+}
+@media (min-width: 1280px) {
+  body { font-size: 17px; line-height: 28px; }
+}
+
+::selection { background: var(--accent); color: #fff; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Shared layout helpers used by every room. */
+.container-x {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.room { padding-block: var(--room-pad); position: relative; z-index: var(--z-content); }
+.label {
+  font-family: var(--font-plex), ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.wall-text {
+  font-size: clamp(26px, 3.2vw, 52px);
+  font-weight: 500;
+  line-height: 1.12;
+}
+.room-title {
+  font-size: clamp(44px, 7vw, 112px);
+  font-weight: 700;
+  font-variation-settings: "wdth" 80;
+  line-height: .95;
+}
+
+.sr-only-focusable:not(:focus):not(:focus-within) {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { transition: none; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}

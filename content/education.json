@@ -1,0 +1,146 @@
+[
+  {
+    "id": "uc-berkeley",
+    "school": "University of California, Berkeley",
+    "logo": "/media/logos/uc-berkeley.png",
+    "degree": "Bachelor of Science",
+    "field": "Electrical Engineering & Computer Sciences, with a Data Science minor",
+    "start": "2021-08",
+    "end": "2024-05",
+    "gpa": "3.7",
+    "highlights": [
+      "Course staff (Academic Intern) for CS 61A, 61B and 61C.",
+      "Sutardja Center Certificate in Entrepreneurship & Technology.",
+      "Activities: Berkeley Venture Capital, AI Entrepreneurs at Berkeley, NewSpace @ Berkeley, SkyDeck Pad-13, Berkeley Formula Racing, Berkeley IEEE, CSUA."
+    ],
+    "coursework": [
+      "Operating Systems",
+      "Computer Security",
+      "Efficient Algorithms",
+      "Database Systems",
+      "Machine Learning",
+      "Data Structures",
+      "Computer Architecture",
+      "Discrete Math and Probability"
+    ]
+  },
+  {
+    "id": "uc-berkeley-engineering",
+    "school": "UC Berkeley College of Engineering",
+    "logo": "/media/logos/berkeley-eecs.png",
+    "degree": "Bachelor of Science",
+    "field": "Electrical Engineering & Computer Sciences (EECS)",
+    "start": "2021-08",
+    "end": "2024-05",
+    "gpa": null,
+    "highlights": [],
+    "coursework": [
+      "CS 61A: Structure and Interpretation of Computer Programs",
+      "CS 61B: Data Structures",
+      "CS 61C: Great Ideas in Computer Architecture",
+      "CS 70: Discrete Mathematics and Probability Theory",
+      "CS 161: Computer Security",
+      "CS 162: Operating Systems and Systems Programming",
+      "CS 170: Efficient Algorithms and Intractable Problems",
+      "CS 186: Introduction to Database Systems",
+      "CS 189: Introduction to Machine Learning",
+      "EECS 16A: Designing Information Systems and Devices I",
+      "EECS 16B: Designing Information Systems and Devices II"
+    ]
+  },
+  {
+    "id": "uc-berkeley-data-science",
+    "school": "UC Berkeley College of Computing, Data Science, and Society",
+    "logo": "/media/logos/uc-berkeley.png",
+    "degree": "Minor",
+    "field": "Data Science",
+    "start": "2021-08",
+    "end": "2024-05",
+    "gpa": null,
+    "highlights": [],
+    "coursework": [
+      "DATA 8: Foundations of Data Science",
+      "DATA 88E: Economic Models",
+      "DATA 100: Principles and Techniques of Data Science",
+      "DATA 104: Human Contexts and Ethics of Data",
+      "ENGIN 183C: AI/IoT/ML Connected Life Challenge Lab"
+    ]
+  },
+  {
+    "id": "buildspace",
+    "school": "buildspace",
+    "logo": null,
+    "degree": "Program graduate",
+    "field": "Season 5, Nights & Weekends",
+    "start": "2024",
+    "end": "2024",
+    "gpa": null,
+    "highlights": [
+      "Built Hanoot, an AI travel companion for day trips with personalized recommendations and itineraries that adjust as the day goes."
+    ],
+    "coursework": []
+  },
+  {
+    "id": "cypress-college",
+    "school": "Cypress College",
+    "logo": "/media/logos/cypress-college.png",
+    "degree": "College certificates",
+    "field": "Cyber Defense",
+    "start": "2018",
+    "end": "2021",
+    "gpa": null,
+    "highlights": [
+      "Earned Cisco Networking, Cyber Security and Cyber Defense certificates while in high school.",
+      "Activities: Computer Science and Cyber Security Club, National Cyber League team, STEM Squared program."
+    ],
+    "coursework": []
+  },
+  {
+    "id": "oxford-academy",
+    "school": "Oxford Academy High School",
+    "logo": "/media/logos/oxford-academy.png",
+    "degree": "High School Diploma",
+    "field": "Computer Science",
+    "start": "2015",
+    "end": "2021",
+    "gpa": "4.8",
+    "highlights": [
+      "National AP Scholar (2020).",
+      "Activities: robotics, FBLA, SkillsUSA, CyberPatriot, Solar Cup, math club, varsity tennis, orchestra."
+    ],
+    "coursework": [
+      "AP Calculus AB and BC",
+      "AP Computer Science A",
+      "AP Computer Science Principles",
+      "AP Physics 1 and 2",
+      "AP Statistics",
+      "AP Microeconomics and Macroeconomics"
+    ]
+  },
+  {
+    "id": "cisco-networking-academy",
+    "school": "Cisco Networking Academy",
+    "logo": "/media/logos/cisco-networking-academy.png",
+    "degree": "Completed with honors",
+    "field": "Computer Systems Networking and Telecommunications",
+    "start": "2018",
+    "end": "2020",
+    "gpa": null,
+    "highlights": [
+      "Took Cisco Networking Academy courses through Cypress College to prepare for industry networking certifications."
+    ],
+    "coursework": []
+  },
+  {
+    "id": "duke-coursera",
+    "school": "Duke University (Coursera)",
+    "logo": "/media/logos/duke.png",
+    "degree": "Online specialization, honors and distinction",
+    "field": "Java Programming and Software Engineering Fundamentals",
+    "start": "2017",
+    "end": "2017",
+    "gpa": null,
+    "highlights": [],
+    "coursework": []
+  }
+]

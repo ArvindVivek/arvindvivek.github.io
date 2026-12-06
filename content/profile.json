@@ -1,0 +1,61 @@
+{
+  "name": "Arvind Vivekanandan",
+  "headline": "Software engineer and founder building AI that does real work",
+  "location": "Seattle, WA",
+  "email": "arvind.v@berkeley.edu",
+  "links": {
+    "github": "https://github.com/ArvindVivek",
+    "linkedin": "https://www.linkedin.com/in/arvind-vivekanandan"
+  },
+  "photo": "/media/photos/arvind.png",
+  "shortBio": "I'm a Berkeley-trained engineer who builds AI products end to end, from a payroll system at Amazon to a hiring startup I co-founded.",
+  "longBio": "I'm a software engineer and founder based in Seattle. I studied computer science and data science at UC Berkeley, then spent two years at Amazon building software that pays more than a million employees. Today I'm co-founder and CTO of Diploy, where we build AI hiring tools for the skilled trades. I like turning messy, real-world problems into software people use every day, and I've been doing that since high school hackathons. Outside of work I build side projects, mentor students, and enter a lot of competitions.",
+  "stats": [
+    {
+      "value": "1,100+",
+      "label": "AI agents run in multi-agent workflows"
+    },
+    {
+      "value": "1.5M+",
+      "label": "employees' pay checked by the validation engine I built"
+    },
+    {
+      "value": "2.1M+",
+      "label": "validations run with zero engine errors"
+    },
+    {
+      "value": "9.3M",
+      "label": "employees covered by one migration run"
+    },
+    {
+      "value": "408",
+      "label": "production tickets resolved on call"
+    },
+    {
+      "value": "35 days",
+      "label": "to take an AI interview product live"
+    },
+    {
+      "value": "$145K",
+      "label": "pre-seed raised for SimpleCell"
+    },
+    {
+      "value": "28",
+      "label": "awards and honors"
+    }
+  ],
+  "languages": [
+    {
+      "name": "English",
+      "level": "Native or bilingual"
+    },
+    {
+      "name": "Tamil",
+      "level": "Native or bilingual"
+    },
+    {
+      "name": "Spanish",
+      "level": "Professional working"
+    }
+  ]
+}

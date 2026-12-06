@@ -1,0 +1,39 @@
+{
+  "name": "Kitchen Labs",
+  "tagline": "Simple apps for everyday life.",
+  "url": "https://kitchenlabs-one.vercel.app",
+  "appCount": 37,
+  "categories": [
+    {
+      "key": "play",
+      "name": "Play",
+      "blurb": "Party games, card tables and puzzles."
+    },
+    {
+      "key": "learn",
+      "name": "Learn",
+      "blurb": "Study tools, interview prep and coaching."
+    },
+    {
+      "key": "make",
+      "name": "Make",
+      "blurb": "Tools for work, school and making things."
+    },
+    {
+      "key": "life",
+      "name": "Everyday",
+      "blurb": "Trips, workouts, menus, music."
+    },
+    {
+      "key": "money",
+      "name": "Markets",
+      "blurb": "Paper trading and market research."
+    },
+    {
+      "key": "esports",
+      "name": "Esports",
+      "blurb": "Analytics built for pro VALORANT and League."
+    }
+  ],
+  "blurb": "Kitchen Labs is Arvind's studio for simple apps that fit into everyday life, from party games and study tools to trip planners and market research. It has shipped 37 apps across the web and iPhone."
+}

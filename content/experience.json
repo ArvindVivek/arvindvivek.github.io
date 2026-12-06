@@ -1,0 +1,590 @@
+[
+  {
+    "id": "amazon",
+    "org": "Amazon",
+    "orgUrl": "https://www.amazon.com",
+    "logo": "/media/logos/amazon.svg",
+    "location": "Seattle, WA",
+    "category": "work",
+    "featured": true,
+    "accent": "#FF9900",
+    "roles": [
+      {
+        "title": "Software Development Engineer",
+        "start": "2024-11",
+        "end": "2026-09",
+        "summary": "I built and ran software that pays more than a million Amazon employees, and I led the team's push to build with AI agents.",
+        "highlights": [
+          "Built the new validation engine in Amazon's pay path (1.5M+ employees): 2.1M+ validations, 2 to 4.6 times faster, zero engine errors. A safe four-mode rollout reached 99.7% match with the old system, which was then retired.",
+          "Created and led an AI knowledge assistant (AWS Bedrock, Kendra, MCP) that gives cited answers from design docs, runbooks and tickets in Slack and code editors. Three teams used it daily and leadership backed an org-wide rollout.",
+          "Ran AI-native development at scale: 1,100+ AI agents across 139 multi-agent workflows with read-only production access and human-approved changes. A 60-agent audit cut one design from 38 days to 10, and the work won 1st place in the Amazon Q Developer Hackathon.",
+          "Co-built the PeopleSoft migration: owned the export system for a 9.3M-employee run (87M records, 99.988% success) and was lead author of the processor that handled 11.4M employees in 5 hours before launch.",
+          "Had AI agents audit live systems before a 1.3M-employee backfill rerun, found 730K failed records had silently expired, and called a no-go that held up when the run was aborted.",
+          "Owned production: resolved 408 tickets over 26 on-call shifts with zero follow-up incidents, and automated the team's ops scorecard so it takes under 3 minutes instead of 22 to 40."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "diploy",
+    "org": "Diploy",
+    "orgUrl": null,
+    "logo": "/media/logos/diploy.svg",
+    "location": "Remote",
+    "category": "founder",
+    "featured": true,
+    "accent": "#111111",
+    "roles": [
+      {
+        "title": "Co-Founder & CTO",
+        "start": "2025-08",
+        "end": null,
+        "summary": "I build the AI hiring software that Diploy sells to companies in the skilled trades.",
+        "highlights": [
+          "Built an AI interview-notes product end to end: it records phone and video interviews, transcribes them, and drafts scorecards backed by quotes that a recruiter confirms. It went live in 35 days.",
+          "In 4 days, built an AI recruiter assistant with 17 tools and 5 background agents that draft outreach, follow-ups and daily briefs. A person approves every action, and any model change must pass 23 evals and a 5% shadow test.",
+          "Found that a customer's hiring data import had silently stopped at 20K of 68K applications. Rebuilt it, backfilled 64K candidates in 56 minutes, and kept it in sync within 13 minutes using 67% fewer API calls.",
+          "Technical lead for 4 production apps. Took 3 of them from no testing setup to gated, monitored releases in 4 days using parallel AI coding agents."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "simplecell",
+    "org": "SimpleCell",
+    "orgUrl": null,
+    "logo": "/media/logos/simplecell.png",
+    "location": "San Francisco Bay Area",
+    "category": "founder",
+    "featured": true,
+    "accent": "#2F6FED",
+    "roles": [
+      {
+        "title": "Co-Founder & CTO",
+        "start": "2024-01",
+        "end": "2024-11",
+        "summary": "I co-founded and built an AI tool that lets biology researchers run data analysis by asking in plain language.",
+        "highlights": [
+          "Raised a $145K pre-seed from Forum Ventures. Joined Berkeley SkyDeck's Pad-13 (under 2% acceptance) and NSF I-Corps, placed 2nd at Berkeley's Collider Cup XIV and 3rd at the General Catalyst x Berkeley pitch.",
+          "Built an AI agent platform that turns plain-English requests into bioinformatics analysis, cutting analysis effort by 60% for UC Berkeley and UCSF labs."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "berkeley-lab",
+    "org": "Lawrence Berkeley National Lab",
+    "orgUrl": "https://www.lbl.gov",
+    "logo": "/media/logos/berkeley-lab.svg",
+    "location": "Berkeley, CA",
+    "category": "research",
+    "featured": true,
+    "accent": "#00A1DE",
+    "roles": [
+      {
+        "title": "Computational Researcher",
+        "start": "2024-05",
+        "end": "2024-08",
+        "summary": "I analyzed and sped up testing of clean-energy cells that split water into hydrogen.",
+        "highlights": [
+          "Built a Python app (Streamlit, NumPy, SciPy) to analyze water-electrolysis experiments, cutting manual processing by 70%."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "first-resonance",
+    "org": "First Resonance",
+    "orgUrl": "https://www.firstresonance.io",
+    "logo": "/media/logos/first-resonance.png",
+    "location": "Los Angeles, CA",
+    "category": "work",
+    "featured": true,
+    "accent": "#2B59FF",
+    "roles": [
+      {
+        "title": "Software Engineer Intern",
+        "start": "2023-06",
+        "end": "2024-01",
+        "summary": "I was the first intern at this Series A startup and shipped real features for its manufacturing software.",
+        "highlights": [
+          "Shipped production features across the Python GraphQL API (SQLAlchemy, PostgreSQL) and the React and TypeScript front end used by 50+ manufacturing clients.",
+          "Built an internal tool that uses LLMs, flame graphs and query analysis to find slow API paths. It improved debugging productivity by 50% and surfaced 10+ production performance issues."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "berkeley-skydeck",
+    "org": "Berkeley SkyDeck",
+    "orgUrl": "https://skydeck.berkeley.edu",
+    "logo": "/media/logos/berkeley-skydeck.png",
+    "location": "Berkeley, CA",
+    "category": "venture",
+    "featured": false,
+    "accent": "#003262",
+    "roles": [
+      {
+        "title": "Founder, Pad-13 (Batch 18)",
+        "start": "2024-04",
+        "end": "2024-08",
+        "summary": "I joined Berkeley's startup accelerator program for early teams, which accepts under 2% of applicants.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "nsf-icorps",
+    "org": "National Science Foundation (NSF)",
+    "orgUrl": "https://www.nsf.gov",
+    "logo": "/media/logos/nsf.svg",
+    "location": "Bay Area",
+    "category": "venture",
+    "featured": false,
+    "accent": "#0B4F9E",
+    "roles": [
+      {
+        "title": "Bay Area NSF Innovation Corps Cohort",
+        "start": "2024-04",
+        "end": "2024-04",
+        "summary": "Our team, Litrix, interviewed customers to find a business model for a cheaper, more efficient alternative to hydrogen fuel cells.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "berkeley-venture-capital",
+    "org": "Berkeley Venture Capital",
+    "orgUrl": null,
+    "logo": "/media/logos/berkeley-venture-capital.png",
+    "location": "Berkeley, CA",
+    "category": "venture",
+    "featured": false,
+    "accent": "#1F3A93",
+    "roles": [
+      {
+        "title": "Sourcing and Projects Committee",
+        "start": "2024-02",
+        "end": "2024-05",
+        "summary": "I found and supported early-stage Berkeley startups.",
+        "highlights": []
+      },
+      {
+        "title": "Investment Analyst",
+        "start": "2022-01",
+        "end": "2024-05",
+        "summary": "I researched markets, built a cybersecurity investment thesis, and pitched startups to several venture firms.",
+        "highlights": [
+          "Did end-to-end market research and startup due diligence, and pitched to firms including Activate Capital, Bow Capital and Conscience VC."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "neurotech-collider-lab",
+    "org": "Neurotech Collider Lab",
+    "orgUrl": null,
+    "logo": "/media/logos/neurotech-collider-lab.jpg",
+    "location": "Berkeley, CA",
+    "category": "venture",
+    "featured": false,
+    "accent": "#003262",
+    "roles": [
+      {
+        "title": "Founder in Residence",
+        "start": "2024-01",
+        "end": "2024-05",
+        "summary": "I built SimpleCell here, a tool that lets research teams manage lab workflows in plain language.",
+        "highlights": [
+          "Won 1st place in the cohort and 2nd place at the SCET Collider Cup."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "newspace-berkeley",
+    "org": "NewSpace @ Berkeley",
+    "orgUrl": null,
+    "logo": "/media/logos/newspace-berkeley.png",
+    "location": "Berkeley, CA",
+    "category": "club",
+    "featured": false,
+    "accent": "#F5A800",
+    "roles": [
+      {
+        "title": "Head of Education",
+        "start": "2023-08",
+        "end": "2024-05",
+        "summary": "I ran a student-led course on space entrepreneurship and managed student projects for industry partners.",
+        "highlights": []
+      },
+      {
+        "title": "Web Development Lead",
+        "start": "2023-01",
+        "end": "2024-05",
+        "summary": "I built and maintained the club's website for phones and desktops.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "berkeley-law-form-fund",
+    "org": "UC Berkeley School of Law",
+    "orgUrl": "https://www.law.berkeley.edu",
+    "logo": "/media/logos/berkeley-law.png",
+    "location": "Berkeley, CA",
+    "category": "venture",
+    "featured": false,
+    "accent": "#003262",
+    "roles": [
+      {
+        "title": "FORM+FUND Fellow",
+        "start": "2023-09",
+        "end": "2023-12",
+        "summary": "I learned the legal, financial and team basics of starting and growing a venture-backed company.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "ai-entrepreneurs-berkeley",
+    "org": "AI Entrepreneurs at Berkeley",
+    "orgUrl": null,
+    "logo": null,
+    "location": "Berkeley, CA",
+    "category": "venture",
+    "featured": false,
+    "accent": "#6D28D9",
+    "roles": [
+      {
+        "title": "Founder in Residence (Fall 2023 Incubator Cohort)",
+        "start": "2023-09",
+        "end": "2023-12",
+        "summary": "I built an early-stage startup in Berkeley's AI incubator for founders, researchers and investors.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "courtyard-ventures",
+    "org": "Courtyard Ventures",
+    "orgUrl": null,
+    "logo": null,
+    "location": "Berkeley, CA",
+    "category": "venture",
+    "featured": false,
+    "accent": "#2E7D5B",
+    "roles": [
+      {
+        "title": "Investment Associate",
+        "start": "2022-09",
+        "end": "2023-09",
+        "summary": "I helped a student-run fund invest in Berkeley-led startups.",
+        "highlights": [
+          "Wrote market research and investment memos on space tech and CRM startups that led to funding."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nomify",
+    "org": "Nomify",
+    "orgUrl": null,
+    "logo": null,
+    "location": "San Francisco, CA",
+    "category": "work",
+    "featured": false,
+    "accent": "#E4572E",
+    "roles": [
+      {
+        "title": "Software Engineer Intern",
+        "start": "2023-01",
+        "end": "2023-05",
+        "summary": "I built features and fixed bugs across the web app and server (TypeScript, React Native).",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "scurid",
+    "org": "Scurid",
+    "orgUrl": null,
+    "logo": "/media/logos/scurid.png",
+    "location": "Tokyo, Japan",
+    "category": "work",
+    "featured": false,
+    "accent": "#111111",
+    "roles": [
+      {
+        "title": "Software Engineer Intern",
+        "start": "2023-01",
+        "end": "2023-05",
+        "summary": "I wrote security software in C for small ESP32 chips and shipped the company's edge agent.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "uc-berkeley-eecs",
+    "org": "UC Berkeley EECS",
+    "orgUrl": "https://eecs.berkeley.edu",
+    "logo": "/media/logos/berkeley-eecs.png",
+    "location": "Berkeley, CA",
+    "category": "teaching",
+    "featured": false,
+    "accent": "#003262",
+    "roles": [
+      {
+        "title": "Academic Intern, COMPSCI 61C (Spring 2023)",
+        "start": "2023-01",
+        "end": "2023-05",
+        "summary": "I helped students in lab sessions with mini lectures, concept explanations and debugging.",
+        "highlights": []
+      },
+      {
+        "title": "Academic Intern, COMPSCI 61B (Fall 2022)",
+        "start": null,
+        "end": null,
+        "summary": "I helped students in lab sessions with mini lectures, concept explanations and debugging.",
+        "highlights": []
+      },
+      {
+        "title": "Academic Intern, COMPSCI 61A (Summer 2022)",
+        "start": null,
+        "end": null,
+        "summary": "I helped students in lab sessions with mini lectures, concept explanations and debugging.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "stoke-space",
+    "org": "Stoke Space",
+    "orgUrl": "https://www.stokespace.com",
+    "logo": "/media/logos/stoke-space.png",
+    "location": "Berkeley, CA",
+    "category": "research",
+    "featured": false,
+    "accent": "#111111",
+    "roles": [
+      {
+        "title": "Project Manager (NewSpace @ Berkeley)",
+        "start": "2022-09",
+        "end": "2023-05",
+        "summary": "I led a student team that researched how to capture hardware in orbit and bring it back to the ground, and prototyped a separation system.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "asuc",
+    "org": "ASUC Student Union",
+    "orgUrl": "https://asuc.org",
+    "logo": "/media/logos/asuc.png",
+    "location": "Berkeley, CA",
+    "category": "work",
+    "featured": false,
+    "accent": "#003262",
+    "roles": [
+      {
+        "title": "Software Engineer",
+        "start": "2022-09",
+        "end": "2023-05",
+        "summary": "I did full-stack development for the student government's Office of the CTO.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "lvlup-ventures",
+    "org": "LvlUp Ventures",
+    "orgUrl": null,
+    "logo": null,
+    "location": "Remote",
+    "category": "venture",
+    "featured": false,
+    "accent": "#7C3AED",
+    "roles": [
+      {
+        "title": "Venture Scout",
+        "start": "2022-05",
+        "end": "2023-05",
+        "summary": "I helped a coaching firm find startups and sharpen their pitch decks for fundraising.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "berkeley-formula-racing",
+    "org": "Berkeley Formula Racing",
+    "orgUrl": null,
+    "logo": null,
+    "location": "Berkeley, CA",
+    "category": "club",
+    "featured": false,
+    "accent": "#C8102E",
+    "roles": [
+      {
+        "title": "Electrical & Software Engineer",
+        "start": "2021-09",
+        "end": "2023-05",
+        "summary": "I worked on the race car's sensors, wiring and live data screens.",
+        "highlights": [
+          "Designed a dashboard circuit board for brake balance and shift lights, wrote C firmware for its microcontroller, and built a web app to view live car data."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dbrief-ai",
+    "org": "Dbrief.AI",
+    "orgUrl": null,
+    "logo": null,
+    "location": "Remote",
+    "category": "work",
+    "featured": false,
+    "accent": "#2563EB",
+    "roles": [
+      {
+        "title": "Software Engineer Intern",
+        "start": "2022-09",
+        "end": "2022-12",
+        "summary": "I did full-stack work on the company's mobile app (Flutter, Dart, Python, MySQL).",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "seashore-networks",
+    "org": "Seashore Networks",
+    "orgUrl": null,
+    "logo": null,
+    "location": "Remote",
+    "category": "work",
+    "featured": false,
+    "accent": "#0E7490",
+    "roles": [
+      {
+        "title": "Technical Project Manager Intern",
+        "start": "2022-06",
+        "end": "2022-08",
+        "summary": "I led the project to build a network device management system, coordinating engineers, analysts and testers.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "planet",
+    "org": "Planet",
+    "orgUrl": "https://www.planet.com",
+    "logo": "/media/logos/planet.png",
+    "location": "San Francisco, CA",
+    "category": "research",
+    "featured": false,
+    "accent": "#0A2540",
+    "roles": [
+      {
+        "title": "Machine Learning Research Fellow (NewSpace @ Berkeley)",
+        "start": "2021-09",
+        "end": "2022-06",
+        "summary": "I built algorithms that spot forest fires by detecting changes in daily satellite images.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "bow-capital",
+    "org": "Bow Capital",
+    "orgUrl": null,
+    "logo": null,
+    "location": "Remote",
+    "category": "venture",
+    "featured": false,
+    "accent": "#1E293B",
+    "roles": [
+      {
+        "title": "Venture Capital Fellow",
+        "start": "2022-01",
+        "end": "2022-05",
+        "summary": "I wrote an investment thesis on cybersecurity and found a startup for the firm to look at.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "cypress-college",
+    "org": "Cypress College",
+    "orgUrl": "https://www.cypresscollege.edu",
+    "logo": "/media/logos/cypress-college.png",
+    "location": "Cypress, CA",
+    "category": "early",
+    "featured": false,
+    "accent": "#7A1F2B",
+    "roles": [
+      {
+        "title": "CIS Professor Aide",
+        "start": "2021-06",
+        "end": "2021-08",
+        "summary": "I helped high school and college students with networking labs and moved the course from Canvas to Moodle.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "uptime-computer-service",
+    "org": "Uptime Computer Service",
+    "orgUrl": null,
+    "logo": null,
+    "location": "Brea, CA",
+    "category": "early",
+    "featured": false,
+    "accent": "#2563EB",
+    "roles": [
+      {
+        "title": "IT Support Analyst Intern",
+        "start": "2021-05",
+        "end": "2021-08",
+        "summary": "I managed firewall updates and customer calls for an IT support company and earned Sophos sales and technician certifications.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "intelligints",
+    "org": "Intelligints",
+    "orgUrl": null,
+    "logo": null,
+    "location": "Irvine, CA",
+    "category": "early",
+    "featured": false,
+    "accent": "#0F766E",
+    "roles": [
+      {
+        "title": "Cyber Security Intern",
+        "start": "2021-06",
+        "end": "2021-07",
+        "summary": "I set up a cloud security lab and used security tools to investigate suspicious events.",
+        "highlights": []
+      }
+    ]
+  },
+  {
+    "id": "frc-4079",
+    "org": "FRC Team 4079, Quantum Leap",
+    "orgUrl": null,
+    "logo": null,
+    "location": "Cypress, CA",
+    "category": "early",
+    "featured": false,
+    "accent": "#F59E0B",
+    "roles": [
+      {
+        "title": "Lead Software Engineer",
+        "start": "2020-05",
+        "end": "2021-05",
+        "summary": "I led robot software and camera-based vision for my high school's FIRST Robotics team.",
+        "highlights": []
+      }
+    ]
+  }
+]

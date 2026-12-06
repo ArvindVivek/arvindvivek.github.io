@@ -1,0 +1,60 @@
+[
+  {"group": "Languages", "items": [
+    {"name": "Python", "icon": "python"},
+    {"name": "TypeScript", "icon": "typescript"},
+    {"name": "JavaScript", "icon": "javascript"},
+    {"name": "Java", "icon": "openjdk"},
+    {"name": "SQL", "icon": "postgresql"},
+    {"name": "Go", "icon": "go"},
+    {"name": "C", "icon": "c"},
+    {"name": "C++", "icon": "cplusplus"},
+    {"name": "Dart", "icon": "dart"},
+    {"name": "HTML and CSS", "icon": "html5"}
+  ]},
+  {"group": "Web, Backend & Cloud", "items": [
+    {"name": "React", "icon": "react"},
+    {"name": "Next.js", "icon": "nextdotjs"},
+    {"name": "Node.js", "icon": "nodedotjs"},
+    {"name": "FastAPI", "icon": "fastapi"},
+    {"name": "GraphQL", "icon": "graphql"},
+    {"name": "PostgreSQL", "icon": "postgresql"},
+    {"name": "MySQL", "icon": "mysql"},
+    {"name": "Supabase", "icon": "supabase"},
+    {"name": "AWS (CDK, Lambda, DynamoDB)", "icon": null},
+    {"name": "Vercel", "icon": "vercel"},
+    {"name": "Docker", "icon": "docker"},
+    {"name": "GitHub Actions", "icon": "githubactions"},
+    {"name": "Git", "icon": "git"},
+    {"name": "Webflow", "icon": "webflow"}
+  ]},
+  {"group": "AI & Data", "items": [
+    {"name": "OpenAI APIs (GPT, Realtime, Whisper)", "icon": null},
+    {"name": "Anthropic APIs and Claude Code", "icon": "anthropic"},
+    {"name": "LLM agents and evals", "icon": null},
+    {"name": "NumPy", "icon": "numpy"},
+    {"name": "Pandas", "icon": "pandas"},
+    {"name": "scikit-learn", "icon": "scikitlearn"},
+    {"name": "OpenCV", "icon": "opencv"}
+  ]},
+  {"group": "Mobile & Hardware", "items": [
+    {"name": "Flutter", "icon": "flutter"},
+    {"name": "React Native", "icon": "react"},
+    {"name": "Android Development", "icon": "androidstudio"},
+    {"name": "Fusion 360", "icon": "autodesk"},
+    {"name": "PCB design", "icon": null},
+    {"name": "ESP32 firmware", "icon": "espressif"}
+  ]},
+  {"group": "Security & Networking", "items": [
+    {"name": "Cybersecurity", "icon": null},
+    {"name": "Network Security", "icon": null},
+    {"name": "Cloud and AWS Security", "icon": null},
+    {"name": "Cisco Networking", "icon": "cisco"},
+    {"name": "Linux Administration", "icon": "linux"},
+    {"name": "Windows Server", "icon": null}
+  ]},
+  {"group": "Product & Business", "items": [
+    {"name": "Project Management", "icon": null},
+    {"name": "Venture capital research", "icon": null},
+    {"name": "Game Development", "icon": null}
+  ]}
+]

@@ -1,0 +1,270 @@
+[
+  {
+    "id": "twilio-voice-ai-2027",
+    "name": "Twilio Voice AI Hackathon",
+    "date": "2027-01",
+    "location": null,
+    "result": null,
+    "projectIds": [],
+    "logo": "/media/hackathons/twilio-voice-ai-2027.webp",
+    "devpostUrl": "https://twilio.devpost.com/"
+  },
+  {
+    "id": "open-source-ai-holiday-2026",
+    "name": "Open Source AI Holiday Hacks 2026",
+    "date": "2026-12",
+    "location": null,
+    "result": null,
+    "projectIds": [],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "codegeist-2026",
+    "name": "Atlassian Codegeist 2026",
+    "date": "2026-12",
+    "location": null,
+    "result": null,
+    "projectIds": [
+      "stilltrue",
+      "pass-muster",
+      "on-notice",
+      "why-red",
+      "forge-agent-kit"
+    ],
+    "logo": "/media/hackathons/codegeist-2026.webp",
+    "devpostUrl": "https://codegeist2026.devpost.com/"
+  },
+  {
+    "id": "qnx-global-2026",
+    "name": "QNX Global Hackathon 2026",
+    "date": "2026-12",
+    "location": null,
+    "result": null,
+    "projectIds": [
+      "valkey-qnx",
+      "replug",
+      "rulesmith",
+      "budgetd",
+      "ntoflame"
+    ],
+    "logo": "/media/hackathons/qnx-global-2026.webp",
+    "devpostUrl": "https://qnx.devpost.com/"
+  },
+  {
+    "id": "reddit-game-of-the-day-2026",
+    "name": "Reddit Game of the Day Hackathon",
+    "date": "2026-11",
+    "location": null,
+    "result": null,
+    "projectIds": [
+      "ukiyoduels"
+    ],
+    "logo": "/media/hackathons/reddit-game-of-the-day-2026.webp",
+    "devpostUrl": "https://redditgameofday2026.devpost.com/"
+  },
+  {
+    "id": "buildhybridai-2026",
+    "name": "#BuildHybridAI 2026",
+    "date": "2026-11",
+    "location": null,
+    "result": null,
+    "projectIds": [
+      "platecard",
+      "sayable"
+    ],
+    "logo": "/media/hackathons/buildhybridai-2026.webp",
+    "devpostUrl": "https://firebasehybridaihackathon.devpost.com/"
+  },
+  {
+    "id": "la-hacks-2026",
+    "name": "LA Hacks 2026",
+    "date": "2026-04",
+    "location": "Los Angeles, CA",
+    "result": "Invited judge",
+    "projectIds": [],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "cloud9-jetbrains-2026",
+    "name": "Cloud9 x JetBrains Hackathon",
+    "date": "2026-01",
+    "location": null,
+    "result": null,
+    "projectIds": [
+      "lumina",
+      "mosaic",
+      "synapse",
+      "thrifty"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "amazon-alx-buildathon-2025",
+    "name": "Amazon ALX Build-a-thon 2025",
+    "date": "2025-06",
+    "location": null,
+    "result": null,
+    "projectIds": [
+      "prism"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "amazon-q-internal-2025",
+    "name": "Amazon Q Internal Developer Hackathon",
+    "date": "2025-01",
+    "location": null,
+    "result": "1st place",
+    "projectIds": [
+      "day1"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "open-source-ai-12-2024",
+    "name": "Open Source AI Hackathon #12: AI Agents",
+    "date": "2024-12",
+    "location": null,
+    "result": "1st place",
+    "projectIds": [
+      "mango"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "berkeley-ai-2024",
+    "name": "Berkeley AI Hackathon 2024",
+    "date": "2024-06",
+    "location": "Berkeley, CA",
+    "result": null,
+    "projectIds": [
+      "simplehealth"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "coze-2024",
+    "name": "AI Entrepreneurs at Berkeley x Coze Hackathon",
+    "date": "2024-04",
+    "location": null,
+    "result": "1st place",
+    "projectIds": [
+      "carbonsustain"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "neurotech-berkeley-2024",
+    "name": "Neurotech@Berkeley Hackathon 2024",
+    "date": "2024-03",
+    "location": "Berkeley, CA",
+    "result": "2nd place",
+    "projectIds": [
+      "simpleflow"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "hack-for-impact-2024",
+    "name": "Hack for Impact 2024",
+    "date": "2024-02",
+    "location": null,
+    "result": "1st place, Hack for Equitable Education Award",
+    "projectIds": [
+      "bridgegood-careers"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "calhacks-2023",
+    "name": "Cal Hacks 2023",
+    "date": "2023-10",
+    "location": "Berkeley, CA",
+    "result": null,
+    "projectIds": [
+      "styleai"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "intel-ai-bridge-2023",
+    "name": "AI Bridge Hackathon at Intel Innovation",
+    "date": "2023-09",
+    "location": null,
+    "result": null,
+    "projectIds": [],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "berkeley-ai-llm-2023",
+    "name": "Berkeley AI/LLM Hackathon",
+    "date": "2023-06",
+    "location": "Berkeley, CA",
+    "result": null,
+    "projectIds": [
+      "ketchup"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "retro-hacks-2020",
+    "name": "Retro Hacks 2020",
+    "date": "2020-07",
+    "location": null,
+    "result": "1st place and Best Overall Hack",
+    "projectIds": [
+      "asclepius"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "mesg-hackathon-2020",
+    "name": "MESG Hackathon",
+    "date": "2020-04",
+    "location": null,
+    "result": null,
+    "projectIds": [
+      "mesgmail"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "la-hacks-2020",
+    "name": "LA Hacks 2020",
+    "date": "2020-03",
+    "location": null,
+    "result": null,
+    "projectIds": [
+      "hymn"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  },
+  {
+    "id": "ocean-protocol-2020",
+    "name": "Ocean Protocol Data Economy Challenge",
+    "date": "2020-01",
+    "location": null,
+    "result": "Bounty winner",
+    "projectIds": [
+      "auger-network"
+    ],
+    "logo": null,
+    "devpostUrl": null
+  }
+]
