@@ -41,7 +41,18 @@ export default function FilterChips({ options, value, defaultValue, onChange, la
   };
 
   return (
-    <div ref={row} role="group" aria-label={label} className={clsx("flex flex-wrap gap-2", className)}>
+    // Under 768px: one swipeable row (snap, no scrollbar, right-edge fade) contained by the parent; wraps from md up.
+    <div
+      ref={row}
+      role="group"
+      aria-label={label}
+      className={clsx(
+        "flex max-w-full gap-2 overflow-x-auto overscroll-x-contain snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        "max-md:[mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)] max-md:pr-8",
+        "md:flex-wrap md:overflow-visible",
+        className,
+      )}
+    >
       {options.map((o, i) => {
         const on = o.value === active;
         return (
@@ -53,7 +64,7 @@ export default function FilterChips({ options, value, defaultValue, onChange, la
             onClick={() => pick(o.value)}
             onKeyDown={(e) => onKey(e, i)}
             className={clsx(
-              "relative inline-flex h-9 items-center gap-2 rounded-full border px-4 font-mono text-[12px] uppercase leading-4 tracking-[.08em] transition-colors duration-[160ms]",
+              "relative inline-flex h-9 shrink-0 snap-start items-center whitespace-nowrap gap-2 rounded-full border px-4 font-mono text-[12px] uppercase leading-4 tracking-[.08em] transition-colors duration-[160ms]",
               on ? "border-ink text-wall" : "border-line text-ink-2 hover:border-ink hover:text-ink",
             )}
           >

@@ -42,6 +42,10 @@ function MedalButton({ award, index, onOpen }: { award: AwardView; index: number
     s.style.setProperty("--a", `${Math.round(x * 3.6)}deg`);
   };
 
+  // The medal already states the place, so "1st Place, " is dropped from the title; the caption is dropped when it repeats the title.
+  const title = award.title.replace(/^(1st|2nd|3rd)\s+Place,\s+/i, "");
+  const showEvent = !title.toLowerCase().includes(award.event.toLowerCase());
+
   return (
     <li ref={ref} className="flex min-w-0 flex-col items-center text-center">
       <button
@@ -70,10 +74,13 @@ function MedalButton({ award, index, onOpen }: { award: AwardView; index: number
             />
           </span>
         </Tilt>
-        <span className="line-clamp-2 min-h-[2.6em] max-w-full [overflow-wrap:anywhere] text-[15px] font-semibold leading-[1.3] text-ink max-md:text-[13px]">
-          {award.title}
+        <span className="line-clamp-2 min-w-0 max-w-full [overflow-wrap:anywhere] text-[15px] font-semibold leading-[1.3] text-ink max-md:text-[13px]">
+          {title}
         </span>
-        <span className="line-clamp-2 -mt-1 max-w-full font-mono [overflow-wrap:anywhere] text-[12px] leading-4 tracking-[.04em] text-ink-3 md:uppercase md:tracking-[.08em]">{award.event}</span>
+        {/* Event caption wraps freely; skipped when the title already says it. */}
+        {showEvent && (
+          <span className="-mt-1 min-w-0 max-w-full font-mono [overflow-wrap:anywhere] text-[12px] leading-4 tracking-[.04em] text-ink-3 md:uppercase md:tracking-[.08em]">{award.event}</span>
+        )}
       </button>
     </li>
   );

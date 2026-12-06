@@ -17,12 +17,10 @@ const FOIL =
 
 function Art({ cert }: { cert: CertView }) {
   if (cert.art.kind === "badge" && cert.art.src) {
-    // Many badges are dark on transparent, so at night they sit on a light plaque like logos do.
+    // Fixed 140px square, no plaque: every badge fits the same box, so they read at one visual size.
     return (
-      <span className="grid size-[116px] place-items-center rounded-[14px] in-data-[lights=off]:bg-[#FBFAF6]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={cert.art.src} alt="" width={104} height={104} loading="lazy" decoding="async" className="size-[104px] object-contain drop-shadow-[0_10px_12px_rgb(20_19_17/.25)]" />
-      </span>
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={cert.art.src} alt="" width={140} height={140} loading="lazy" decoding="async" className="size-[140px] object-contain drop-shadow-[0_10px_12px_rgb(20_19_17/.25)]" />
     );
   }
   if (cert.art.kind === "logo" && cert.art.src) {
@@ -118,7 +116,7 @@ export default function CertCard({ cert, index }: { cert: CertView; index: numbe
         onKeyDown={(e) => {
           if (e.key === "Escape" && flipped) setFlipped(false);
         }}
-        className="relative aspect-[200/260] w-full"
+        className="relative aspect-[200/290] w-full"
       >
         <div
           className={clsx(
@@ -137,10 +135,11 @@ export default function CertCard({ cert, index }: { cert: CertView; index: numbe
             data-cursor-label="Flip"
             className="group absolute inset-0 flex flex-col items-center overflow-hidden rounded-[var(--r-card)] border border-line bg-wall-2 p-4 text-center shadow-[0_1px_0_rgb(20_19_17/.06),0_16px_28px_-18px_rgb(20_19_17/.4)] outline-offset-4 transition-[translate,box-shadow] duration-[160ms] [backface-visibility:hidden] hover:-translate-y-1 in-data-[lights=off]:shadow-none"
           >
-            <span className="grid h-[116px] w-full shrink-0 place-items-center">
+            <span className="grid h-[140px] w-full shrink-0 place-items-center">
               <Art cert={cert} />
             </span>
-            <span className="mt-3 line-clamp-2 text-[14px] font-[650] leading-[18px] text-ink">{cert.name}</span>
+            {/* Two full lines reserved (2 x 18px) so the name is never sliced under the issuer line. */}
+            <span className="mt-3 line-clamp-2 min-h-[36px] pb-px text-[14px] font-[650] leading-[18px] text-ink [overflow-wrap:anywhere]">{cert.name}</span>
             <span className="mt-auto flex w-full flex-col gap-0.5">
               <span className="label truncate text-ink-3">{cert.issuer}</span>
               {year && <span className="label text-ink-3">{year}</span>}
