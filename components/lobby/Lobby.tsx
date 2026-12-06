@@ -12,8 +12,10 @@ export interface LobbyProps {
 
 export default function Lobby({ profile, wall, children }: LobbyProps) {
   const [first, ...rest] = profile.name.split(" ");
+  // md:-mb-[50vh]: Hello rises into the parted wall just after the name has faded (fade ends at .85),
+  // so the lobby exit reveals the next room instead of an empty band.
   return (
-    <section id="lobby" data-room="00" aria-labelledby="lobby-title" className="relative h-[160vh] md:h-[200vh]">
+    <section id="lobby" data-room="00" aria-labelledby="lobby-title" className="relative h-[160vh] md:-mb-[50vh] md:h-[200vh]">
       <LobbyStage wall={wall}>
         <p className="label text-ink-3">{profile.location}</p>
         <h1

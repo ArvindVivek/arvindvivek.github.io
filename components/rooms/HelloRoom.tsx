@@ -9,7 +9,7 @@ import StatRow from "@/components/record/StatRow";
 
 export default function HelloRoom({ profile }: { profile: Profile }) {
   return (
-    <section id="hello" aria-labelledby="hello-title" data-room="01" className="room">
+    <section id="hello" aria-labelledby="hello-title" data-room="01" className="room bg-wall">
       <div className="container-x">
         <RoomHeader id="hello" title="Hello" stat={profile.location} />
 
