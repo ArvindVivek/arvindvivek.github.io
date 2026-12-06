@@ -79,20 +79,22 @@ export default function StackPanel({ entry, index, isLast }: StackPanelProps) {
     >
       <div
         ref={inner}
-        className="grid origin-top overflow-hidden rounded-[20px] border border-line bg-wall-2 shadow-[0_1px_0_rgb(20_19_17/.08),0_28px_60px_-28px_rgb(20_19_17/.4)] in-data-[lights=off]:shadow-none md:min-h-[78svh] md:grid-cols-12"
+        className="grid origin-top overflow-hidden rounded-[20px] border border-line bg-wall-2 shadow-[0_1px_0_rgb(20_19_17/.08),0_28px_60px_-28px_rgb(20_19_17/.4)] in-data-[lights=off]:shadow-none md:grid-cols-12"
       >
+        {/* Narrow side column: logo, then the facts that belong to it, so the tint never sits empty. */}
         <div
-          className="flex h-[120px] items-center px-6 md:col-span-5 md:h-auto md:justify-center md:px-0"
+          className="flex items-center gap-5 px-6 py-5 md:col-span-3 md:flex-col md:items-start md:justify-start md:gap-6 md:p-8"
           style={{ background: `color-mix(in srgb, ${entry.accent} 12%, var(--wall-2))` }}
         >
-          {/* LogoPlaque tops out at 96px; the desktop block scales it to the spec's 160px. */}
-          <div className="size-24 md:size-40">
-            <LogoPlaque src={entry.logo} name={entry.org} size="lg" className="origin-top-left md:scale-[1.6667]" />
+          <LogoPlaque src={entry.logo} name={entry.org} size="lg" />
+          <div className="min-w-0 space-y-1.5">
+            <p className="label text-ink-3">{entry.categoryLabel}</p>
+            <p className="label text-ink-2">{roleRange.label}</p>
+            <p className="label text-ink-3">{entry.location}</p>
           </div>
         </div>
 
-        <div className="flex flex-col gap-5 p-6 md:col-span-7 md:justify-center md:p-12">
-          <p className="label text-ink-3">{entry.categoryLabel}</p>
+        <div className="flex flex-col gap-5 p-6 md:col-span-9 md:justify-center md:p-10">
           <div>
             <div className="flex items-start gap-3">
               <h3
@@ -155,9 +157,6 @@ export default function StackPanel({ entry, index, isLast }: StackPanelProps) {
           <div id={`${uid}-roles`} role={entry.roles.length > 1 ? "tabpanel" : undefined} aria-labelledby={entry.roles.length > 1 ? `${uid}-tab-${role}` : undefined} className="space-y-5">
             <div>
               <p className="text-[clamp(19px,1.7vw,24px)] font-semibold leading-tight">{r.title}</p>
-              <p className="label mt-2 text-ink-3">
-                {roleRange.label} <span aria-hidden>·</span> {entry.location}
-              </p>
             </div>
             <p className="max-w-[62ch] text-ink-2 xl:text-[17px] xl:leading-7">{r.summary}</p>
             <Highlights items={first} accent={entry.accent} className="max-w-[62ch]" />

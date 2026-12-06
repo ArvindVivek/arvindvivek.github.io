@@ -31,12 +31,11 @@ export default function HelloRoom({ profile }: { profile: Profile }) {
 
           <div className="md:order-1 md:col-span-7">
             <SplitReveal as="p" by="words" duration={0.9} text={profile.shortBio} className="wall-text text-ink" />
+            <div className="mt-8 md:mt-10">
+              <StatRow stats={profile.stats} compact />
+            </div>
             <MoreAbout text={profile.longBio} />
           </div>
-        </div>
-
-        <div className="mt-20 md:mt-28">
-          <StatRow stats={profile.stats} />
         </div>
       </div>
     </section>

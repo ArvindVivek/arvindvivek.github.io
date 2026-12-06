@@ -1,7 +1,8 @@
 // One project's page (DESIGN.md "/work/[slug]/"): the cover (shared view-transition name with the card
-// it came from), name and tagline, a label table, links, description, highlights, the gallery rail
+// it came from, 8 of 12 columns on desktop) beside the label table (4), name and tagline, links, description, highlights, the gallery rail
 // and the next project by rank. The page's --accent is the project's accent.
 import type { CSSProperties, ReactNode } from "react";
+import clsx from "clsx";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ProjectView } from "@/lib/content";
 import { TransitionLink } from "@/components/system/Transition";
@@ -26,6 +27,12 @@ function yearText(p: ProjectView): string {
   if (a && b && a !== b) return `${a} to ${b}`;
   if (a && !b && p.status === "in-progress") return `${a} to now`;
   return String(p.year);
+}
+
+/** Logos and phone screenshots (not wide screenshots) look soft and cropped under object-cover. */
+function coverIsLogoLike(p: ProjectView): boolean {
+  const c = p.cover;
+  return !!(c?.w && c.h && c.w / c.h < 1.5);
 }
 
 export default function ProjectDetail({ project: p, next, brands }: { project: ProjectView; next: ProjectView; brands: Brands }) {
@@ -56,14 +63,25 @@ export default function ProjectDetail({ project: p, next, brands }: { project: P
             {p.name}
           </h1>
         </header>
-        <p className="wall-text mt-5 max-w-[30ch] text-ink-2">{p.tagline}</p>
+        <p className="wall-text mt-5 max-w-[30ch] text-ink-2 md:max-w-[56ch] md:text-[clamp(22px,2vw,30px)] md:leading-[1.2]">{p.tagline}</p>
 
-        <div className="mt-10 md:mt-14">
-          <ProjectFrame project={p} use="cover" ratio={p.cover ? "auto" : "16/10"} link={false} priority sizes="(min-width: 1440px) 1340px, 92vw" />
-        </div>
+        {/* Hero: cover (8 of 12 columns) beside the facts (4), so title, cover and facts share the first
+            screen at 1440x900. The cover box is height-capped; squarish or tall art (logos, phone
+            screens) is contained, not cropped. Phones stack everything. */}
+        <div className="mt-8 grid grid-cols-1 gap-10 md:mt-8 md:grid-cols-12 md:items-start md:gap-6">
+          <div className="md:col-span-8">
+            <ProjectFrame
+              project={p}
+              use="cover"
+              ratio={p.cover ? "auto" : "16/10"}
+              link={false}
+              priority
+              sizes="(min-width: 1440px) 880px, (min-width: 768px) 66vw, 92vw"
+              className={clsx("md:max-h-[min(50svh,520px)] md:w-full", coverIsLogoLike(p) && "[&_img]:object-contain [&_img]:p-6")}
+            />
+          </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-12 md:mt-16 md:grid-cols-12 md:gap-6">
-          <dl className="border-t border-line md:col-span-5 lg:col-span-4" data-testid="project-facts">
+          <dl className="border-t border-line md:col-span-4" data-testid="project-facts">
             <Row term="Year">{yearText(p)}</Row>
             <Row term="Role">{p.role}</Row>
             <Row term="Status">{STATUS_LABEL[p.status]}</Row>
@@ -81,8 +99,10 @@ export default function ProjectDetail({ project: p, next, brands }: { project: P
             )}
             {result && <Row term="Result">{result}</Row>}
           </dl>
+        </div>
 
-          <div className="md:col-span-7 md:col-start-6 lg:col-start-6">
+        <div className="mt-12 grid grid-cols-1 gap-12 md:mt-16 md:grid-cols-12 md:gap-6">
+          <div className="md:col-span-8">
             <ProjectLinks links={p.links} brands={brands} name={p.name} />
             <p className={`${p.links.length ? "mt-8" : ""} max-w-[62ch] text-ink`}>{p.description}</p>
             {p.highlights.length > 0 && (

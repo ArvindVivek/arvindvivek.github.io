@@ -1,11 +1,15 @@
-// 05 Hackathons (DESIGN.md §4): every hackathon, newest first, as a rail of lanyard badges.
+// 05 Hackathons (DESIGN.md §4): every hackathon as a rail of lanyard badges. Wins lead, then badges
+// with project art, then the rest; newest first inside each group (the input is already newest first).
 import { getBrand, type HackathonView } from "@/lib/content";
 import RoomHeader from "@/components/ui/RoomHeader";
 import Lanyard from "@/components/work/Lanyard";
 import LanyardRail from "@/components/work/LanyardRail";
 
-export default function HackathonsRoom({ items, wins }: { items: HackathonView[]; wins: number }) {
+const tier = (h: HackathonView) => (h.won ? 0 : h.projects.some((p) => p.thumb ?? p.cover) ? 1 : 2);
+
+export default function HackathonsRoom({ items: all, wins }: { items: HackathonView[]; wins: number }) {
   const devpost = getBrand("devpost");
+  const items = [...all].sort((a, b) => tier(a) - tier(b)); // Array.sort is stable
   return (
     <section id="hackathons" aria-labelledby="hackathons-title" data-room="05" className="room overflow-x-clip">
       <div className="container-x">
