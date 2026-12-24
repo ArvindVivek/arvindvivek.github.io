@@ -30,7 +30,7 @@ export class Site {
       }
       const part = o.name.match(/^(.*)_LOD(\d)$/); if (part) { const l = this.lods.get(part[1]) ?? { levels: [], limits, middle: new THREE.Vector3(), radius: 0 }; l.levels[+part[2]] = o; const b = new THREE.Box3().setFromObject(o); if (l.radius === 0) { b.getCenter(l.middle); l.radius = b.getSize(this.v).length() / 2; } this.lods.set(part[1], l); }
       if (/^(LT|NZ|TR|VL|SEAT)/.test(o.name)) this.points.set(o.name, o);
-      if (o.name.startsWith("PV_")) { const e = o.userData as { axis?: string; open?: number; time?: number }; this.pivots.set(o.name, { o, rest: o.position.clone(), turn: o.quaternion.clone(), axis: AXES[(e.axis ?? "x").replace("-", "")] ?? AXES.x, slides: o.name === "PV_canopy", open: (e.open ?? 0) * ((e.axis ?? "").startsWith("-") ? -1 : 1), time: e.time ?? 1, now: 0, to: 0 }); }
+      if (o.name.startsWith("PV_")) { const e = o.userData as { axis?: string; move?: string; open?: number; time?: number }; this.pivots.set(o.name, { o, rest: o.position.clone(), turn: o.quaternion.clone(), axis: AXES[(e.axis ?? "x").replace("-", "")] ?? AXES.x, slides: e.move === "slide", open: (e.open ?? 0) * ((e.axis ?? "").startsWith("-") ? -1 : 1), time: e.time ?? 1, now: 0, to: 0 }); }
       const size = new THREE.Vector3(), at = new THREE.Vector3(), turn = new THREE.Quaternion();
       if (o.name.startsWith("CB_")) { o.matrixWorld.decompose(at, turn, size); const matrix = new THREE.Matrix4().compose(at, turn, new THREE.Vector3(1, 1, 1)); this.solids.push({ kind: "box", half: size.clone(), matrix, inverse: matrix.clone().invert() }); }
       else if (o.name.startsWith("CS_")) { o.matrixWorld.decompose(at, turn, size); this.solids.push({ kind: "sphere", at: at.clone(), radius: size.x }); }
