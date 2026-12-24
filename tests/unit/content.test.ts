@@ -106,17 +106,26 @@ describe("projects", () => {
 
 describe("honors, skills and profile", () => {
   it("cover every award and certification", () => {
-    const [wins, others, ...certs] = getHonors();
-    expect(wins.items.length + others.items.length).toBe(json("awards.json").length);
-    expect(wins.items.every((h) => h.top)).toBe(true);
+    const [wins, ranks, honors, ...certs] = getHonors();
+    expect([wins, ranks, honors].flatMap((g) => g.items)).toHaveLength(json("awards.json").length);
     expect(certs.flatMap((c) => c.items)).toHaveLength(json("certifications.json").length);
+  });
+  it("strikes wins in gold, silver and bronze by place", () => {
+    for (const a of json("awards.json") as { id: string; placement: string }[]) {
+      const metal = { "1st": "gold", winner: "gold", "2nd": "silver", "3rd": "bronze" }[a.placement];
+      const win = getHonors()[0].items.find((h) => h.id === a.id);
+      expect(win?.medal?.finish, a.id).toBe(metal);
+    }
+  });
+  it("gives every certificate a badge or a logo", () => {
+    for (const c of getHonors().slice(3).flatMap((g) => g.items)) if (c.id !== "arrl-technician-license") expect(c.image, c.id).toBeTruthy();
   });
   it("resolves most skill icons", () => {
     const items = getSkills().flatMap((g) => g.items);
     expect(items.filter((i) => i.icon).length).toBeGreaterThan(items.length / 3);
   });
-  it("has no written pitch: the headline is the job, and entries are not in the first person", () => {
-    expect(getProfile().headline).toBe("Co-Founder & CTO at Diploy");
+  it("has no written pitch: no headline, and entries are not in the first person", () => {
+    expect(getProfile()).not.toHaveProperty("headline");
     for (const f of ["profile.json", "experience.json", "volunteer.json"]) expect(JSON.stringify(json(f)), f).not.toMatch(/"I('m)? |does real work|end to end, from/);
   });
 });

@@ -22,7 +22,7 @@ async function clickThrough(page: Page, id: string, check: () => Promise<void>) 
   for (let t = 0; t < n; t++) {
     if (n > 1) await tabs.nth(t).click();
     await check();
-    const rows = s.locator("li > button[aria-pressed]");
+    const rows = s.locator("li > button[aria-pressed], li > div > button[aria-pressed]");
     for (let r = 0; r < (await rows.count()); r++) {
       await rows.nth(r).click();
       await check();
@@ -91,6 +91,14 @@ test("picking an app and a hackathon project swaps the preview", async ({ page }
   await hk.getByRole("button", { name: "2026", exact: true }).click();
   await hk.getByRole("button", { name: /Lumina/ }).click();
   await expect(hk.getByRole("heading", { name: "Lumina" }).filter({ visible: true })).toHaveCount(1);
+});
+
+test("an award card turns over to say what it was for", async ({ page }) => {
+  const card = page.locator("#awards").getByRole("button", { name: /Amazon Q/ });
+  await expect(card).toHaveAttribute("aria-pressed", "false");
+  await card.click();
+  await expect(card).toHaveAttribute("aria-pressed", "true");
+  await expect(card.getByText(/learn any codebase/)).toBeVisible();
 });
 
 test("resume, icon and unknown pages", async ({ page, request }) => {

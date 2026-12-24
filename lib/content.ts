@@ -1,7 +1,7 @@
 // Build-time content API. The ONLY module that imports content/*.json, simple-icons and
 // lib/generated/media.json. Import values from it in server components only; client files take types.
 import * as simpleIcons from "simple-icons";
-import type { Award, Certification, Education, Experience, ExperienceCategory, Media, Placement, Profile, Project, SkillGroup, Studio, Volunteer } from "./content-types";
+import type { Award, Certification, Education, Experience, ExperienceCategory, Finish, Media, Placement, Profile, Project, SkillGroup, Studio, Volunteer } from "./content-types";
 
 import profileJson from "@/content/profile.json";
 import experienceJson from "@/content/experience.json";
@@ -26,7 +26,12 @@ export type TimelineItem = {
 export type TimelineGroup = { label: string; items: TimelineItem[] };
 export type ProjectView = Project & { thumb: Media | null; note: string | null; when: string };
 export type ProjectGroup = { label: string; items: ProjectView[] };
-export type HonorView = { id: string; mark: string; title: string; sub: string; image: string | null; href: string | null; top: boolean };
+/** One award or certificate card. Awards have a medal; certificates show their badge or the issuer's logo. */
+export type HonorView = {
+  id: string; name: string; year: string; image: string | null; href: string | null;
+  medal: { finish: Finish; plate: string } | null;
+  detail: string; facts: [string, string][];
+};
 export type HonorGroup = { label: string; items: HonorView[] };
 export type Icon = { path: string; title: string };
 export type SkillGroupView = { group: string; items: { name: string; icon: Icon | null }[] };
@@ -141,29 +146,35 @@ export function getHackathonGroups(): ProjectGroup[] {
 }
 
 // ---------- awards and certifications ----------
-const MARKS: Record<Placement, string> = {
-  "1st": "1st", "2nd": "2nd", "3rd": "3rd", finalist: "Finalist", semifinalist: "Semifinalist",
-  winner: "Winner", honor: "Honor", "top-percent": "Top ranked",
+const PLATES: Record<Placement, string> = {
+  "1st": "1st", "2nd": "2nd", "3rd": "3rd", winner: "Winner", finalist: "Finalist", semifinalist: "Semifinal",
+  "top-percent": "Top ranked", honor: "Honor",
 };
+const FINISHES: Partial<Record<Placement, Finish>> = { "1st": "gold", winner: "gold", "2nd": "silver", "3rd": "bronze" };
 
 export function getHonors(): HonorGroup[] {
-  const awards = [...(awardsJson as Award[])]
-    .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
-    .map((a): HonorView => ({
-      id: a.id, mark: MARKS[a.placement], title: a.title.replace(/^(1st|2nd|3rd) Place, /, ""), sub: formatYM(a.date), image: null, href: a.link,
-      top: a.placement === "1st" || a.placement === "winner",
+  const awards = [...(awardsJson as Award[])].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  const medals = (keep: (a: Award) => boolean) =>
+    awards.filter(keep).map((a): HonorView => ({
+      id: a.id, name: a.name, year: a.date?.slice(0, 4) ?? "", image: a.image, href: a.link,
+      medal: { finish: a.finish ?? FINISHES[a.placement] ?? "steel", plate: a.plate ?? PLATES[a.placement] },
+      detail: a.description, facts: [],
     }));
-  const certs = [...(certificationsJson as Certification[])]
-    .sort((a, b) => Number(!!b.badge) - Number(!!a.badge) || (b.issued ?? "").localeCompare(a.issued ?? ""))
-    .map((c): HonorView & { it: boolean } => ({
-      it: c.group === "security" || c.group === "networking", id: c.id, mark: "", title: c.name, sub: [c.issuer, formatYM(c.issued)].filter(Boolean).join(", "),
-      image: c.badge ?? c.issuerLogo, href: c.credentialUrl, top: false,
+  const isWin = (a: Award) => a.placement in FINISHES;
+  const certs = [...(certificationsJson as Certification[])].sort(
+    (a, b) => Number(!!b.badge) - Number(!!a.badge) || a.issuer.localeCompare(b.issuer) || (b.issued ?? "").localeCompare(a.issued ?? ""),
+  );
+  const cards = (it: boolean) =>
+    certs.filter((c) => (!!c.badge || c.group === "security" || c.group === "networking") === it).map((c): HonorView => ({
+      id: c.id, name: c.name, year: c.issued?.slice(0, 4) ?? "", image: c.badge ?? c.issuerLogo, href: c.credentialUrl, medal: null, detail: c.issuer,
+      facts: [["Issued", formatYM(c.issued)], ["Expires", formatYM(c.expires)], ["ID", c.credentialId ?? ""]].filter(([, v]) => v) as [string, string][],
     }));
   return [
-    { label: "Wins", items: awards.filter((a) => a.top) },
-    { label: "Other awards", items: awards.filter((a) => !a.top) },
-    { label: "Security and networking certificates", items: certs.filter((c) => c.it) },
-    { label: "Other certificates", items: certs.filter((c) => !c.it) },
+    { label: "Wins", items: medals(isWin) },
+    { label: "Finalist and top ranks", items: medals((a) => !isWin(a) && a.placement !== "honor") },
+    { label: "Honors", items: medals((a) => a.placement === "honor") },
+    { label: "IT certificates", items: cards(true) },
+    { label: "Other certificates", items: cards(false) },
   ];
 }
 

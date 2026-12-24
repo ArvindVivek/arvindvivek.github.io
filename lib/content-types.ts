@@ -19,7 +19,6 @@ export interface Link {
 
 export interface Profile {
   name: string;
-  headline: string;
   location: string;
   email: string;
   links: { github: string; linkedin: string; devpost?: string; kitchenlabs?: string; hackathons: string };
@@ -76,9 +75,16 @@ export interface Certification {
 
 export type Placement = "1st" | "2nd" | "3rd" | "finalist" | "semifinalist" | "winner" | "honor" | "top-percent";
 export type AwardCategory = "hackathon" | "startup" | "cyber" | "academic" | "stem" | "music" | "service" | "work";
+export type Finish = "gold" | "silver" | "bronze" | "steel";
 export interface Award {
   id: string;
   title: string;
+  /** Short name for the card; the plate on the medal already says the place. */
+  name: string;
+  /** Words on the medal's plate, when the placement alone is not exact enough ("Top 3%"). */
+  plate?: string;
+  /** Overrides the metal the placement gives. */
+  finish?: Finish;
   event: string;
   org: string;
   date: string | null;

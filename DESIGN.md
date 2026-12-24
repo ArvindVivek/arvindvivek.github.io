@@ -13,5 +13,7 @@ Volunteering (`lib/sections.ts`).
   chart on wide screens and under the row on phones.
 - **Kitchen Labs and hackathons** (`Projects`): pick by app icon, or from a list with tabs, and see it large. A
   project without a picture shows its name on the section color.
-- **Awards** (`Honors`): wins on solid tiles, everything else on light ones.
+- **Awards** (`Honors`): one card each. Awards are metal medals (gold, silver, bronze by place; steel for finalists
+  and honors) with the organizer's logo in the middle and the place on a plate; certificates show their real badge
+  or the issuer's logo. A click turns the card over for the details.
 - **Tabs** split anything that would not fit one screen.
