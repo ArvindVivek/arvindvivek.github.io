@@ -154,6 +154,11 @@ test("follows the system's light or dark until someone picks, and stays readable
   await expect.poll(dark).toBe(false); // back to following the system
 });
 
+test("the menu links to every profile", async ({ page }) => {
+  const to = { GitHub: "https://github.com/ArvindVivek", LinkedIn: "https://www.linkedin.com/in/arvind-vivekanandan", X: "https://x.com/arvindvivek03" };
+  for (const [name, href] of Object.entries(to)) await expect(page.getByRole("link", { name, exact: true }).filter({ visible: true })).toHaveAttribute("href", href);
+});
+
 test("resume, icon and unknown pages", async ({ page, request }) => {
   expect((await request.get("/resume.pdf")).status()).toBe(200);
   const icon = await page.locator('link[rel="icon"]').first().getAttribute("href");

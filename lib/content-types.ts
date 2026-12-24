@@ -21,7 +21,7 @@ export interface Profile {
   name: string;
   location: string;
   email: string;
-  links: { github: string; linkedin: string; devpost?: string; kitchenlabs?: string; hackathons: string };
+  links: { github: string; linkedin: string; x: string; devpost?: string; kitchenlabs?: string; hackathons: string };
   photo: string;
   languages: { name: string; level: string }[];
 }

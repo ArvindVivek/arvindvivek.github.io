@@ -41,15 +41,16 @@ export default function Home() {
   const brands = [
     { label: "LinkedIn", href: profile.links.linkedin, path: "M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z" },
     { label: "GitHub", href: profile.links.github, path: getBrand("github")!.path },
+    { label: "X", href: profile.links.x, path: getBrand("x")!.path },
   ];
   const contact = (
-    <ul className="flex gap-2">
-      <li><a href="/resume.pdf" aria-label="Resume" title="Resume" className="flex size-10 items-center justify-center rounded-lg bg-white/15 hover:bg-white hover:text-night"><FileText size={21} aria-hidden /></a></li>
-      <li><a href={`mailto:${profile.email}`} aria-label="Email" title="Email" className="flex size-10 items-center justify-center rounded-lg bg-white/15 hover:bg-white hover:text-night"><Mail size={21} aria-hidden /></a></li>
+    <ul className="flex gap-1.5">
+      <li><a href="/resume.pdf" aria-label="Resume" title="Resume" className="flex size-10 items-center justify-center rounded-lg bg-white/15 lg:size-8 hover:bg-white hover:text-night"><FileText size={21} aria-hidden className="lg:size-[18px]" /></a></li>
+      <li><a href={`mailto:${profile.email}`} aria-label="Email" title="Email" className="flex size-10 items-center justify-center rounded-lg bg-white/15 lg:size-8 hover:bg-white hover:text-night"><Mail size={21} aria-hidden className="lg:size-[18px]" /></a></li>
       {brands.map((b) => (
         <li key={b.label}>
-          <a href={b.href} target="_blank" rel="noopener noreferrer" aria-label={b.label} title={b.label} className="flex size-10 items-center justify-center rounded-lg bg-white/15 hover:bg-white hover:text-night">
-            <svg aria-hidden viewBox="0 0 24 24" className="size-5 fill-current"><path d={b.path} /></svg>
+          <a href={b.href} target="_blank" rel="noopener noreferrer" aria-label={b.label} title={b.label} className="flex size-10 items-center justify-center rounded-lg bg-white/15 lg:size-8 hover:bg-white hover:text-night">
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5 fill-current lg:size-4"><path d={b.path} /></svg>
           </a>
         </li>
       ))}

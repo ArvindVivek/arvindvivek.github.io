@@ -66,7 +66,7 @@ export default function Rail({ contact }: { contact: ReactNode }) {
     >
       <div className="flex h-14 items-center justify-between px-5 lg:h-auto lg:px-0">
         <a href="#home" aria-label="Arvind Vivekanandan, home" className="display text-[34px] lg:text-[56px]">AV</a>
-        <div className="flex items-center gap-2"><div className="lg:hidden">{contact}</div><ThemeButton /></div>
+        <div className="flex items-center gap-1.5"><div className="lg:hidden">{contact}</div><ThemeButton /></div>
       </div>
       <nav aria-label="Sections" className="lg:mt-10">
         <ul ref={list} className="no-bar relative flex h-12 items-center gap-1 overflow-x-auto px-3 lg:h-auto lg:flex-col lg:items-stretch lg:px-0">

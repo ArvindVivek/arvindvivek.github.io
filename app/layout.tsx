@@ -30,7 +30,7 @@ const jsonLd = {
   image: `${SITE_URL}${profile.photo}`,
   address: { "@type": "PostalAddress", addressLocality: profile.location },
   alumniOf: "University of California, Berkeley",
-  sameAs: [profile.links.github, profile.links.linkedin],
+  sameAs: [profile.links.github, profile.links.linkedin, profile.links.x],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
