@@ -9,3 +9,6 @@ test-results/
 .DS_Store
 .env*
 .vercel
+
+# baked 3D sources, rebuilt by art/models/build.py
+/art/bake/
