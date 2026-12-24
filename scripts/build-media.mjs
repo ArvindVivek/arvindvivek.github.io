@@ -46,14 +46,21 @@ try {
 }
 
 // ---------- wall selection ----------
+// Every cover first, by rank, then each project's next screens in turn, so the wall fills its cells
+// with different pictures before any repeats.
+const wallProjects = ranked.filter((p) => WALL_KINDS.has(p.kind));
+const depth = Math.max(...wallProjects.map((p) => p.gallery.length));
 const eligible = [];
-for (const p of withCover) {
-  if (!WALL_KINDS.has(p.kind) || SKIP_NAME.test(p.cover.src)) continue;
-  const f = src(p.cover);
-  if ((await mtime(f)) < 0) continue;
-  const meta = await sharp(f).metadata();
-  if (meta.width < MIN_W || meta.width / meta.height < MIN_ASPECT) continue;
-  eligible.push({ p, file: f });
+for (let i = 0; i <= depth; i++) {
+  for (const p of wallProjects) {
+    const m = i === 0 ? p.cover : p.gallery[i - 1];
+    if (!m?.src || SKIP_NAME.test(m.src)) continue;
+    const f = src(m);
+    if ((await mtime(f)) < 0) continue;
+    const meta = await sharp(f).metadata();
+    if (meta.width < MIN_W || meta.width / meta.height < MIN_ASPECT) continue;
+    eligible.push({ p, file: f });
+  }
 }
 
 async function buildAtlas(key) {
