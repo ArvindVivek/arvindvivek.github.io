@@ -1,4 +1,4 @@
-# The astronaut in art/. Renders are mirrored afterward (sharp .flop()): avatar.png is "void", helmet.png is "icon".
+# The astronaut in art/. Renders are mirrored afterward (sharp .flop()): avatar.png is "void".
 # Blender -b -P art/astronaut.py -- <pixels> <samples> void,icon   writes s-<shot>.png next to this file.
 import bpy, math, sys, random
 from mathutils import Vector as V, noise, Euler

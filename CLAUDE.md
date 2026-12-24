@@ -7,9 +7,9 @@ https://arvindvivek.vercel.app (`SITE_URL` in `lib/site.ts`). Also read AGENTS.m
 ## Status (2026-12-23)
 - Redesigned the same day (3.0.0), replacing the "Lights On" gallery, which was 29 screens long and lagged.
   Owner's rules: short, no scroll effects, click a menu to see things, no written pitch about Arvind.
-- A push to `main` deploys twice: Vercel project `arvindvivek` (team arvindviveks-projects) to
-  https://arvindvivek.vercel.app, and `.github/workflows/deploy.yml` to https://arvindvivek.github.io.
-  Canonical links name the Vercel address. Retiring or redirecting the Pages site is the owner's call.
+- **This is branch `space`, the source of https://arvindvivek.github.io only** (`.github/workflows/deploy.yml`; Vercel is
+  switched off for it in `vercel.json`). It is to become the 3D space site; until then it shows a copy of the personal
+  site. The Vercel site is branch `main`: never change it from here, never merge the two (owner, 2026-12-23).
 - Content lives in `content/*.json`, read through `lib/content.ts` getters only.
 
 ## Content rules
@@ -34,8 +34,8 @@ https://arvindvivek.vercel.app (`SITE_URL` in `lib/site.ts`). Also read AGENTS.m
 ## Gate
 `npm run gate` = typecheck, lint (`--max-warnings=0`), vitest, `next build`, Playwright
 (desktop 1440x900 + iPhone 15). Playwright reuses a server on :3778 (`npx serve out -l 3778`) or `PW_BASE_URL`.
-`node scripts/icon.mjs` cuts the site icon from `art/helmet.png` (the owner's astronaut, 2026-12-23; `art/avatar.png` is
-the profile picture, `art/astronaut.py` the Blender model). `node scripts/og.mjs` redraws the share image and needs that
+`node scripts/icon.mjs` cuts the site icon from `art/avatar.png` (the owner's astronaut, also their
+profile picture; `art/astronaut.py` is the Blender model). `node scripts/og.mjs` redraws the share image and needs that
 server. Rebuild after either.
 
 ## Gotchas (with root causes)
