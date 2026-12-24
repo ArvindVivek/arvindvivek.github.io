@@ -1,8 +1,10 @@
-import { BlendFunction, BloomEffect, ChromaticAberrationEffect, EffectComposer, EffectPass, NoiseEffect, RenderPass, ToneMappingEffect, ToneMappingMode, VignetteEffect } from "postprocessing";
+import { type BloomEffect, ChromaticAberrationEffect, type EffectComposer } from "postprocessing";
 import * as THREE from "three";
 import { loadAssets, type Assets } from "./assets";
 import { makeHole } from "./hole";
 import { makeEnv } from "./light";
+import { installPcss } from "./render/pcss";
+import { Pipeline, TIERS } from "./render/pipeline";
 import { makeDust, makePlanet, makeSky, Nebula } from "./sky";
 import { PLACES, type PlaceId } from "./places";
 
@@ -14,7 +16,7 @@ const ease = (t: number) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2);
 const UP = new THREE.Vector3(0, 1, 0);
 
 export class World {
-  private renderer: THREE.WebGLRenderer; private composer!: EffectComposer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(32, 1, 0.1, 900);
+  private renderer: THREE.WebGLRenderer; private composer!: EffectComposer; private pipe!: Pipeline; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(32, 1, 0.1, 900);
   private things = new Map<PlaceId, Thing>(); private assets!: Assets; private nebula = new Nebula(); private hole!: ReturnType<typeof makeHole>; private planet!: ReturnType<typeof makePlanet>; private dust!: ReturnType<typeof makeDust>;
   private head = new THREE.Group(); private ring = new THREE.Group(); private bones: Record<string, { bone: THREE.Object3D; rest: THREE.Quaternion }> = {}; private rocks: { o: THREE.Object3D; axis: THREE.Vector3; speed: number }[] = [];
   private torch = new THREE.SpotLight(0xdfeaff, 0, 0, 0.16, 0.9, 0); private key = new THREE.DirectionalLight(0xfff0dc, 1.9); private flame!: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; private flameLight = new THREE.PointLight(0xffa040, 0, 14, 1.6);
@@ -30,17 +32,17 @@ export class World {
   constructor(private canvas: HTMLCanvasElement, private tell: Tell, private calm: boolean) {
     this.small = Math.min(innerWidth, innerHeight) < 600 || (navigator.hardwareConcurrency ?? 8) <= 4;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false, depth: false });
-    this.ratio = Math.min(devicePixelRatio, this.small ? 1.75 : 2); this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap; this.renderer.info.autoReset = false;
+    this.ratio = Math.min(devicePixelRatio, this.small ? 1.75 : 2); this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.BasicShadowMap; this.renderer.info.autoReset = false;
   }
 
-  async start() {
+  async start() { installPcss(20);
     const { renderer, scene } = this;
     this.nebula.paint(renderer, 0, 0); scene.add(makeSky(this.nebula.target.texture));
     scene.environment = makeEnv(renderer, false); scene.environmentIntensity = 0.55;
     const assets = (this.assets = await loadAssets(renderer.capabilities.getMaxAnisotropy(), makeEnv(renderer, true), this.tell.progress)); if (this.dead) return;
 
     // light: one warm key, blue edges from behind, and the visitor's own light
-    this.key.position.set(5.5, 6.5, 6); this.key.castShadow = true; this.key.shadow.mapSize.setScalar(this.small ? 1024 : 2048); this.key.shadow.radius = 5; this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.03;
+    this.key.position.set(5.5, 6.5, 6); this.key.castShadow = true; this.key.shadow.mapSize.setScalar(this.small ? 1024 : 2048); this.key.shadow.radius = 26; this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.03;
     const rim = new THREE.DirectionalLight(0x3f7dff, 4.6), rim2 = new THREE.DirectionalLight(0x5a9bff, 2.2); rim.position.set(-6, 3.5, -5); rim2.position.set(5, -1.5, -6);
     scene.add(this.key, this.key.target, rim, rim2, this.torch, this.torch.target);
 
@@ -49,9 +51,7 @@ export class World {
     this.planet = makePlanet(90, new THREE.Vector3(0.45, 0.75, -0.75)); this.planet.group.position.set(-14, -108, -58); scene.add(this.planet.group);
     this.dust = makeDust(this.small ? 260 : 700); scene.add(this.dust.dust);
 
-    this.composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: this.small ? 2 : 4 }); this.composer.addPass(new RenderPass(scene, this.camera));
-    this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 0.9, luminanceSmoothing: 0.25, intensity: 0.5, radius: 0.62 }); const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false }); grain.blendMode.opacity.value = 0.045;
-    this.composer.addPass(new EffectPass(this.camera, this.aberration)); this.composer.addPass(new EffectPass(this.camera, this.bloom, new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), new VignetteEffect({ darkness: 0.55, offset: 0.28 }), grain));
+    this.pipe = new Pipeline(renderer, scene, this.camera, this.things.get("astronaut")!.group, TIERS.high); this.composer = this.pipe.composer; this.bloom = this.pipe.bloom;
     this.resize(); this.listen(); await renderer.compileAsync(scene, this.camera); if (this.dead) return;
 
     // Opening: a glint of gold, then the camera drifts back to show who it belongs to.
@@ -147,7 +147,7 @@ export class World {
 
   private tick = (now: number) => {
     if (this.dead) return; this.frame = requestAnimationFrame(this.tick);
-    const raw = (now - this.last) / 1000, dt = Math.min(raw, 0.05); this.last = now; this.time += dt; this.step(dt); this.renderer.info.reset(); this.composer.render(dt);
+    const raw = (now - this.last) / 1000, dt = Math.min(raw, 0.05); this.last = now; this.time += dt; this.step(dt); this.renderer.info.reset(); this.pipe.render(dt);
     // Too slow for two seconds: draw fewer pixels, never change how it plays.
     this.slow = raw > 0.024 && raw < 0.5 ? this.slow + raw : Math.max(0, this.slow - raw * 2); if (this.slow > 2 && this.ratio > 1) { this.slow = 0; this.ratio = Math.max(1, this.ratio - 0.25); this.resize(); }
   };
