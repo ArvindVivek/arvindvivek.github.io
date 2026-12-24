@@ -34,8 +34,9 @@ https://arvindvivek.vercel.app (`SITE_URL` in `lib/site.ts`). Also read AGENTS.m
 ## Gate
 `npm run gate` = typecheck, lint (`--max-warnings=0`), vitest, `next build`, Playwright
 (desktop 1440x900 + iPhone 15). Playwright reuses a server on :3778 (`npx serve out -l 3778`) or `PW_BASE_URL`.
-`node scripts/icon.mjs` redraws the site icon from the menu's AV mark and `node scripts/og.mjs` the share
-image; both need that server, then a rebuild.
+`node scripts/icon.mjs` cuts the site icon from `art/helmet.png` (the owner's astronaut, 2026-12-23; `art/avatar.png` is
+the profile picture, `art/astronaut.py` the Blender model). `node scripts/og.mjs` redraws the share image and needs that
+server. Rebuild after either.
 
 ## Gotchas (with root causes)
 - **No CSS scroll-snap.** `y mandatory` and `proximity` both pull a mouse wheel's 120px steps back to where they
