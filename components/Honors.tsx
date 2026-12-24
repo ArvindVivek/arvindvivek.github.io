@@ -37,17 +37,17 @@ function Medal({ h, medal }: { h: HonorView; medal: NonNullable<HonorView["medal
 function Badge({ h }: { h: HonorView }) {
   const Icon = ICONS[h.id] ?? Award;
   return (
-    <span className={`flex items-center justify-center ${ART}`}>
+    <span className={`flex items-center justify-center ${ART} ${h.image ? "dark:rounded-xl dark:bg-white dark:p-2" : ""}`}>
       {h.image ? (
         <Image src={h.image} alt="" width={160} height={160} className={h.image.includes("/badges/") ? "size-full object-contain" : "size-[78%] rounded-xl object-contain"} />
       ) : (
-        <Icon aria-hidden strokeWidth={1.5} className="size-[60%] text-c" />
+        <Icon aria-hidden strokeWidth={1.5} className="size-[60%] text-mark" />
       )}
     </span>
   );
 }
 
-const FACE = "face flex flex-col rounded-2xl border border-line bg-white";
+const FACE = "face flex flex-col rounded-2xl border border-line bg-page";
 
 function Card({ h }: { h: HonorView }) {
   const [on, setOn] = useState(false);
@@ -55,7 +55,7 @@ function Card({ h }: { h: HonorView }) {
     <div className="relative">
       <button type="button" aria-pressed={on} onClick={() => setOn(!on)} className="group block h-[calc(clamp(100px,14.5svh,140px)+112px)] w-full rounded-2xl [perspective:900px] lg:h-[clamp(238px,31svh,310px)]">
         <span className="turn relative block size-full">
-          <span className={`${FACE} items-center px-2 pb-3 pt-4 text-center group-hover:border-c short:pt-3`}>
+          <span className={`${FACE} items-center px-2 pb-3 pt-4 text-center group-hover:border-mark short:pt-3`}>
             {h.medal ? <Medal h={h} medal={h.medal} /> : <Badge h={h} />}
             <span className="mt-4 line-clamp-4 text-[14.5px] font-semibold leading-[1.25] short:mt-3.5 short:text-[13.5px]">{h.name}</span>
             <span className="mt-auto text-[13px] text-ink-2">{h.year}</span>

@@ -19,7 +19,7 @@ function Panel({ id, intro, more, children }: { id: SectionId; intro?: string; m
       <div className="mx-auto w-full max-w-[1240px]">
         <div className="mb-4 flex short:mb-3 flex-wrap items-end justify-between gap-x-6 gap-y-1">
           <div>
-            <h2 id={`${id}-title`} className="display text-[44px] text-c lg:text-[56px] short:text-[42px]">{label}</h2>
+            <h2 id={`${id}-title`} className="display text-[44px] text-mark lg:text-[56px] short:text-[42px]">{label}</h2>
             {intro && <p className="mt-2 max-w-[46rem] text-[17px] text-ink-2 short:mt-1 short:text-[15px]">{intro}</p>}
           </div>
           {more && (
@@ -44,11 +44,11 @@ export default function Home() {
   ];
   const contact = (
     <ul className="flex gap-2">
-      <li><a href="/resume.pdf" aria-label="Resume" title="Resume" className="flex size-10 items-center justify-center rounded-lg bg-white/15 hover:bg-white hover:text-ink"><FileText size={21} aria-hidden /></a></li>
-      <li><a href={`mailto:${profile.email}`} aria-label="Email" title="Email" className="flex size-10 items-center justify-center rounded-lg bg-white/15 hover:bg-white hover:text-ink"><Mail size={21} aria-hidden /></a></li>
+      <li><a href="/resume.pdf" aria-label="Resume" title="Resume" className="flex size-10 items-center justify-center rounded-lg bg-white/15 hover:bg-white hover:text-night"><FileText size={21} aria-hidden /></a></li>
+      <li><a href={`mailto:${profile.email}`} aria-label="Email" title="Email" className="flex size-10 items-center justify-center rounded-lg bg-white/15 hover:bg-white hover:text-night"><Mail size={21} aria-hidden /></a></li>
       {brands.map((b) => (
         <li key={b.label}>
-          <a href={b.href} target="_blank" rel="noopener noreferrer" aria-label={b.label} title={b.label} className="flex size-10 items-center justify-center rounded-lg bg-white/15 hover:bg-white hover:text-ink">
+          <a href={b.href} target="_blank" rel="noopener noreferrer" aria-label={b.label} title={b.label} className="flex size-10 items-center justify-center rounded-lg bg-white/15 hover:bg-white hover:text-night">
             <svg aria-hidden viewBox="0 0 24 24" className="size-5 fill-current"><path d={b.path} /></svg>
           </a>
         </li>
@@ -64,18 +64,18 @@ export default function Home() {
         <section id="home" style={{ "--c": colorOf("home") } as CSSProperties} className="panel flex items-center px-5 py-9 lg:px-12 lg:py-6">
           <div className="mx-auto grid w-full max-w-[1240px] items-center gap-8 lg:grid-cols-[1fr_minmax(0,24rem)] lg:gap-12">
             <div>
-              <h1 className="display text-[clamp(56px,16.5vw,92px)] text-c lg:text-[clamp(84px,9.2vw,148px)]">{first}<br />{last}</h1>
+              <h1 className="display text-[clamp(56px,16.5vw,92px)] text-mark lg:text-[clamp(84px,9.2vw,148px)]">{first}<br />{last}</h1>
               <p className="mt-5 text-[19px] text-ink-2">{profile.location}</p>
               <ul className="mt-7 flex flex-wrap gap-2.5">
                 {[...main.map((m) => ({ ...m, to: "#experience" })), { ...school, to: "#education" }].map((m) => (
                   <li key={m.id}>
-                    <a href={m.to} aria-label={m.title} title={m.title} className="block rounded-lg hover:outline-3 hover:outline-c"><Logo src={m.logo} name={m.title} size={60} /></a>
+                    <a href={m.to} aria-label={m.title} title={m.title} className="block rounded-lg hover:outline-3 hover:outline-mark"><Logo src={m.logo} name={m.title} size={60} /></a>
                   </li>
                 ))}
               </ul>
               <div className="mt-7 flex flex-wrap gap-3 font-semibold">
                 <a href="/resume.pdf" className="flex h-12 items-center gap-2 rounded-xl bg-c px-5 text-white hover:opacity-90"><FileText size={18} aria-hidden />Resume</a>
-                <a href={`mailto:${profile.email}`} className="flex h-12 items-center gap-2 rounded-xl border-2 border-c px-5 text-c hover:bg-soft"><Mail size={18} aria-hidden />Email</a>
+                <a href={`mailto:${profile.email}`} className="flex h-12 items-center gap-2 rounded-xl border-2 border-mark px-5 text-mark hover:bg-soft"><Mail size={18} aria-hidden />Email</a>
               </div>
             </div>
             <Image src={profile.photo} alt={profile.name} width={530} height={699} priority className="order-first w-40 rounded-3xl lg:order-none lg:max-h-[78svh] lg:w-full lg:object-cover" />
@@ -87,7 +87,7 @@ export default function Home() {
         <Panel id="awards"><Honors groups={getAwards()} name="Awards" /></Panel>
         <Panel id="certifications"><Honors groups={getCertifications()} name="Certifications" /></Panel>
         <Panel id="education"><Education schools={getEducation()} skills={getSkills()} languages={profile.languages} /></Panel>
-        <Panel id="volunteering"><Timeline groups={[{ label: "Volunteering", items: getVolunteer() }]} name="Volunteering" /></Panel>
+        <Panel id="community"><Timeline groups={[{ label: "Community", items: getVolunteer() }]} name="Community" /></Panel>
       </main>
     </>
   );

@@ -3,6 +3,7 @@
 // the section on screen, found with an IntersectionObserver (nothing runs during a scroll).
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SECTIONS, colorOf, type SectionId } from "@/lib/sections";
+import ThemeButton from "./ThemeButton";
 
 export default function Rail({ contact }: { contact: ReactNode }) {
   const [active, setActive] = useState<SectionId>("home");
@@ -65,7 +66,7 @@ export default function Rail({ contact }: { contact: ReactNode }) {
     >
       <div className="flex h-14 items-center justify-between px-5 lg:h-auto lg:px-0">
         <a href="#home" aria-label="Arvind Vivekanandan, home" className="display text-[34px] lg:text-[56px]">AV</a>
-        <div className="lg:hidden">{contact}</div>
+        <div className="flex items-center gap-2"><div className="lg:hidden">{contact}</div><ThemeButton /></div>
       </div>
       <nav aria-label="Sections" className="lg:mt-10">
         <ul ref={list} className="no-bar relative flex h-12 items-center gap-1 overflow-x-auto px-3 lg:h-auto lg:flex-col lg:items-stretch lg:px-0">
@@ -74,7 +75,7 @@ export default function Rail({ contact }: { contact: ReactNode }) {
               <a
                 href={`#${s.id}`}
                 aria-current={active === s.id ? "true" : undefined}
-                className="flex h-10 items-center rounded-lg px-3 text-[15px] font-semibold hover:bg-white/15 aria-[current]:bg-white aria-[current]:text-ink lg:h-11 lg:text-[18px]"
+                className="flex h-10 items-center rounded-lg px-3 text-[15px] font-semibold hover:bg-white/15 aria-[current]:bg-white aria-[current]:text-night lg:h-11 lg:text-[18px]"
               >
                 {s.label}
               </a>

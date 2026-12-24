@@ -2,12 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { getProfile } from "@/lib/content";
+import { themeScript } from "@/lib/theme";
 import { SITE_URL } from "@/lib/site";
 
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-bricolage", display: "swap" });
 
 const profile = getProfile();
-const description = `${profile.name}: experience, projects, hackathons, awards and volunteering.`;
+const description = `${profile.name}: experience, projects, hackathons, awards and community work.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -34,8 +35,9 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={bricolage.variable} data-scroll-behavior="smooth">
+    <html lang="en" className={bricolage.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       </head>
       <body>{children}</body>

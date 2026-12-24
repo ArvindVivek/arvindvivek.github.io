@@ -37,7 +37,7 @@ export default function Slides({ p, size }: { p: ProjectView; size: string }) {
   }, [i, many, play, seen, held, shots.length]);
 
   // They sit over the picture's edge, so they hide as little of it as they can.
-  const arrow = "absolute top-1/2 flex size-10 lg:size-12 -translate-y-1/2 items-center justify-center rounded-full bg-c text-white shadow-[0_0_0_3px_#fff,0_4px_14px_rgb(17_19_26/.45)] hover:brightness-85";
+  const arrow = "absolute top-1/2 flex size-10 lg:size-12 -translate-y-1/2 items-center justify-center rounded-full bg-c text-white shadow-[0_0_0_3px_var(--page),0_4px_14px_rgb(17_19_26/.45)] hover:brightness-85";
   return (
     <div
       ref={box}
@@ -78,7 +78,7 @@ export default function Slides({ p, size }: { p: ProjectView; size: string }) {
           </button>
           {shots.map((m, n) => (
             <button key={m.src} type="button" aria-label={`Picture ${n + 1}`} aria-pressed={n === i} onClick={() => setI(n)} className="group flex h-8 flex-1 max-w-14 items-center">
-              <span className="h-2 w-full rounded-full bg-line group-hover:bg-ink-2 group-aria-pressed:bg-c" />
+              <span className="h-2 w-full rounded-full bg-line group-hover:bg-ink-2 group-aria-pressed:bg-mark" />
             </button>
           ))}
         </div>

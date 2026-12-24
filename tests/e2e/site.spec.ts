@@ -18,7 +18,7 @@ async function clickThrough(page: Page, id: string, check: () => Promise<void>) 
   const s = page.locator(`#${id}`);
   await check();
   const tabs = s.getByRole("group").first().getByRole("button");
-  const n = id === "projects" || id === "volunteering" ? 1 : await tabs.count();
+  const n = id === "projects" || id === "community" ? 1 : await tabs.count();
   for (let t = 0; t < n; t++) {
     if (n > 1) await tabs.nth(t).click();
     await check();
@@ -125,6 +125,33 @@ test("an award card turns over to say what it was for", async ({ page }) => {
   await card.click();
   await expect(card).toHaveAttribute("aria-pressed", "true");
   await expect(card.getByText(/learn any codebase/)).toBeVisible();
+});
+
+test("follows the system's light or dark until someone picks, and stays readable", async ({ page }) => {
+  const dark = () => page.evaluate(() => document.documentElement.classList.contains("dark"));
+  expect(await dark()).toBe(false);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(dark).toBe(true);
+  // Section titles and gray text against the page: 4.5:1, painted and read back as real pixels.
+  const worst = await page.evaluate(() => {
+    const cx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+    const lum = (color: string) => {
+      cx.fillStyle = color;
+      cx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = [...cx.getImageData(0, 0, 1, 1).data].map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const back = lum(getComputedStyle(document.documentElement).backgroundColor);
+    return Math.min(...[...document.querySelectorAll("h1, h2, .panel p")].map((e) => (lum(getComputedStyle(e).color) + 0.05) / (back + 0.05)));
+  });
+  expect(worst).toBeGreaterThanOrEqual(4.5);
+  await page.getByRole("button", { name: "Switch between light and dark" }).click();
+  expect(await dark()).toBe(false);
+  await page.reload();
+  expect(await dark()).toBe(false); // the choice is kept
+  await page.getByRole("button", { name: "Switch between light and dark" }).click();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(dark).toBe(false); // back to following the system
 });
 
 test("resume, icon and unknown pages", async ({ page, request }) => {

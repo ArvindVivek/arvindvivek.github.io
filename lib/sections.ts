@@ -8,7 +8,7 @@ export const SECTIONS = [
   { id: "awards", label: "Awards", color: "#944B00" },
   { id: "certifications", label: "Certifications", color: "#00667A" },
   { id: "education", label: "Education", color: "#003262" },
-  { id: "volunteering", label: "Volunteering", color: "#A8185F" },
+  { id: "community", label: "Community", color: "#A8185F" },
 ] as const;
 
 export type SectionId = (typeof SECTIONS)[number]["id"];

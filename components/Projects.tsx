@@ -16,7 +16,7 @@ function Preview({ p, beside = false }: { p: ProjectView; beside?: boolean }) {
       <div className={beside ? "mt-2 lg:space-y-3" : "mt-2 lg:grid lg:grid-cols-[1fr_1.4fr] lg:gap-8"}>
         <div>
           <h3 className="display text-[32px]">{p.name}</h3>
-          <p className="mt-1 text-[15px] font-semibold text-c">{p.award ?? ([p.note, p.when].filter(Boolean).join(", ") || p.tagline)}</p>
+          <p className="mt-1 text-[15px] font-semibold text-mark">{p.award ?? ([p.note, p.when].filter(Boolean).join(", ") || p.tagline)}</p>
         </div>
         <div>
           <p className="mt-2 text-[15px] text-ink-2 lg:mt-0">{p.description}</p>
@@ -39,14 +39,14 @@ function MoreApps({ apps, studio }: { apps: ProjectView[]; studio: string }) {
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {apps.map((a) => (
         <li key={a.slug}>
-          <a href={a.links.find((l) => l.kind === "other")?.href ?? studio} target="_blank" rel="noopener noreferrer" className="group flex h-full items-center gap-3.5 rounded-2xl border-2 border-line bg-white p-3.5 hover:border-c lg:flex-col lg:items-stretch lg:gap-3 lg:p-3">
+          <a href={a.links.find((l) => l.kind === "other")?.href ?? studio} target="_blank" rel="noopener noreferrer" className="group flex h-full items-center gap-3.5 rounded-2xl border-2 border-line bg-page p-3.5 hover:border-mark lg:flex-col lg:items-stretch lg:gap-3 lg:p-3">
             <span className="relative hidden h-[clamp(100px,calc((100svh-31rem)/2),230px)] overflow-hidden rounded-xl bg-soft lg:block">
               <Image src={(a.thumb ?? a.cover!).src} alt="" fill loading="lazy" className="object-cover object-top" />
             </span>
             <span className="flex min-w-0 flex-1 items-center gap-3">
               <Image src={a.icon!.src} alt="" width={48} height={48} className="size-12 rounded-xl" />
               <span className="min-w-0 flex-1">
-                <span className="block text-[17px] font-bold leading-tight">{a.name}{a.note && <span className="ml-2 text-[13px] font-semibold text-c">{a.note}</span>}</span>
+                <span className="block text-[17px] font-bold leading-tight">{a.name}{a.note && <span className="ml-2 text-[13px] font-semibold text-mark">{a.note}</span>}</span>
                 <span className="block text-[14px] leading-snug text-ink-2">{a.tagline}</span>
               </span>
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-c text-white"><ArrowUpRight size={19} strokeWidth={2.5} aria-hidden /></span>
@@ -56,9 +56,9 @@ function MoreApps({ apps, studio }: { apps: ProjectView[]; studio: string }) {
         </li>
       ))}
       <li>
-        <a href={studio} target="_blank" rel="noopener noreferrer" className="flex h-full min-h-20 flex-row items-center justify-between gap-4 rounded-2xl bg-c p-5 text-white hover:brightness-85 lg:flex-col lg:items-start">
-          <span className="display text-[30px] lg:text-[38px]">All apps and games at Kitchen Labs</span>
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-c lg:self-end"><ArrowUpRight size={26} strokeWidth={2.5} aria-hidden /></span>
+        <a href={studio} target="_blank" rel="noopener noreferrer" className="group flex h-full flex-col items-center justify-center gap-5 rounded-2xl bg-c p-6 text-center text-white short:gap-3 short:p-3">
+          <span className="display text-[44px] lg:text-[52px] short:text-[40px]">All apps<br />and games</span>
+          <span className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-5 text-[17px] font-bold text-c group-hover:bg-night group-hover:text-white">See Kitchen Labs <ArrowUpRight size={20} strokeWidth={2.5} aria-hidden /></span>
           <span className="sr-only">(opens in a new tab)</span>
         </a>
       </li>
@@ -69,7 +69,7 @@ function MoreApps({ apps, studio }: { apps: ProjectView[]; studio: string }) {
 export function AppPicker({ featured, more, studio }: { featured: ProjectView[]; more: ProjectView[]; studio: string }) {
   const [slug, setSlug] = useState(featured[0].slug);
   const p = featured.find((a) => a.slug === slug);
-  const tile = "group flex w-full flex-col items-center gap-1.5 rounded-2xl border-2 border-line bg-white p-2 hover:border-c aria-pressed:border-c aria-pressed:bg-c aria-pressed:text-white lg:flex-row lg:gap-3 lg:p-2.5";
+  const tile = "group flex w-full flex-col items-center gap-1.5 rounded-2xl border-2 border-line bg-page p-2 hover:border-mark aria-pressed:border-mark aria-pressed:bg-c aria-pressed:text-white lg:flex-row lg:gap-3 lg:p-2.5";
   const name = "text-[12px] font-bold lg:text-[17px]";
   return (
     <div>

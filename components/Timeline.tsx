@@ -21,10 +21,10 @@ function Details({ item }: { item: TimelineItem }) {
       {item.blocks.map((b, i) => (
         <div key={i} className="lg:mt-4">
           <h4 className="text-[18px] font-bold leading-snug">{b.heading}</h4>
-          <p className={`text-[15px] text-c ${b.when === item.label ? "hidden lg:block" : ""}`}>{b.when}</p>
+          <p className={`text-[15px] text-mark ${b.when === item.label ? "hidden lg:block" : ""}`}>{b.when}</p>
           {b.text && <p className="mt-1.5 text-[15px] text-ink-2">{b.text}</p>}
           {b.bullets.length > 0 && (
-            <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-[14px] leading-[1.45] text-ink-2 marker:text-c">
+            <ul className="mt-2.5 list-disc space-y-1.5 pl-4 text-[14px] leading-[1.45] text-ink-2 marker:text-mark">
               {b.bullets.map((t) => <li key={t}>{t}</li>)}
             </ul>
           )}
@@ -82,7 +82,7 @@ export default function Timeline({ groups, name }: { groups: TimelineGroup[]; na
                     <span className="flex min-w-0 items-center gap-3">
                       <Logo src={i.logo} name={i.title} size={36} />
                       <span className="min-w-0">
-                        <span className={`block text-[15.5px] font-bold leading-tight ${items.length > 6 ? "lg:truncate" : ""} ${on ? "text-c" : ""}`}>{i.title}</span>
+                        <span className={`block text-[15.5px] font-bold leading-tight ${items.length > 6 ? "lg:truncate" : ""} ${on ? "text-mark" : ""}`}>{i.title}</span>
                         <span className="hidden truncate text-[13.5px] text-ink-2 lg:block">{i.blocks[0].heading}</span>
                         <span className="block text-[13.5px] text-ink-2 lg:hidden">{i.label}</span>
                       </span>
@@ -90,7 +90,7 @@ export default function Timeline({ groups, name }: { groups: TimelineGroup[]; na
                     <span className="relative hidden h-full lg:block">
                       <span
                         style={{ left: pct(i.start), width: `calc(${pct(i.end)} - ${pct(i.start)})` }}
-                        className={`absolute top-1/2 h-[min(60%,30px)] min-w-2 -translate-y-1/2 rounded-md bg-c ${on ? "" : "opacity-30 group-hover:opacity-60"}`}
+                        className={`absolute top-1/2 h-[min(60%,30px)] min-w-2 -translate-y-1/2 rounded-md bg-mark ${on ? "" : "opacity-30 group-hover:opacity-60"}`}
                       />
                     </span>
                   </button>

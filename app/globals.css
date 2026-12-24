@@ -2,19 +2,34 @@
 
 @theme inline {
   --font-sans: var(--font-bricolage), system-ui, sans-serif;
-  --color-ink: #11131a;
-  --color-ink-2: #4a4e5a;
-  --color-line: #dcdee4;
-  --color-soft: #f3f4f7;
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-page: var(--page);
+  --color-night: #11131a; /* text on white, in both themes */
+  --color-mark: var(--mark); /* the section's color as text and lines: lighter in the dark, so it reads */
   --color-c: var(--c); /* the section's own color, see lib/sections.ts */
 }
 
 /* Small laptops: tighter spacing so each section still fits one screen. */
 @custom-variant short (@media (min-width: 1024px) and (max-height: 800px));
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root { color-scheme: light; --page: #fff; --soft: #f3f4f7; --line: #dcdee4; --ink: #11131a; --ink-2: #4a4e5a; }
+/* The class is set before first paint by lib/theme.ts. */
+.dark { color-scheme: dark; --page: #0f1117; --soft: #1a1d27; --line: #333846; --ink: #f1f2f6; --ink-2: #b3b8c5; }
+.panel { --mark: var(--c); }
+.dark .panel { --mark: color-mix(in oklab, var(--c) 48%, #fff); }
+/* Same hue at one lightness, so the color stays vivid; older browsers keep the paler mix above. */
+@supports (color: oklch(from red l c h)) {
+  .dark .panel { --mark: oklch(from var(--c) 0.74 calc(c * 0.95) h); }
+}
+
 html {
-  background: #fff;
-  color: #11131a;
+  background: var(--page);
+  color: var(--ink);
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: var(--bar);
   --bar: 104px; /* phone header: name row plus menu row */
@@ -53,7 +68,7 @@ body { font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
 .face { position: absolute; inset: 0; backface-visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .turn { transition: none; } }
 
-:focus-visible { outline: 3px solid var(--c, #1b2cc1); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--mark, #1b2cc1); outline-offset: 2px; }
 .rail :focus-visible { outline-color: #fff; }
 button { cursor: pointer; }
 .no-bar { scrollbar-width: none; }

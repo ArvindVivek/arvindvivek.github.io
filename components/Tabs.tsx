@@ -9,7 +9,7 @@ export default function Tabs({ labels, value, onChange, name }: { labels: string
           type="button"
           aria-pressed={i === value}
           onClick={() => onChange(i)}
-          className="h-10 shrink-0 rounded-full border border-line px-4 text-[15px] font-semibold text-ink-2 hover:border-c hover:text-c aria-pressed:border-c aria-pressed:bg-c aria-pressed:text-white"
+          className="h-10 shrink-0 rounded-full border border-line px-4 text-[15px] font-semibold text-ink-2 hover:border-mark hover:text-mark aria-pressed:border-mark aria-pressed:bg-c aria-pressed:text-white"
         >
           {l}
         </button>

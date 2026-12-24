@@ -29,6 +29,7 @@ https://arvindvivek.vercel.app (`SITE_URL` in `lib/site.ts`). Also read AGENTS.m
   Both came from the owner.
 - `vercel.json` redirects every old `/work/<slug>/` page: hackathon and app pages to their section, removed
   apps to the studio, the rest home. On GitHub Pages those links show the 404 page.
+- Community is the volunteering section (`content/volunteer.json`), renamed by the owner on 2026-12-23.
 
 ## Gate
 `npm run gate` = typecheck, lint (`--max-warnings=0`), vitest, `next build`, Playwright

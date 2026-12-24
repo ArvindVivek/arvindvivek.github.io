@@ -29,8 +29,8 @@ describe("dates", () => {
 });
 
 describe("sections", () => {
-  it("are in the owner's order: projects, then hackathons, volunteering last", () => {
-    expect(SECTIONS.map((s) => s.id)).toEqual(["home", "experience", "projects", "hackathons", "awards", "certifications", "education", "volunteering"]);
+  it("are in the owner's order: projects, then hackathons, community last", () => {
+    expect(SECTIONS.map((s) => s.id)).toEqual(["home", "experience", "projects", "hackathons", "awards", "certifications", "education", "community"]);
   });
   it("wear colors that white text reads on (4.5:1)", () => {
     for (const s of SECTIONS) {
