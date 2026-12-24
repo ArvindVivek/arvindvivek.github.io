@@ -23,7 +23,7 @@ export class Nebula {
     void main() {
       vec3 d = normalize(vDir), p = d * 1.7 + seed * 11.3, warp = vec3(fbm(p * 1.6), fbm(p * 1.6 + 7.), fbm(p * 1.6 + 13.));
       float w = fbm(p + 1.5 * warp), band = exp(-pow(abs(dot(d, normalize(vec3(.35, .82, .45)))) * 2.6, 2.)), cloud = smoothstep(.42, .80, w) * (.35 + band), dark = smoothstep(.44, .66, fbm(p * 2.6 + warp * 1.2 + 8.));
-      float dust = pow(clamp(vnoise(d * 210.) * band, 0., 1.), 5.) * (1. - dark);
+      float dust = pow(clamp(vnoise(d * 95.) * band, 0., 1.), 5.) * (1. - dark);
       gl_FragColor = vec4(deep + veil * cloud * (1. - .85 * dark) + core * pow(clamp(cloud, 0., 1.), 3.) * .8 * (1. - dark) + veil * dust * 2.4, 1.);
     }` });
   constructor() { this.scene.add(new THREE.Mesh(new THREE.SphereGeometry(5, 32, 24), this.material)); }
@@ -47,7 +47,7 @@ export function makeSky(nebula: THREE.CubeTexture) {
         col = ground * sunColor * day * shade * 1.15 + rim * edge * smoothstep(-.24, .45, ndl) * 1.1 + ground * vec3(.02, .03, .05); open = 0.;
       } else if (b < 0.) { float miss = sqrt(max(dot(o, o) - b * b, 0.)); vec3 n = normalize(o - d * b); col += rim * exp(-(miss - R) * 260.) * smoothstep(-.30, .5, dot(n, sun)) * .55; }
       float t = -dot(o, AXIS) / dot(d, AXIS);
-      if (t > 0. && t < hitP) { vec3 p = o + d * t; float a = ringAt(length(p)); if (a > 0.) { float sb = dot(p, sun), sh = sb * sb - dot(p, p) + R * R, lit = sb < 0. ? smoothstep(R * .16, 0., sh > 0. ? sqrt(sh) * .4 : 0.) : 1.; col = mix(col, (tint * .65 + .20) * sunColor * (lit * .95 + .015) * (.65 + .55 * a), a * .92); open *= 1. - a; } }
+      if (t > 0. && t < hitP) { vec3 p = o + d * t; float a = ringAt(length(p)); if (a > 0.) { float sb = dot(p, sun), sh = sb * sb - dot(p, p) + R * R, lit = sb < 0. ? smoothstep(R * .16, 0., sh > 0. ? sqrt(sh) * .4 : 0.) : 1.; col = mix(col, (tint * .65 + .20) * mix(vec3(.50, .56, .68), vec3(.68, .60, .52), vnoise(vec3(length(p) / R * 9., 5., 2.))) * sunColor * (lit * .95 + .015) * (.65 + .55 * a), smoothstep(0., .4, a) * .97); open *= 1. - a; } }
       if (open > .01) { col += stars(d) * open; float s = dot(d, sun); col += sunColor * open * (smoothstep(.99990, .99996, s) * 90. + pow(clamp(s, 0., 1.), 900.) * 1.1 + pow(clamp(s, 0., 1.), 40.) * .035); }
       gl_FragColor = vec4(col, 1.);
     }` }));

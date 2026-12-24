@@ -38,6 +38,12 @@ test("the keyboard can fly to every place without the flight keys", async ({ pag
   await open(page); await page.waitForTimeout(500); const b = page.getByRole("button", { name: "Fly to Needle" }); await b.focus(); await expect(b).toBeInViewport(); await page.keyboard.press("Enter"); await expect.poll(async () => { const { at } = await state(page); return Math.hypot(at[0] - 4, at[1], at[2] + 26); }, { timeout: 15_000 }).toBeLessThan(2); await expect(page.getByRole("button", { name: /board/ })).toBeVisible(); await expect(page.getByRole("navigation", { name: "Fly to" }).getByRole("button")).toHaveCount(6);
 });
 
+test("the keyboard flight goes into the Garden and through the Gate", async ({ page, isMobile }) => {
+  test.skip(!!isMobile, "the same code on both"); test.setTimeout(90_000); await open(page); await page.waitForTimeout(3000);
+  for (const [name, id] of [["Garden", "garden"], ["Gate", "gate"]]) { const b = page.getByRole("button", { name: `Fly to ${name}` }); await b.focus(); await page.keyboard.press("Enter"); await expect.poll(async () => (await state(page)).awake, { timeout: 30_000 }).toContain(id); }
+  expect(errors).toEqual([]);
+});
+
 test("a reset graphics chip starts the scene again", async ({ page, isMobile }) => {
   test.skip(!!isMobile, "the same code on both"); await open(page); await page.evaluate(() => (document.querySelector("canvas") as HTMLCanvasElement).getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
   await expect(page.getByRole("status", { name: "Loading" })).toBeVisible(); await expect(page.locator("canvas")).toHaveClass(/opacity-100/, { timeout: 45_000 }); await page.waitForTimeout(3000); expect(await picture(page)).toBeGreaterThan(8);

@@ -22,13 +22,13 @@ export function makeFilm(flow: THREE.Texture, energy: THREE.Texture) {
 
 /** Still water that mirrors what stands over it. `drops` are rings spreading from where a leaf fell: x, z, age in seconds. */
 export function makePool(rx: number, ry: number, width: number) {
-  const g = new THREE.CircleGeometry(1, 96); g.scale(rx, ry, 1); const drops = Array.from({ length: 8 }, () => new THREE.Vector3(0, 0, 99));
+  const g = new THREE.CircleGeometry(1, 96); g.scale(rx, ry, 1); const drops = Array.from({ length: 12 }, () => new THREE.Vector3(0, 0, 99));
   const pool = new Reflector(g, { textureWidth: width, textureHeight: Math.round(width * 0.625), clipBias: 0.01, multisample: 0, shader: { name: "Pool", uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, time: { value: 0 }, wash: { value: 0 }, lamp: { value: 0 }, drops: { value: drops } },
     vertexShader: "uniform mat4 textureMatrix; varying vec4 vM; varying vec3 vW; varying vec2 vP; void main() { vP = position.xy; vM = textureMatrix * vec4(position, 1.); vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
-    fragmentShader: /* glsl */ `uniform sampler2D tDiffuse; uniform float time, wash, lamp; uniform vec3 drops[8]; varying vec4 vM; varying vec3 vW; varying vec2 vP; ${NOISE}
+    fragmentShader: /* glsl */ `uniform sampler2D tDiffuse; uniform float time, wash, lamp; uniform vec3 drops[12]; varying vec4 vM; varying vec3 vW; varying vec2 vP; ${NOISE}
     void main() {
       vec2 n = (vec2(vnoise(vec3(vP * 1.4, time * .22)), vnoise(vec3(vP * 1.4 + 31., time * .22))) - .5) * (.006 + .11 * wash) + (vec2(vnoise(vec3(vP * 6., time)), vnoise(vec3(vP * 6. + 9., time))) - .5) * .09 * wash;
-      for (int i = 0; i < 8; i++) { vec2 d = vP - drops[i].xy; float r = length(d), age = drops[i].z, front = r - age * 1.1; if (age < 9.) n += d / max(r, .05) * sin(front * 9.) * exp(-front * front * 1.8) * exp(-age * .5) * .05; }
+      for (int i = 0; i < 12; i++) { vec2 d = vP - drops[i].xy; float r = length(d), age = drops[i].z, front = r - age * 1.1; if (age > 0. && age < 9.) n += d / max(r, .05) * sin(front * 9.) * exp(-front * front * 1.8) * exp(-age * .5) * .05; }
       vec3 eye = normalize(cameraPosition - vW); float up = clamp(eye.y + 0., .0, 1.), fresnel = .03 + .97 * pow(1. - up, 5.); vec4 uv = vM; uv.xy += n * uv.w; vec3 mirror = min(texture2DProj(tDiffuse, uv).rgb, vec3(24.));
       vec3 deep = vec3(.0015, .004, .008) + vec3(1., .5, .13) * lamp * .045 * (.6 + .4 * vnoise(vec3(vP * .8, time * .3))); gl_FragColor = vec4(mix(deep, mirror, clamp(fresnel * 1.15 + .30, 0., 1.)), 1.);
     }` } });
