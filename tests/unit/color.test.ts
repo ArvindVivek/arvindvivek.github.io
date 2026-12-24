@@ -37,9 +37,9 @@ describe("color", () => {
     expect(tint("#E8412A", 0)).toBe("#e8412a");
   });
 
-  it("reaches 4.5:1 for all 37 Kitchen Labs accents", () => {
+  it("reaches 4.5:1 for every Kitchen Labs accent shown", () => {
     const studio = projects.filter((p) => p.kind === "kitchenlabs");
-    expect(studio).toHaveLength(37);
+    expect(studio).toHaveLength(8);
     for (const p of studio) {
       expect(contrast(readableOn(p.accent), p.accent), `${p.slug} ${p.accent}`).toBeGreaterThanOrEqual(4.5);
     }

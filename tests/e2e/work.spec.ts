@@ -11,7 +11,7 @@ const projects = JSON.parse(readFileSync(join(R, "content/projects.json"), "utf8
   cover: unknown;
   gallery?: unknown[];
 }[];
-const studio = JSON.parse(readFileSync(join(R, "content/studio.json"), "utf8")) as { appCount: number };
+const studioApps = projects.filter((p) => p.kind === "kitchenlabs");
 
 function trackErrors(page: Page) {
   const errors: string[] = [];
@@ -28,12 +28,15 @@ const noCover = projects.find((p) => !p.cover)!;
 const withGallery = projects.find((p) => (p.gallery?.length ?? 0) > 1)!;
 
 test.describe("Work wing", () => {
-  test("rooms render: work rows, storage strip, studio wall of every app, hackathon badges", async ({ page }) => {
+  test("rooms render: work rows, storage strip, studio wall of the hand-picked apps, hackathon badges", async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto(PAGE);
     await expect(page.locator('[data-testid="work-row"]').first()).toBeVisible();
     await expect(page.locator('[data-testid="storage-strip"]')).toBeAttached();
-    await expect(page.locator('[data-testid="studio-tile"]')).toHaveCount(studio.appCount);
+    await expect(page.locator('[data-testid="studio-tile"]')).toHaveCount(studioApps.length);
+    await expect(page.locator('[data-testid="studio-tile"]', { hasText: "Coming soon" })).toHaveCount(1);
+    await expect(page.locator('#studio a[href="https://kitchenlabs-one.vercel.app"]')).toBeAttached();
+    await expect(page.locator('#hackathons a[href="https://overnight-arvind.vercel.app"]')).toBeAttached();
     await expect(page.locator('[data-testid="lanyard"]').first()).toBeAttached();
     expect(await overflowX(page)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
@@ -50,6 +53,28 @@ test.describe("Work wing", () => {
       expect(res.status(), p.slug).toBe(200);
     }
     expect((await request.get("/work/not-a-project/")).status()).toBe(404);
+  });
+
+  test("the studio wall has no gaps at phone, tablet and desktop widths", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "sets its own widths");
+    for (const width of [390, 834, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(PAGE);
+      // Each tile plus one gap on both axes must add up to the whole wall plus one gap.
+      const fill = await page.locator('[data-testid="studio-wall"]').evaluate((ul: HTMLElement) => {
+        const gap = parseFloat(getComputedStyle(ul).rowGap);
+        const area = (e: HTMLElement) => (e.offsetWidth + gap) * (e.offsetHeight + gap);
+        return [...ul.children].reduce((s, li) => s + area(li as HTMLElement), 0) / area(ul);
+      });
+      expect(fill, `${width}px`).toBeGreaterThan(0.98);
+      expect(fill, `${width}px`).toBeLessThan(1.02);
+    }
+  });
+
+  test("Hanoot says coming soon and has no link out", async ({ page }) => {
+    await page.goto("/work/hanoot/");
+    await expect(page.locator('[data-testid="project-facts"]')).toContainText("Coming soon");
+    await expect(page.locator('article a[href^="http"]')).toHaveCount(0);
   });
 
   for (const slug of ["diploy", noCover.slug, withGallery.slug]) {

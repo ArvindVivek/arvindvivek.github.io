@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import FilterChips from "@/components/ui/FilterChips";
 import { useReducedMotion } from "@/lib/env";
 import ProjectFrame, { type ProjectCard } from "./ProjectFrame";
-import { KIND_ONE } from "./labels";
+import { KIND_ONE, STATUS_LABEL } from "./labels";
 
 const QUERY_EVENT = "av:work-query";
 const SORTS = [
@@ -91,6 +91,7 @@ export default function WorkIndex({ projects, kindOrder }: { projects: ProjectCa
             <h2 className="mt-4 text-[17px] font-[650] leading-[22px] text-ink md:text-[22px] md:leading-[26px]">{p.name}</h2>
             <p className="label mt-1.5 text-ink-3">
               {p.year} · {KIND_ONE[p.kind]}
+              {p.status === "coming-soon" && ` · ${STATUS_LABEL[p.status]}`}
             </p>
             <p className="mt-2 line-clamp-2 text-[14px] leading-[21px] text-ink-2 md:text-[15px] md:leading-[23px]">{p.tagline}</p>
           </motion.li>

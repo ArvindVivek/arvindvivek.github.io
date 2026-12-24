@@ -25,7 +25,7 @@ function yearText(p: ProjectView): string {
   const a = p.start?.slice(0, 4);
   const b = p.end?.slice(0, 4);
   if (a && b && a !== b) return `${a} to ${b}`;
-  if (a && !b && p.status === "in-progress") return `${a} to now`;
+  if (a && !b && (p.status === "in-progress" || p.status === "coming-soon")) return `${a} to now`;
   return String(p.year);
 }
 

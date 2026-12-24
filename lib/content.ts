@@ -22,7 +22,7 @@ import mediaJson from "@/lib/generated/media.json";
 // ---------- derived types ----------
 export type Range = { label: string; startYear: number | null; endYear: number | null; present: boolean };
 export type ProjectView = Project & {
-  href: string; thumb: Media | null; isStudio: boolean; studioCategory: string | null;
+  href: string; thumb: Media | null; isStudio: boolean;
   kindLabel: string; nextSlug: string;
 };
 export type ExperienceView = Experience & { range: Range; roleRanges: Range[]; categoryLabel: string };
@@ -36,7 +36,7 @@ export type CertView = Certification & {
 };
 export type Icon = { path: string; hex: string; title: string };
 export type SkillGroupView = { group: string; items: { name: string; icon: Icon | null }[] };
-export type StudioView = Studio & { apps: ProjectView[]; categoriesUsable: boolean };
+export type StudioView = Studio & { apps: ProjectView[] };
 export type VolunteerView = Volunteer & { range: Range };
 export type { WallTile, WallAtlas };
 
@@ -59,17 +59,6 @@ export const CERT_LABELS: Record<CertGroup, string> = {
 const PLACEMENT_LABELS: Record<Placement, string> = {
   "1st": "1st place", "2nd": "2nd place", "3rd": "3rd place", finalist: "Finalist", semifinalist: "Semifinalist",
   winner: "Winner", honor: "Honor", "top-percent": "Top ranked",
-};
-
-// Kitchen Labs app -> catalog category, copied from kitchenlabs/content/catalog.json (2026-12-05).
-const STUDIO_CATEGORY: Record<string, string> = {
-  hanoot: "life", titan: "life", blackjackpro: "learn", smartmenu: "life", cosmiq: "life", undertone: "life",
-  anagrid: "play", overdraft: "play", ukiyo: "play", playground: "play", thrifty: "play", ukiyoduels: "play",
-  roulette: "play", blackjack: "play", chessai: "play", upgrade: "play", whobot: "play", doppel: "play",
-  loop: "learn", day1: "learn", ledgewise: "learn", synapse: "esports", lumina: "esports", mosaic: "esports",
-  autolabel: "make", flux: "make", flow: "make", portfolio: "make", appetiteai: "make", strawberry: "make",
-  resumio: "make", thetiktokrefugee: "play", simpletype: "make", meridian: "money", drift: "money",
-  gridiron: "life", nexus: "money",
 };
 
 const DEFAULT_ACCENT = "#E8412A";
@@ -143,7 +132,6 @@ const projectViews: ProjectView[] = projectsSorted.map((p, i) => ({
   href: `/work/${p.slug}/`,
   thumb: media.thumbs?.[p.slug] ?? p.cover,
   isStudio: p.kind === "kitchenlabs",
-  studioCategory: p.kind === "kitchenlabs" ? (STUDIO_CATEGORY[p.slug] ?? null) : null,
   kindLabel: KIND_LABELS[p.kind] ?? p.kind,
   nextSlug: projectsSorted[(i + 1) % projectsSorted.length].slug,
 }));
@@ -170,10 +158,9 @@ export function getSelectedWork(): { featured: ProjectView[]; storage: ProjectVi
   return { featured, storage, total: projectViews.length };
 }
 
+/** The studio plus a hand-picked set of its apps; the studio's own site lists the rest. */
 export function getStudio(): StudioView {
-  const apps = projectViews.filter((p) => p.isStudio);
-  const mapped = apps.filter((a) => a.studioCategory && studio.categories.some((c) => c.key === a.studioCategory));
-  return { ...studio, apps, categoriesUsable: apps.length > 0 && mapped.length / apps.length >= 0.8 };
+  return { ...studio, apps: projectViews.filter((p) => p.isStudio) };
 }
 
 // ---------- experience ----------

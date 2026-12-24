@@ -7,5 +7,5 @@ export const KIND_ONE: Record<ProjectKind, string> = {
 };
 
 export const STATUS_LABEL: Record<ProjectStatus, string> = {
-  live: "Live", shipped: "Shipped", archived: "Archived", "in-progress": "In progress",
+  live: "Live", shipped: "Shipped", archived: "Archived", "in-progress": "In progress", "coming-soon": "Coming soon",
 };

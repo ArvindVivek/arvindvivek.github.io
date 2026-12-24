@@ -22,7 +22,7 @@ export interface Profile {
   headline: string;
   location: string;
   email: string;
-  links: { github: string; linkedin: string; devpost?: string; kitchenlabs?: string };
+  links: { github: string; linkedin: string; devpost?: string; kitchenlabs?: string; hackathons: string };
   photo: string;
   shortBio: string;
   longBio: string;
@@ -108,7 +108,7 @@ export interface SkillGroup {
 }
 
 export type ProjectKind = "company" | "product" | "hackathon" | "kitchenlabs" | "research" | "oss" | "school" | "early";
-export type ProjectStatus = "live" | "shipped" | "archived" | "in-progress";
+export type ProjectStatus = "live" | "shipped" | "archived" | "in-progress" | "coming-soon";
 export interface Project {
   id: string;
   slug: string;
@@ -149,7 +149,5 @@ export interface Studio {
   name: string;
   tagline: string;
   url: string;
-  appCount: number;
-  categories: { key: string; name: string; blurb: string }[];
   blurb: string;
 }

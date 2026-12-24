@@ -21,6 +21,9 @@ describe("formatting", () => {
   });
 });
 
+// The Kitchen Labs apps this site shows. Changing the set is an owner decision: change it here too.
+const CURATED = ["e4", "spark", "autolabel", "ukiyoduels", "hanoot", "ukiyo", "glint", "playground"];
+
 describe("projects", () => {
   const projects = getProjects();
   it("includes every project once, sorted by rank", () => {
@@ -43,10 +46,42 @@ describe("projects", () => {
     expect(storage.some((p) => f.has(p.slug))).toBe(false);
     expect(total).toBe(projects.length);
   });
-  it("studio holds every Kitchen Labs app with usable categories", () => {
+  it("studio shows only the hand-picked Kitchen Labs apps, in this order", () => {
     const s = getStudio();
+    expect(s.apps.map((a) => a.slug)).toEqual(CURATED);
     expect(s.apps.length).toBe(projects.filter((p) => p.kind === "kitchenlabs").length);
-    expect(s.categoriesUsable).toBe(true);
+    expect(s.url).toBe("https://kitchenlabs-one.vercel.app");
+  });
+  it("studio copy holds no number that goes stale as the studio grows", () => {
+    expect(JSON.stringify(json("studio.json")).replace(json("studio.json").url, "")).not.toMatch(/\d/);
+  });
+  it("labels Hanoot as coming soon with no link out", () => {
+    const h = getProject("hanoot")!;
+    expect(h.status).toBe("coming-soon");
+    expect(h.links).toEqual([]);
+    expect(projects.filter((p) => p.status === "coming-soon").map((p) => p.slug)).toEqual(["hanoot"]);
+  });
+  it("gives every other studio app a live link and a studio page", () => {
+    for (const a of getStudio().apps.filter((a) => a.slug !== "hanoot")) {
+      expect(a.links.some((l) => l.kind === "live"), a.slug).toBe(true);
+      expect(a.links.some((l) => l.href === `https://kitchenlabs-one.vercel.app/apps/${a.slug}`), a.slug).toBe(true);
+    }
+  });
+  it("presents hackathon projects as hackathon builds, not studio apps", () => {
+    for (const slug of ["day1", "lumina", "mosaic", "synapse", "thrifty"]) {
+      const p = getProject(slug)!;
+      expect(p.kind, slug).toBe("hackathon");
+      expect(p.hackathon, slug).not.toBeNull();
+      expect(p.links.some((l) => l.href.includes("kitchenlabs")), slug).toBe(false);
+    }
+  });
+  it("sends the old pages of removed apps to the studio, and never a page that exists", () => {
+    const { redirects } = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+    expect(redirects).toHaveLength(1);
+    expect(redirects[0].destination).toBe(getStudio().url);
+    const slugs = /\(([^)]+)\)/.exec(redirects[0].source)![1].split("|");
+    expect(slugs).toHaveLength(27); // the 37 apps shown before 2026-12-23, less 5 kept and 5 hackathon builds
+    for (const s of slugs) expect(getProject(s), s).toBeNull();
   });
 });
 

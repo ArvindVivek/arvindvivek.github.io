@@ -10,11 +10,11 @@ export type FrameProject = Pick<ProjectView, "slug" | "name" | "accent" | "kindL
 
 /** A slim card for client components (walls, strips, the /work/ grid). */
 export type ProjectCard = FrameProject &
-  Pick<ProjectView, "tagline" | "year" | "kind" | "rank" | "studioCategory">;
+  Pick<ProjectView, "tagline" | "year" | "kind" | "rank" | "status">;
 
 export function toCard(p: ProjectView): ProjectCard {
-  const { slug, name, accent, kindLabel, href, thumb, cover, tagline, year, kind, rank, studioCategory } = p;
-  return { slug, name, accent, kindLabel, href, thumb, cover, tagline, year, kind, rank, studioCategory };
+  const { slug, name, accent, kindLabel, href, thumb, cover, tagline, year, kind, rank, status } = p;
+  return { slug, name, accent, kindLabel, href, thumb, cover, tagline, year, kind, rank, status };
 }
 
 export interface ProjectFrameProps {

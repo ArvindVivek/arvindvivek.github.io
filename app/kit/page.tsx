@@ -120,7 +120,7 @@ export default function KitPage() {
           <Placard title="Valvision" meta={["2024", "Computer vision", "1st place"]} accent="#E11D48">
             Reads a Valorant clip and maps where every player stands.
           </Placard>
-          <Placard title="Kitchen Labs" meta={["37 apps", "Studio"]} accent="#14A6A0" />
+          <Placard title="Kitchen Labs" meta={["Apps", "Studio"]} accent="#14A6A0" />
           <Placard title="No accent" meta={["Default signal"]} />
         </div>
       </Room>

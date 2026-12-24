@@ -1,68 +1,37 @@
-"use client";
-// Kitchen Labs salon wall (DESIGN.md §4 "04"): category chips over a 5/3/2-column masonry of app
-// frames at their natural ratio. Filtering animates with motion `layout` (instant under reduced
-// motion). Hover lifts a tile 6px, rings it in its accent, shows its tagline and dims the rest to 60%.
-import { useState, type CSSProperties } from "react";
-import { motion } from "motion/react";
-import FilterChips from "@/components/ui/FilterChips";
-import { useReducedMotion } from "@/lib/env";
+// Kitchen Labs salon wall (DESIGN.md §4 "04"): a gap-free 4/3/2-column grid of app frames. The first app is
+// a 2x2 tile and the phone screen a 1x2 tile, so eight apps fill 12 cells at every column count; a set
+// of another size needs new spans. Hover lifts a tile 6px, rings it in its accent, shows its tagline and dims the rest to 60%.
+import type { CSSProperties } from "react";
+import clsx from "clsx";
 import ProjectFrame, { type ProjectCard } from "./ProjectFrame";
+import { STATUS_LABEL } from "./labels";
 
-export interface StudioWallProps {
-  apps: ProjectCard[];
-  categories: { key: string; name: string; blurb: string }[];
-  categoriesUsable: boolean;
-}
-
-const ALL = "all";
-
-export default function StudioWall({ apps, categories, categoriesUsable }: StudioWallProps) {
-  const [cat, setCat] = useState(ALL);
-  const reduced = useReducedMotion();
-  const [filtered, setFiltered] = useState(false); // tiles fade in only once the reader has filtered
-  const shown = cat === ALL ? apps : apps.filter((a) => a.studioCategory === cat);
-  const active = categories.find((c) => c.key === cat);
-  const options = [
-    { value: ALL, label: "All", count: apps.length },
-    ...categories
-      .map((c) => ({ value: c.key, label: c.name, count: apps.filter((a) => a.studioCategory === c.key).length }))
-      .filter((o) => o.count > 0),
-  ];
-
+export default function StudioWall({ apps }: { apps: ProjectCard[] }) {
   return (
-    <div>
-      {categoriesUsable && (
-        <div className="mb-8">
-          <FilterChips
-            label="Filter Kitchen Labs apps by category"
-            options={options}
-            value={cat}
-            onChange={(v) => {
-              setFiltered(true);
-              setCat(v);
-            }}
-          />
-          <p className="mt-4 min-h-[26px] text-ink-2" aria-live="polite">
-            {active ? active.blurb : ""}
-          </p>
-        </div>
-      )}
-      <ul
-        data-testid="studio-wall"
-        className="columns-2 gap-3 sm:gap-4 md:columns-3 lg:columns-5 [&:has(.st-tile:hover)_.st-tile:not(:hover)]:opacity-60 [&:has(.st-tile:focus-within)_.st-tile:not(:focus-within)]:opacity-60"
-      >
-        {shown.map((p) => (
-          <motion.li
+    <ul
+      data-testid="studio-wall"
+      className="grid grid-flow-dense grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 [&:has(.st-tile:hover)_.st-tile:not(:hover)]:opacity-60 [&:has(.st-tile:focus-within)_.st-tile:not(:focus-within)]:opacity-60"
+    >
+      {apps.map((p, i) => {
+        const tall = !!(p.cover?.w && p.cover.h && p.cover.h > p.cover.w);
+        const big = i === 0;
+        return (
+          <li
             key={p.slug}
-            layout={reduced ? false : "position"}
-            initial={filtered && !reduced ? { opacity: 0, scale: 0.96 } : false}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", stiffness: 260, damping: 22 }}
             data-testid="studio-tile"
-            className="st-tile group/tile relative mb-3 break-inside-avoid rounded-[var(--r-frame)] ring-2 ring-transparent transition-[opacity,translate,box-shadow] duration-[420ms] hover:-translate-y-1.5 hover:ring-[var(--tile)] focus-within:-translate-y-1.5 focus-within:ring-[var(--tile)] sm:mb-4 motion-reduce:hover:translate-y-0"
+            className={clsx(
+              big ? "col-span-2 row-span-2 aspect-[16/10] md:aspect-auto" : tall ? "row-span-2" : "aspect-[16/10]",
+              "st-tile group/tile relative rounded-[var(--r-frame)] ring-2 ring-transparent transition-[opacity,translate,box-shadow] duration-[420ms] hover:-translate-y-1.5 hover:ring-[var(--tile)] focus-within:-translate-y-1.5 focus-within:ring-[var(--tile)] motion-reduce:hover:translate-y-0",
+            )}
             style={{ "--tile": p.accent } as CSSProperties}
           >
-            <ProjectFrame project={p} ratio="auto" sizes="(min-width: 1024px) 18vw, (min-width: 768px) 30vw, 46vw" />
+            <div className={clsx("absolute inset-0 [&>*]:h-full [&>*]:w-full", tall && "[&_img]:object-top")}>
+              <ProjectFrame
+                project={p}
+                use={big || tall ? "cover" : "thumb"}
+                sizes={big ? "(min-width: 1024px) 46vw, (min-width: 768px) 60vw, 92vw" : "(min-width: 1024px) 23vw, (min-width: 768px) 30vw, 46vw"}
+              />
+            </div>
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 flex flex-col justify-end overflow-hidden rounded-[var(--r-frame)] p-2.5 sm:p-3"
@@ -76,9 +45,14 @@ export default function StudioWall({ apps, categories, categoriesUsable }: Studi
                 <span className="truncate">{p.name}</span>
               </span>
             </div>
-          </motion.li>
-        ))}
-      </ul>
-    </div>
+            {p.status === "coming-soon" && (
+              <span className="pointer-events-none absolute right-2.5 top-2.5 rounded-full bg-[#141311]/80 px-2.5 py-1 text-[13px] font-semibold leading-[18px] text-[#F3F0E8] backdrop-blur-sm sm:right-3 sm:top-3">
+                {STATUS_LABEL[p.status]}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
