@@ -1,5 +1,5 @@
-# Models every object on the site and bakes its look into textures the browser can draw live.
-# Blender -b -P art/models/build.py -- <astronaut|ship|rocket|rock> <texture size>
+# Models the astronaut and bakes his look into textures the browser can draw live.
+# Blender -b -P art/models/build.py -- astronaut <texture size>
 # Writes art/bake/<name>.glb (shape only) and art/bake/<name>-{color,orm,normal,glow}.png. scripts/pack.mjs shrinks them.
 import bpy, bmesh, math, os, random, sys
 import numpy as np
@@ -167,81 +167,9 @@ def astronaut():
     bpy.ops.object.mode_set(mode="OBJECT"); SKIN["body"] = arm
     return [head, body], [vis], [arm]
 
-def ship(): # nose toward -x. A quiet, rounded hull with one broken wing
-    white = Mat("hull", (.74, .77, .82), .36, panels=("x", 7, 2.1), wear=.75, dirt=.34); plain = Mat("plain", (.74, .77, .82), .34, wear=.7, dirt=.3); blue = Mat("blue", (.0, .06, .62), .36, wear=.6, dirt=.25)
-    dark = Mat("dark", (.020, .024, .040), .52, .6, wear=.35, dirt=.2); steel = Mat("steel", (.30, .32, .37), .36, 1, dirt=.3, wear=.3); foil = Mat("foil", (1, .52, .07), .30, 1, dirt=.12, folds=.5); solar = Mat("solar", (.004, .014, .12), .16, .4, grid=4.2, dirt=.1)
-    lamp = Mat("window", (.05, .05, .06), .2, dirt=0, glow=(1, .62, .22)); hot = Mat("engine", (.02, .02, .03), .4, dirt=0, glow=(.12, .42, 1))
-    from mathutils import Matrix as M
-    A = []
-    A.append(turn(curve([(-4.55, .62), (-4.1, .98), (-3.2, 1.22), (-2.0, 1.27), (-1.05, 1.10)], 48), white, seg=112, smooth=1)); A.append(turn([(-1.05, 1.10), (-1.0, 1.02), (-.98, .74)], plain, smooth=4))
-    A.append(turn([(-1.0, .60), (1.35, .60)], dark, seg=64, smooth=20)) # the bare spine the ring turns on
-    for i in range(9): A.append(ring((-.80 + i * .25, 0, 0), (1, 0, 0), .63, .035, steel, 64, 10))
-    for i in range(6): a = i * pi / 3 + .26; A.append(tube([(-.98, .74 * math.cos(a), .74 * math.sin(a)), (1.32, .74 * math.cos(a), .74 * math.sin(a))], .045, steel))
-    A.append(turn(curve([(1.30, .74), (1.36, 1.02), (1.9, 1.16), (2.9, 1.10), (3.7, .86)], 44), white, seg=112, smooth=1)); A.append(turn([(3.7, .86), (3.74, .80), (3.72, .50), (3.72, 0)], dark, smooth=3))
-    for x, r in ((-3.55, 1.17), (-1.35, 1.17), (1.62, 1.115), (3.25, 1.01)): A.append(ring((x, 0, 0), (1, 0, 0), r, .045, blue if abs(x) > 2 else steel, 112, 12))
-    # cockpit: the astronaut's own visor, on the nose
-    turnin = M.Translation((-3.98, 0, 0)) @ M.Rotation(-pi / 2, 4, "Z") @ M.Scale(.86, 4)
-    nose = [ball((0, 0, 0), 1, plain, seg=80), rim(1.0, .012, .034, dark), rim(1.065, .022, .030, blue), rim(1.155, .012, .066, plain)]; glass = visor(GOLD)
-    rot(nose + [glass], turnin); A += nose
-    # windows: two quiet rows along each side
-    for x0, n, R in ((-3.0, 8, 1.245), (1.75, 5, 1.155)):
-        for i in range(n):
-            for a in (.32, pi - .32, -.52, pi + .52):
-                x = x0 + i * .20; r = R + (.012 if x0 < 0 else -.012 * i * .6); o = box((0, 0, 0), (.115, .17, .05), lamp, .022, seg=3); o.matrix_world = M.Translation((x, r * math.cos(a), r * math.sin(a))) @ M.Rotation(a - pi / 2, 4, "X"); A.append(o)
-                if i == 0: o = box((0, 0, 0), (.20 * n + .06, .25, .05), dark, .024, seg=3); o.matrix_world = M.Translation((x0 + .1 * (n - 1), (R - .012) * math.cos(a), (R - .012) * math.sin(a))) @ M.Rotation(a - pi / 2, 4, "X"); A.append(o)
-    # engines
-    for i in range(3):
-        a = i * 2 * pi / 3 + pi / 2; y, z = .42 * math.cos(a), .42 * math.sin(a); bell = turn(curve([(0, .15), (.10, .17), (.32, .25), (.62, .345), (.80, .37)], 32) + [(.80, .345), (.60, .315), (.30, .20), (.08, .12)], steel, seg=56, smooth=1); bell.location = (3.72, y, z); A.append(bell); A.append(disc((3.86, y, z), (1, 0, 0), .15, .06, hot, .01, seg=40)); A.append(ring((4.50, y, z), (1, 0, 0), .362, .022, foil, 56, 10))
-    # tanks wrapped in gold foil, and a dish
-    for a in (pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4): A.append(ball((.98, .0 + .90 * math.cos(a), .90 * math.sin(a)), .27, foil, (1.15, 1, 1), 36))
-    dish = turn(curve([(0, .0), (.03, .16), (.10, .32), (.20, .46)], 24), plain, seg=56, smooth=1); q = dish.modifiers.new("s", "SOLIDIFY"); q.thickness = .025; mast = [dish, tube([(.05, 0, 0), (.34, 0, 0)], .014, steel), ball((.35, 0, 0), .035, foil, seg=16), tube([(0, 0, 0), (-.35, 0, 0)], .035, steel)]
-    rot(mast, M.Translation((2.35, 0, 1.45)) @ M.Rotation(-1.95, 4, "Y")); A += mast
-    def wing(side, n, bend): # panels on an arm; the far side has snapped
-        W = [tube([(2.35, side * 1.05, 0), (2.35, side * (1.25 + n * .98), 0)], .045, steel)]
-        for i in range(n): y = side * (1.78 + i * .98); W += [box((2.35, y, 0), (1.55, .90, .045), solar, .012, seg=2), box((2.35, y, -.03), (1.63, .97, .03), steel, .01, seg=2)]
-        rot(W, M.Translation((2.35, 0, 0)) @ M.Rotation(bend, 4, "Y") @ M.Translation((-2.35, 0, 0))); return W
-    A += wing(1, 3, .32); A += wing(-1, 1, .32)
-    shard = [box((0, 0, 0), (1.55, .90, .045), solar, .012, seg=2), box((0, 0, -.03), (1.63, .97, .03), steel, .01, seg=2), tube([(0, -.8, -.02), (0, .62, -.02)], .045, steel)]
-    # the habitat ring
-    R = [turn([(-.30, 2.10), (-.30, 2.42), (-.22, 2.50), (.22, 2.50), (.30, 2.42), (.30, 2.10), (.22, 2.03), (-.22, 2.03), (-.30, 2.10)], Mat("ringhull", (.74, .77, .82), .36, panels=("x", 18, .62), wear=.75, dirt=.34), seg=192, smooth=2), ring((-.302, 0, 0), (1, 0, 0), 2.26, .030, blue, 192, 10), ring((.302, 0, 0), (1, 0, 0), 2.26, .030, blue, 192, 10), ring((0, 0, 0), (1, 0, 0), .84, .10, steel, 80, 16)]; bevel(R[0], .03, 3)
-    for i in range(3): a = i * 2 * pi / 3; c, s_ = math.cos(a), math.sin(a); R.append(tube([(0, .8 * c, .8 * s_), (0, 2.1 * c, 2.1 * s_)], .10, plain)); R.append(tube([(.17, .82 * c, .82 * s_), (.17, 2.1 * c, 2.1 * s_)], .025, foil)); R.append(ring((0, 1.96 * c, 1.96 * s_), (0, c, s_), .135, .035, blue, 40, 10))
-    for i in range(48):
-        if i % 8 in (6, 7): continue
-        a = i * 2 * pi / 48; o = box((0, 0, 0), (.26, .15, .05), lamp, .022, seg=3); o.matrix_world = M.Rotation(a - pi / 2, 4, "X") @ M.Translation((0, 0, 2.492)); R.append(o)
-    hull = join(A, "hull"); return [hull, join(R, "ring", (.0, 0, 0)), join(shard, "shard")], [join([glass], "visor")], []
-
-def rocket(): # standing up, about three units tall
-    white = Mat("hull", (.80, .82, .86), .28, panels=("z", 4, 1.05), wear=.5, dirt=.16); plain = Mat("plain", (.80, .82, .86), .28, wear=.4, dirt=.14); blue = Mat("blue", (0, .075, .80), .30, wear=.55, dirt=.14); dark = Mat("dark", (.014, .017, .030), .5, .5, wear=.3); steel = Mat("steel", (.30, .32, .37), .32, 1, dirt=.3); brass = Mat("brass", (1, .50, .05), .20, 1, dirt=.15, wear=.3); hot = Mat("engine", (.02, .02, .03), .4, dirt=0, glow=(1, .55, .15))
-    prof = curve([(-1.15, .46), (-.75, .63), (-.10, .74), (.55, .66), (1.10, .43)], 56); tip = curve([(1.10, .43), (1.38, .27), (1.58, .12), (1.68, .0)], 30)
-    A = [turn(prof, white, "z", 96, 1), turn([(-1.15, .46), (-1.17, .43), (-1.16, 0)], dark, "z", 64, 3), turn(tip, blue, "z", 96, 1), ring((0, 0, 1.10), (0, 0, 1), .432, .030, brass, 96, 12), ring((0, 0, -1.02), (0, 0, 1), .53, .040, blue, 96, 12), ball((0, 0, 1.70), .050, brass, seg=20)]
-    A += [ring((0, -.665, .30), (0, -1, .10), .285, .055, brass, 80, 16), ring((0, -.690, .302), (0, -1, .10), .225, .022, dark, 80, 10)]
-    for i in range(8): a = i * pi / 4 + .39; A.append(ball((.285 * math.cos(a), -.712 + .012 * math.sin(a), .305 + .285 * math.sin(a)), .017, steel, seg=12))
-    bell = turn(curve([(-1.12, .20), (-1.24, .24), (-1.42, .36), (-1.52, .40)], 24) + [(-1.52, .37), (-1.40, .32), (-1.22, .19)], steel, "z", 64, 1); A += [bell, disc((0, 0, -1.22), (0, 0, 1), .19, .05, hot, .01, seg=48)]
-    # fins: lofted like a wing, thick at the hull and rounded off at the tip
-    front, back = curve([(.46, -.18), (.90, -.62), (1.13, -1.18), (1.19, -1.62)], 27, None), curve([(.46, -1.02), (.72, -1.18), (.98, -1.44), (1.17, -1.74)], 27, None)
-    def fin(u, v):
-        k = u * (len(front) - 1); n = min(int(k), len(front) - 2); L, T = (V(c[n]).lerp(V(c[n + 1]), k - n) for c in (front, back)); round_ = math.sqrt(max(0, 1 - max(0, (u - .86) / .14) ** 2)); a = 2 * pi * v
-        q = L.lerp(T, .5 - .5 * math.cos(a) * (.25 + .75 * round_)); return (q[0], math.copysign(abs(math.sin(a)) ** .8, math.sin(a)) * .075 * (1 - .45 * u) * round_, q[1])
-    for i in range(4): o = grid(fin, 30, 40, blue, True); o.rotation_euler = (0, 0, i * pi / 2 + pi / 4); A.append(o)
-    glass = ball((0, -.655, .30), .235, GOLD, (1, .42, 1), 56); return [join(A, "hull")], [join([glass], "visor")], []
-
-def rock():
-    out = []; m = Mat("rock", (.085, .095, .125), .82, dirt=.6, folds=1.0, bevel=.05); m2 = m
-    for k in range(3):
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6, radius=1); o = finish(bpy.context.object, m2); off = V((k * 9.1, 3, 1)); st = V((1, .72 + .1 * k, .8 - .08 * k)); pits = [(V([random.gauss(0, 1) for _ in range(3)]).normalized(), random.uniform(.16, .5)) for _ in range(16)]
-        for v in o.data.vertices:
-            d = v.co.normalized(); r = 1 + .34 * noise.fractal(d * 1.1 + off, 1, 2, 3) + .10 * noise.ridged_multi_fractal(d * 2.2 + off, 1, 2, 4, 1, 2) * .5
-            for p, s in pits:
-                q = (d - p).length / s
-                if q < 1.3: r += s * (.26 * (q * q - 1) if q < 1 else 0) + s * .07 * math.exp(-((q - 1) / .14) ** 2)
-            v.co = V((d.x * st.x, d.y * st.y, d.z * st.z)) * r
-        q = o.modifiers.new("dec", "DECIMATE"); q.ratio = .16; out.append(join([o], f"rock{k}"))
-    return out, [], []
-
-baked, plain_, extra = {"astronaut": astronaut, "ship": ship, "rocket": rocket, "rock": rock}[NAME]()
+baked, plain_, extra = astronaut()
 # ---------- unwrap everything into one square, then bake each map
-for i, o in enumerate(baked): # spread apart so parts never shade each other in the baked shadows
-    if NAME == "rock": o.location.x += i * 6
+for o in baked: # spread apart so parts never shade each other in the baked shadows
     if o.name == "shard": o.location = (0, -9, 0)
 bpy.ops.object.select_all(action="DESELECT")
 for o in baked: o.select_set(True)

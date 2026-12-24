@@ -17,13 +17,14 @@ right, UTC clock and small name at the bottom. No Earth in the visor. `DESIGN.md
 - `components/Space.tsx` page, hints, marker, F button, keyboard list of places · `lib/space/map.ts` where things are, sun, edge.
 - `lib/space/world.ts` the engine: input, camera, loading order, what each place does · `flight.ts` movement and collisions (no drawing,
   unit tested) · `flyer.ts` his poses and jets · `thrusters.ts` flames and exhaust · `models.ts` loading, levels of detail, colliders, `Swarm`
-  (the ship's small parts) · `materials.ts` one shader family for all surfaces, by slot name · `effects.ts` Gate film, pool, belt ·
+  (the ship's small parts) · `materials.ts` one shader family for all surfaces, by slot name · `effects.ts` Gate film, pool, belt · `drift.ts` specks at the Gate and the
+  black hole, falling leaves ·
   `sky.ts` three skies, planet, dust · `hole.ts` ray-bent black hole.
-- `lib/space/render/`: `pipeline.ts` pass order and the three tiers, `passes.ts` GTAO and TAA (frame blending, what DLSS is built on), `pcss.ts`
+- `lib/space/render/`: `pipeline.ts` pass order and the three tiers (`pick` chooses by graphics chip), `passes.ts` GTAO and TAA (frame blending, what DLSS is built on), `pcss.ts`
   soft shadows, `volume.ts` light in haze.
 - Models: `art/models/<name>.py` (Blender, headless) on `common.py`; `tex_*.py` make the tiling textures. Results go to `art/bake/` (not in git),
   then `node scripts/pack.mjs <model>` or `tex:<set>` writes `public/space/`. `node scripts/check-models.mjs` holds names and size limits.
-  `build.py` makes the astronaut only from now on; its old ship, rocket and rock are unused.
+  `build.py` makes the astronaut; `bash art/models/bake-all.sh [names]` runs any of them.
 - `art/avatar.png` profile picture, `scripts/icon.mjs` cuts the favicon, `scripts/logo.mjs` the round logo.
 
 ## Gate

@@ -139,7 +139,7 @@ Order each frame, in one `postprocessing` composer (half float; temporal antiali
 7. **Volumetric light**: half resolution, 24 jittered steps, only inside `VL_` volumes, reading the shadow maps and up to 3 spot cones.
 8. **Bloom**: mipmap blur, threshold 1.0, intensity 0.45. Only emissive values above 1 pass.
 9. **Final**: small chromatic shift, AgX tone map with contrast 1.12 and saturation 1.18, vignette 0.45, grain 0.03.
-10. **Upscale**: edge-adaptive upscale and sharpen (FSR 1 method, our own shader) from the render size to the screen.
+10. **Upscale**: not built. The browser scales the picture up; phones start at 1.4 pixels per point instead of 1, and the render scale recovers when there is time.
 
 **On "DLSS quality".** DLSS does not exist in browsers. Steps 5 and 10 (MSAA, dynamic resolution, edge-adaptive upscale, sharpen) are the nearest thing. Main session, 2026-12-23: temporal accumulation is used after all, in place of MSAA. It was tried on the V1 scene: the world is moved back by the camera's motion and the astronaut by his own, so neither smears (`lib/space/render/passes.ts`). It is what DLSS itself is built on.
 | | High | Medium | Low (phones) |
