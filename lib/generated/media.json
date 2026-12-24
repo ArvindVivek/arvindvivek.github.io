@@ -1,5 +1,11 @@
 {
   "thumbs": {
+    "valvision": {
+      "src": "/thumbs/valvision.webp",
+      "alt": "The Coach tab: a kill in the video, the map, the win chance and what to do next",
+      "w": 640,
+      "h": 400
+    },
     "mango": {
       "src": "/thumbs/mango.webp",
       "alt": "Mango clinical trial search for rare disease patients",

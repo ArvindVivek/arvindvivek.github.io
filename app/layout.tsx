@@ -7,7 +7,7 @@ import { SITE_URL } from "@/lib/site";
 const bricolage = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-bricolage", display: "swap" });
 
 const profile = getProfile();
-const description = `${profile.name}: experience, Kitchen Labs apps, hackathons, awards and volunteering.`;
+const description = `${profile.name}: experience, projects, hackathons, awards and volunteering.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

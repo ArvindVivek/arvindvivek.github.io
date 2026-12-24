@@ -8,8 +8,8 @@
       "permanent": false
     },
     {
-      "source": "/work/:slug(autolabel|e4|glint|hanoot|playground|spark|ukiyo|ukiyoduels){/}?",
-      "destination": "/#kitchen-labs",
+      "source": "/work/:slug(autolabel|e4|glint|hanoot|playground|spark|ukiyo|ukiyoduels|valvision){/}?",
+      "destination": "/#projects",
       "permanent": false
     },
     {

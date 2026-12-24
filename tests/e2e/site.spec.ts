@@ -18,7 +18,7 @@ async function clickThrough(page: Page, id: string, check: () => Promise<void>) 
   const s = page.locator(`#${id}`);
   await check();
   const tabs = s.getByRole("group").first().getByRole("button");
-  const n = id === "kitchen-labs" || id === "volunteering" ? 1 : await tabs.count();
+  const n = id === "projects" || id === "volunteering" ? 1 : await tabs.count();
   for (let t = 0; t < n; t++) {
     if (n > 1) await tabs.nth(t).click();
     await check();
@@ -83,7 +83,7 @@ test("clicking a role shows its details", async ({ page }) => {
 });
 
 test("picking an app and a hackathon project swaps the preview", async ({ page }) => {
-  const kl = page.locator("#kitchen-labs");
+  const kl = page.locator("#projects");
   await kl.getByRole("button", { name: "Spark" }).click();
   await expect(kl.getByRole("heading", { name: "Spark" })).toBeVisible();
   await expect(kl.getByRole("link", { name: /Live app/ })).toHaveAttribute("href", "https://sparkflight.vercel.app");
@@ -91,6 +91,32 @@ test("picking an app and a hackathon project swaps the preview", async ({ page }
   await hk.getByRole("button", { name: "2026", exact: true }).click();
   await hk.getByRole("button", { name: /Lumina/ }).click();
   await expect(hk.getByRole("heading", { name: "Lumina" }).filter({ visible: true })).toHaveCount(1);
+});
+
+test("a project's pictures have arrows and move on by themselves", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.reload();
+  const s = page.locator("#projects");
+  await s.scrollIntoViewIfNeeded();
+  const dot = (n: number) => s.getByRole("button", { name: `Picture ${n}` });
+  await s.getByRole("button", { name: "Next picture of ValVision" }).click();
+  await expect(dot(2)).toHaveAttribute("aria-pressed", "true");
+  await s.getByRole("button", { name: "Previous picture of ValVision" }).click();
+  await s.getByRole("button", { name: "Previous picture of ValVision" }).click(); // wraps round to the last
+  await expect(dot(5)).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.move(5, 5); // off the pictures, so they play again
+  await expect(dot(1)).toHaveAttribute("aria-pressed", "true", { timeout: 7000 });
+  await s.getByRole("button", { name: "Pause the pictures" }).click();
+  await page.mouse.move(5, 5);
+  await page.waitForTimeout(4500);
+  await expect(dot(1)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("More leads to Kitchen Labs", async ({ page }) => {
+  const s = page.locator("#projects");
+  await s.getByRole("button", { name: "More" }).click();
+  await expect(s.getByRole("link", { name: /Glint/ })).toHaveAttribute("href", "https://kitchenlabs-one.vercel.app/apps/glint");
+  await expect(s.getByRole("link", { name: /All apps and games/ })).toHaveAttribute("href", "https://kitchenlabs-one.vercel.app");
 });
 
 test("an award card turns over to say what it was for", async ({ page }) => {

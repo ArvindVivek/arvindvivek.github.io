@@ -2,8 +2,8 @@
 // Bars on a year axis. Clicking a row shows its details: beside the chart on wide screens, under the
 // row on phones.
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 import type { TimelineGroup, TimelineItem } from "@/lib/content";
+import LinkButton from "./LinkButton";
 import Logo from "./Logo";
 import Tabs from "./Tabs";
 
@@ -12,10 +12,11 @@ function Details({ item }: { item: TimelineItem }) {
     <div>
       <div className="hidden items-center gap-4 lg:flex">
         <Logo src={item.logo} name={item.title} size={72} />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h3 className="display text-[30px] leading-none">{item.title}</h3>
           {item.meta && <p className="mt-1.5 text-[15px] text-ink-2">{item.meta}</p>}
         </div>
+        {item.href && <LinkButton href={item.href} about={`of ${item.title}`}>Website</LinkButton>}
       </div>
       {item.blocks.map((b, i) => (
         <div key={i} className="lg:mt-4">
@@ -37,11 +38,7 @@ function Details({ item }: { item: TimelineItem }) {
           </ul>
         </div>
       )}
-      {item.href && (
-        <a href={item.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex h-10 items-center gap-1 font-semibold text-c hover:underline">
-          Website <ArrowUpRight size={17} aria-hidden /><span className="sr-only">of {item.title} (opens in a new tab)</span>
-        </a>
-      )}
+      {item.href && <LinkButton href={item.href} about={`of ${item.title}`} className="mt-4 lg:hidden">Website</LinkButton>}
     </div>
   );
 }

@@ -13,14 +13,15 @@ https://arvindvivek.vercel.app (`SITE_URL` in `lib/site.ts`). Also read AGENTS.m
 - Content lives in `content/*.json`, read through `lib/content.ts` getters only.
 
 ## Content rules
-- Kitchen Labs shows a hand-picked set, never the catalog: E4, Spark, AutoLabel, Ukiyo Duels, Hanoot,
-  Ukiyo, Glint, Playground (pinned in `tests/unit/content.test.ts`). No app counts or category lists; link
-  to https://kitchenlabs-one.vercel.app for the rest. Copy and URLs come from the studio's `catalog.json`.
+- The Projects section (id `projects`) shows ValVision, E4, AutoLabel and Spark large, in that order, then "More":
+  Ukiyo Duels, Hanoot, Ukiyo, Glint, Playground, leading to Kitchen Labs (all pinned in
+  `tests/unit/content.test.ts`; owner, 2026-12-23). No app counts or category lists. Copy and URLs of the studio's
+  apps come from its `catalog.json`; ValVision is not a studio app and its pictures come from its live site.
 - Hanoot is `coming-soon` with no links until it is in the App Store.
 - Day 1, Lumina, Mosaic, Synapse, Thrifty and Strawberry are hackathon builds, not studio apps.
-- Hackathon facts follow https://overnight-arvind.vercel.app, the full gallery. Order on the page: Kitchen Labs,
-  then hackathons; there is no "selected work" section, and other projects are not shown.
-- Home shows no job title. Kitchen Labs and Hackathons each open with one line saying what they are (owner, 2026-12-23).
+- Hackathon facts follow https://overnight-arvind.vercel.app, the full gallery. Order on the page: projects,
+  then hackathons.
+- Home shows no job title. Projects and Hackathons each open with one line saying what they are (owner, 2026-12-23).
 - Award logos in `public/media/awards/` are cut to fill a medal's round face; an award with none gets an icon in
   `components/Honors.tsx`. Card names must fit four lines: keep `name` short.
 - Text is facts only: job titles, dates, resume bullets. No taglines about Arvind, nothing in the first person.

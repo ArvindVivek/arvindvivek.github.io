@@ -129,8 +129,12 @@ const projects: ProjectView[] = (projectsJson as Project[])
 
 export const getProjects = (): ProjectView[] => projects;
 
-/** The hand-picked Kitchen Labs apps; the studio's own site lists the rest. */
-export const getStudioApps = (): ProjectView[] => projects.filter((p) => p.kind === "kitchenlabs");
+const FEATURED = ["valvision", "e4", "autolabel", "spark"];
+/** The projects shown large, in the owner's order. */
+export const getFeatured = (): ProjectView[] => FEATURED.map((slug) => projects.find((p) => p.slug === slug)!);
+
+/** More hand-picked Kitchen Labs apps and games; the studio's own site lists the rest. */
+export const getMoreApps = (): ProjectView[] => projects.filter((p) => p.kind === "kitchenlabs" && !FEATURED.includes(p.slug));
 
 export function getHackathonGroups(): ProjectGroup[] {
   const hacks = projects.filter((p) => p.kind === "hackathon");

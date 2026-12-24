@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { formatRange, formatYM, getAwards, getCertifications, getEducation, getExperience, getHackathonGroups, getProfile, getProjects, getSkills, getStudio, getStudioApps, getVolunteer, toYear } from "@/lib/content";
+import { formatRange, formatYM, getAwards, getCertifications, getEducation, getExperience, getHackathonGroups, getProfile, getProjects, getSkills, getFeatured, getMoreApps, getStudio, getVolunteer, toYear } from "@/lib/content";
 import { SECTIONS } from "@/lib/sections";
 
 // Next's own copy of the matcher; it ships without types.
@@ -29,8 +29,8 @@ describe("dates", () => {
 });
 
 describe("sections", () => {
-  it("are in the owner's order: Kitchen Labs, then hackathons, volunteering last", () => {
-    expect(SECTIONS.map((s) => s.id)).toEqual(["home", "experience", "kitchen-labs", "hackathons", "awards", "certifications", "education", "volunteering"]);
+  it("are in the owner's order: projects, then hackathons, volunteering last", () => {
+    expect(SECTIONS.map((s) => s.id)).toEqual(["home", "experience", "projects", "hackathons", "awards", "certifications", "education", "volunteering"]);
   });
   it("wear colors that white text reads on (4.5:1)", () => {
     for (const s of SECTIONS) {
@@ -57,21 +57,23 @@ describe("timelines", () => {
   });
 });
 
-// The Kitchen Labs apps this site shows. Changing the set is an owner decision: change it here too.
-const CURATED = ["e4", "spark", "autolabel", "ukiyoduels", "hanoot", "ukiyo", "glint", "playground"];
+// The projects this site shows, large and under More. Changing the set is an owner decision: change it here too.
+const FEATURED = ["valvision", "e4", "autolabel", "spark"];
+const MORE = ["ukiyoduels", "hanoot", "ukiyo", "glint", "playground"];
 
 describe("projects", () => {
-  it("are only Kitchen Labs apps and hackathon builds", () => {
-    expect([...new Set(getProjects().map((p) => p.kind))].sort()).toEqual(["hackathon", "kitchenlabs"]);
+  it("are ValVision, Kitchen Labs apps and hackathon builds", () => {
+    expect([...new Set(getProjects().map((p) => p.kind))].sort()).toEqual(["hackathon", "kitchenlabs", "product"]);
     expect(new Set(getProjects().map((p) => p.slug)).size).toBe(json("projects.json").length);
   });
-  it("shows the hand-picked Kitchen Labs apps, in this order, each with an icon", () => {
-    expect(getStudioApps().map((a) => a.slug)).toEqual(CURATED);
-    expect(getStudioApps().every((a) => a.icon)).toBe(true);
+  it("shows the hand-picked projects, in this order, each with an icon", () => {
+    expect(getFeatured().map((a) => a.slug)).toEqual(FEATURED);
+    expect(getMoreApps().map((a) => a.slug)).toEqual(MORE);
+    expect([...getFeatured(), ...getMoreApps()].every((a) => a.icon)).toBe(true);
     expect(getStudio().url).toBe("https://kitchenlabs-one.vercel.app");
   });
   it("labels Hanoot as coming soon with no link out; every other app has a live link", () => {
-    for (const a of getStudioApps()) {
+    for (const a of [...getFeatured(), ...getMoreApps()]) {
       if (a.slug === "hanoot") expect([a.note, a.links]).toEqual(["Coming soon", []]);
       else expect(a.links.some((l) => l.kind === "live"), a.slug).toBe(true);
     }
@@ -96,7 +98,7 @@ describe("projects", () => {
       expect(to(url), url).toBe(destination);
       expect(to(`${url}/`), `${url}/`).toBe(destination);
     };
-    for (const p of getProjects()) both(`/work/${p.slug}`, p.kind === "hackathon" ? "/#hackathons" : "/#kitchen-labs");
+    for (const p of getProjects()) both(`/work/${p.slug}`, p.kind === "hackathon" ? "/#hackathons" : "/#projects");
     both("/work/strawberry", "/#hackathons");
     both("/work/resumio", getStudio().url);
     for (const url of ["/work", "/work/diploy", "/work/not-a-project", "/work/a/b"]) both(url, "/");

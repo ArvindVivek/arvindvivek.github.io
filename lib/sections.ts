@@ -3,7 +3,7 @@
 export const SECTIONS = [
   { id: "home", label: "Home", color: "#1B2CC1" },
   { id: "experience", label: "Experience", color: "#0A6B4B" },
-  { id: "kitchen-labs", label: "Kitchen Labs", color: "#C5391A" },
+  { id: "projects", label: "Projects", color: "#C5391A" },
   { id: "hackathons", label: "Hackathons", color: "#5A2FD0" },
   { id: "awards", label: "Awards", color: "#944B00" },
   { id: "certifications", label: "Certifications", color: "#00667A" },

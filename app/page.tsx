@@ -1,10 +1,11 @@
 // The whole site: eight one-screen sections beside a menu (DESIGN.md).
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
-import { ArrowUpRight, FileText, Mail } from "lucide-react";
-import { getAwards, getBrand, getCertifications, getEducation, getExperience, getHackathonGroups, getProfile, getSkills, getStudio, getStudioApps, getVolunteer } from "@/lib/content";
+import { FileText, Mail } from "lucide-react";
+import { getAwards, getBrand, getCertifications, getEducation, getExperience, getFeatured, getHackathonGroups, getProfile, getSkills, getMoreApps, getStudio, getVolunteer } from "@/lib/content";
 import { SECTIONS, colorOf, type SectionId } from "@/lib/sections";
 import Rail from "@/components/Rail";
+import LinkButton from "@/components/LinkButton";
 import Logo from "@/components/Logo";
 import Timeline from "@/components/Timeline";
 import Education from "@/components/Education";
@@ -22,9 +23,7 @@ function Panel({ id, intro, more, children }: { id: SectionId; intro?: string; m
             {intro && <p className="mt-2 max-w-[46rem] text-[17px] text-ink-2 short:mt-1 short:text-[15px]">{intro}</p>}
           </div>
           {more && (
-            <a href={more.href} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-1 font-semibold text-c hover:underline">
-              {more.label} <ArrowUpRight size={17} aria-hidden /><span className="sr-only">(opens in a new tab)</span>
-            </a>
+            <LinkButton href={more.href}>{more.label}</LinkButton>
           )}
         </div>
         {children}
@@ -44,12 +43,12 @@ export default function Home() {
     { label: "GitHub", href: profile.links.github, path: getBrand("github")!.path },
   ];
   const contact = (
-    <ul className="flex gap-1 lg:-ml-2">
-      <li><a href="/resume.pdf" aria-label="Resume" title="Resume" className="flex size-10 items-center justify-center rounded-lg hover:bg-white/15"><FileText size={21} aria-hidden /></a></li>
-      <li><a href={`mailto:${profile.email}`} aria-label="Email" title="Email" className="flex size-10 items-center justify-center rounded-lg hover:bg-white/15"><Mail size={21} aria-hidden /></a></li>
+    <ul className="flex gap-2">
+      <li><a href="/resume.pdf" aria-label="Resume" title="Resume" className="flex size-10 items-center justify-center rounded-lg bg-white/15 hover:bg-white hover:text-ink"><FileText size={21} aria-hidden /></a></li>
+      <li><a href={`mailto:${profile.email}`} aria-label="Email" title="Email" className="flex size-10 items-center justify-center rounded-lg bg-white/15 hover:bg-white hover:text-ink"><Mail size={21} aria-hidden /></a></li>
       {brands.map((b) => (
         <li key={b.label}>
-          <a href={b.href} target="_blank" rel="noopener noreferrer" aria-label={b.label} title={b.label} className="flex size-10 items-center justify-center rounded-lg hover:bg-white/15">
+          <a href={b.href} target="_blank" rel="noopener noreferrer" aria-label={b.label} title={b.label} className="flex size-10 items-center justify-center rounded-lg bg-white/15 hover:bg-white hover:text-ink">
             <svg aria-hidden viewBox="0 0 24 24" className="size-5 fill-current"><path d={b.path} /></svg>
           </a>
         </li>
@@ -83,8 +82,8 @@ export default function Home() {
           </div>
         </section>
         <Panel id="experience"><Timeline groups={jobs} name="Experience" /></Panel>
-        <Panel id="kitchen-labs" intro="Arvind's app development studio. It builds games, a chess coach, an image labeler and a trip planner." more={{ label: "All apps", href: getStudio().url }}><AppPicker apps={getStudioApps()} /></Panel>
-        <Panel id="hackathons" intro="Built at hackathons, solo or with a team: AI apps, health tools and developer tools." more={{ label: "Full gallery", href: profile.links.hackathons }}><HackathonPicker groups={getHackathonGroups()} /></Panel>
+        <Panel id="projects" intro="Apps and games built by Arvind. Some live at Kitchen Labs, the app studio Arvind runs." more={{ label: "Visit Kitchen Labs", href: getStudio().url }}><AppPicker featured={getFeatured()} more={getMoreApps()} studio={getStudio().url} /></Panel>
+        <Panel id="hackathons" intro="Built at hackathons, solo or with a team: AI apps, health tools and developer tools." more={{ label: "See all hackathons", href: profile.links.hackathons }}><HackathonPicker groups={getHackathonGroups()} /></Panel>
         <Panel id="awards"><Honors groups={getAwards()} name="Awards" /></Panel>
         <Panel id="certifications"><Honors groups={getCertifications()} name="Certifications" /></Panel>
         <Panel id="education"><Education schools={getEducation()} skills={getSkills()} languages={profile.languages} /></Panel>

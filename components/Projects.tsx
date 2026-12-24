@@ -1,51 +1,18 @@
 "use client";
-// Pick a project, see it large. Kitchen Labs picks by app icon, hackathons by a list with tabs.
+// Pick a project, see it large. Projects are picked by app icon, hackathons from a list with tabs.
 import { useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import type { ProjectGroup, ProjectView } from "@/lib/content";
+import LinkButton from "./LinkButton";
+import Slides from "./Slides";
 import Tabs from "./Tabs";
-
-function Shot({ p, size }: { p: ProjectView; size: string }) {
-  const shots = [p.cover, ...p.gallery].filter((m) => m !== null);
-  const [i, setI] = useState(0);
-  const shot = shots[i];
-  return (
-    <div>
-      <div className={`relative aspect-[16/10] overflow-hidden rounded-2xl ${shot ? "bg-soft" : "bg-c"} ${size}`}>
-        {shot ? (
-          <Image
-            key={shot.src}
-            src={shot.src}
-            alt={shot.alt}
-            fill
-            loading="lazy"
-            className="object-contain"
-            // The small thumbnail shows until the full picture arrives, so a click never flashes empty.
-            style={i === 0 && p.thumb ? { backgroundImage: `url(${p.thumb.src})`, backgroundSize: "contain", backgroundPosition: "center", backgroundRepeat: "no-repeat" } : undefined}
-          />
-        ) : (
-          <span aria-hidden className="display absolute inset-x-7 bottom-6 text-[clamp(44px,7vw,104px)] text-white [overflow-wrap:anywhere]">{p.name}</span>
-        )}
-      </div>
-      {shots.length > 1 && (
-        <div role="group" aria-label={`Pictures of ${p.name}`} className="mt-2 flex gap-2">
-          {shots.map((m, n) => (
-            <button key={m.src} type="button" aria-label={`Picture ${n + 1}`} aria-pressed={n === i} onClick={() => setI(n)} className="group flex h-7 w-12 items-center">
-              <span className="h-1.5 w-full rounded-full bg-line group-hover:bg-ink-2 group-aria-pressed:bg-c" />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
 
 /** `beside` puts the words to the right of the picture on wide screens, instead of under it. */
 function Preview({ p, beside = false }: { p: ProjectView; beside?: boolean }) {
   return (
-    <div className={beside ? "lg:grid lg:grid-cols-[minmax(0,1.9fr)_1fr] lg:items-center lg:gap-10" : ""}>
-      <Shot p={p} size={beside ? "lg:max-w-[calc((100svh-19rem)*1.6)]" : "lg:max-w-[calc((100svh-26rem)*1.6)]"} />
+    <div className={beside ? "lg:grid lg:grid-cols-[minmax(0,2.3fr)_1fr] lg:items-center lg:gap-12" : ""}>
+      <Slides key={p.slug} p={p} size={beside ? "lg:max-w-[calc((100svh-19rem)*1.6)]" : "lg:max-w-[calc((100svh-29rem)*1.6)]"} />
       <div className={beside ? "mt-2 lg:space-y-3" : "mt-2 lg:grid lg:grid-cols-[1fr_1.4fr] lg:gap-8"}>
         <div>
           <h3 className="display text-[32px]">{p.name}</h3>
@@ -53,13 +20,9 @@ function Preview({ p, beside = false }: { p: ProjectView; beside?: boolean }) {
         </div>
         <div>
           <p className="mt-2 text-[15px] text-ink-2 lg:mt-0">{p.description}</p>
-          <ul className="mt-1 flex flex-wrap gap-x-4">
-            {p.links.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-1 font-semibold text-c hover:underline">
-                  {l.label} <ArrowUpRight size={17} aria-hidden /><span className="sr-only">for {p.name} (opens in a new tab)</span>
-                </a>
-              </li>
+          <ul className="mt-3 flex flex-wrap gap-2 short:mt-2">
+            {p.links.map((l, i) => (
+              <li key={l.href}><LinkButton href={l.href} about={`for ${p.name}`} outline={i > 0}>{l.label}</LinkButton></li>
             ))}
           </ul>
         </div>
@@ -68,21 +31,67 @@ function Preview({ p, beside = false }: { p: ProjectView; beside?: boolean }) {
   );
 }
 
-export function AppPicker({ apps }: { apps: ProjectView[] }) {
-  const [slug, setSlug] = useState(apps[0].slug);
+const MORE = "more";
+
+/** The rest of the studio's apps as cards that lead to Kitchen Labs. */
+function MoreApps({ apps, studio }: { apps: ProjectView[]; studio: string }) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {apps.map((a) => (
+        <li key={a.slug}>
+          <a href={a.links.find((l) => l.kind === "other")?.href ?? studio} target="_blank" rel="noopener noreferrer" className="group flex h-full items-center gap-3.5 rounded-2xl border-2 border-line bg-white p-3.5 hover:border-c lg:flex-col lg:items-stretch lg:gap-3 lg:p-3">
+            <span className="relative hidden h-[clamp(100px,calc((100svh-31rem)/2),230px)] overflow-hidden rounded-xl bg-soft lg:block">
+              <Image src={(a.thumb ?? a.cover!).src} alt="" fill loading="lazy" className="object-cover object-top" />
+            </span>
+            <span className="flex min-w-0 flex-1 items-center gap-3">
+              <Image src={a.icon!.src} alt="" width={48} height={48} className="size-12 rounded-xl" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[17px] font-bold leading-tight">{a.name}{a.note && <span className="ml-2 text-[13px] font-semibold text-c">{a.note}</span>}</span>
+                <span className="block text-[14px] leading-snug text-ink-2">{a.tagline}</span>
+              </span>
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-c text-white"><ArrowUpRight size={19} strokeWidth={2.5} aria-hidden /></span>
+            </span>
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        </li>
+      ))}
+      <li>
+        <a href={studio} target="_blank" rel="noopener noreferrer" className="flex h-full min-h-20 flex-row items-center justify-between gap-4 rounded-2xl bg-c p-5 text-white hover:brightness-85 lg:flex-col lg:items-start">
+          <span className="display text-[30px] lg:text-[38px]">All apps and games at Kitchen Labs</span>
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-c lg:self-end"><ArrowUpRight size={26} strokeWidth={2.5} aria-hidden /></span>
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+      </li>
+    </ul>
+  );
+}
+
+export function AppPicker({ featured, more, studio }: { featured: ProjectView[]; more: ProjectView[]; studio: string }) {
+  const [slug, setSlug] = useState(featured[0].slug);
+  const p = featured.find((a) => a.slug === slug);
+  const tile = "group flex w-full flex-col items-center gap-1.5 rounded-2xl border-2 border-line bg-white p-2 hover:border-c aria-pressed:border-c aria-pressed:bg-c aria-pressed:text-white lg:flex-row lg:gap-3 lg:p-2.5";
+  const name = "text-[12px] font-bold lg:text-[17px]";
   return (
     <div>
-      <ul className="mb-5 grid grid-cols-4 gap-y-3 lg:grid-cols-8">
-        {apps.map((a) => (
+      <ul className="mb-5 grid grid-cols-5 gap-1.5 short:mb-3 lg:gap-3">
+        {featured.map((a) => (
           <li key={a.slug}>
-            <button type="button" aria-pressed={a.slug === slug} onClick={() => setSlug(a.slug)} className="group flex w-full flex-col items-center gap-1.5">
-              <Image src={a.icon!.src} alt="" width={64} height={64} className="size-14 rounded-2xl outline-offset-2 group-hover:outline-2 group-hover:outline-line group-aria-pressed:outline-3 group-aria-pressed:outline-c lg:size-16" />
-              <span className="text-[13.5px] font-semibold text-ink-2 group-aria-pressed:text-c">{a.name}</span>
+            <button type="button" aria-pressed={a.slug === slug} onClick={() => setSlug(a.slug)} className={tile}>
+              <Image src={a.icon!.src} alt="" width={56} height={56} className="size-11 rounded-xl lg:size-12" />
+              <span className={name}>{a.name}</span>
             </button>
           </li>
         ))}
+        <li>
+          <button type="button" aria-pressed={slug === MORE} onClick={() => setSlug(MORE)} className={tile}>
+            <span className="grid size-11 grid-cols-2 gap-1 lg:size-12">
+              {more.slice(0, 4).map((a) => <Image key={a.slug} src={a.icon!.src} alt="" width={24} height={24} className="size-full rounded-md" />)}
+            </span>
+            <span className={name}>More</span>
+          </button>
+        </li>
       </ul>
-      <Preview key={slug} p={apps.find((a) => a.slug === slug)!} beside />
+      {p ? <Preview key={slug} p={p} beside /> : <MoreApps apps={more} studio={studio} />}
     </div>
   );
 }

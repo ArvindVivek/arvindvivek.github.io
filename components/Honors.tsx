@@ -2,8 +2,9 @@
 // Awards as metal medals with the organizer's logo in the middle, certificates as badge cards. A click turns a card over.
 import { useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, Award, Flag, Gamepad2, Music, Radio, Trophy, type LucideIcon } from "lucide-react";
+import { Award, Flag, Gamepad2, Music, Radio, Trophy, type LucideIcon } from "lucide-react";
 import type { HonorGroup, HonorView } from "@/lib/content";
+import LinkButton from "./LinkButton";
 import Tabs from "./Tabs";
 
 // Engraved on the metal (or shown on the card) when the organizer has no usable logo.
@@ -66,9 +67,7 @@ function Card({ h }: { h: HonorView }) {
         </span>
       </button>
       {on && h.href && (
-        <a href={h.href} target="_blank" rel="noopener noreferrer" className="absolute bottom-1 left-3 inline-flex h-10 items-center gap-1 text-[13.5px] font-semibold text-c hover:underline">
-          Project <ArrowUpRight size={15} aria-hidden /><span className="sr-only">for {h.name} (opens in a new tab)</span>
-        </a>
+        <LinkButton href={h.href} about={`for ${h.name}`} className="absolute inset-x-2.5 bottom-2.5 justify-center !h-10 !px-2">Project</LinkButton>
       )}
     </div>
   );
