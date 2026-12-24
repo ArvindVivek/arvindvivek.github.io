@@ -7,9 +7,9 @@ https://arvindvivek.vercel.app (`SITE_URL` in `lib/site.ts`). Also read AGENTS.m
 ## Status (2026-12-23)
 - Redesigned the same day (3.0.0), replacing the "Lights On" gallery, which was 29 screens long and lagged.
   Owner's rules: short, no scroll effects, click a menu to see things, no written pitch about Arvind.
-- A push to `main` deploys twice: Vercel project `arvindvivek` (team arvindviveks-projects) to
-  https://arvindvivek.vercel.app, and `.github/workflows/deploy.yml` to https://arvindvivek.github.io.
-  Canonical links name the Vercel address. Retiring or redirecting the Pages site is the owner's call.
+- `main` deploys only to Vercel (project `arvindvivek`, team arvindviveks-projects), https://arvindvivek.vercel.app.
+  The owner wants this site left as it is (2026-12-23). https://arvindvivek.github.io is a separate site: branch
+  `space`, checked out at `../space`. Never merge one into the other.
 - Content lives in `content/*.json`, read through `lib/content.ts` getters only.
 
 ## Content rules
@@ -28,7 +28,7 @@ https://arvindvivek.vercel.app (`SITE_URL` in `lib/site.ts`). Also read AGENTS.m
 - Diploy's logo is the black arrow and its link is https://diploy.io; SimpleCell's is the blue microscope.
   Both came from the owner.
 - `vercel.json` redirects every old `/work/<slug>/` page: hackathon and app pages to their section, removed
-  apps to the studio, the rest home. On GitHub Pages those links show the 404 page.
+  apps to the studio, the rest home.
 - Community is the volunteering section (`content/volunteer.json`), renamed by the owner on 2026-12-23.
 
 ## Gate
