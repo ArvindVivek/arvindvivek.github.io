@@ -47,6 +47,8 @@ class Shape:
                 o = [own[c, i] for i in range(len(F)) if (c, i) in own]
                 if len(o) == 3: a = np.cross(np.array(v[o[1]]) - v[o[0]], np.array(v[o[2]]) - v[o[0]]); t.append(o if a @ (n[o[0]] + n[o[1]] + n[o[2]]) > 0 else o[::-1])
         v = np.array(v); n = np.array(n)
+        if s.longest > 10 and not b and np.sort(size)[1] < 2.6:   # small far blocks: eight shared corners do
+            v, n, q = P, unit(C + [0, 0, .3]), [list(f) for f in F]
         if R is not None: v, n = v @ np.asarray(R).T, n @ np.asarray(R).T
         s.add(v + base, n, q, t, slot, wear=wear if b else .15); return s
 
@@ -114,6 +116,8 @@ class Shape:
         """The Blender object, with UVs, shading normals, and wear and tone kept for `shade`."""
         V_, N_, U, W, P = (np.concatenate(x) for x in (s.v, s.n, s.uv, s.w, s.p)); Q = np.concatenate(s.quads) if s.quads else np.zeros((0, 4), int); QS = np.concatenate(s.qs) if s.qs else np.zeros(0, int); T = np.concatenate(s.tris) if s.tris else np.zeros((0, 3), int); TS = np.concatenate(s.ts) if s.ts else np.zeros(0, int)
         if s.three: V_, N_ = np.stack([V_[:, 0], -V_[:, 2], V_[:, 1]], 1), np.stack([N_[:, 0], -N_[:, 2], N_[:, 1]], 1)
+        # A face always looks the way its shading normals do, so mirrored halves need no care from the caller.
+        g = np.cross(V_[Q[:, 2]] - V_[Q[:, 0]], V_[Q[:, 3]] - V_[Q[:, 1]]); f = (g * N_[Q].sum(1)).sum(1) < 0; Q[f] = Q[f][:, ::-1]; g = np.cross(V_[T[:, 1]] - V_[T[:, 0]], V_[T[:, 2]] - V_[T[:, 0]]); f = (g * N_[T].sum(1)).sum(1) < 0; T[f] = T[f][:, ::-1]
         slot_of = np.zeros(len(V_), int); slot_of[Q.ravel()] = np.repeat(QS, 4); slot_of[T.ravel()] = np.repeat(TS, 3); auto = np.isnan(U[:, 0]); ax = np.abs(N_).argmax(1); uv = np.where((ax == 0)[:, None], V_[:, [1, 2]], np.where((ax == 2)[:, None], V_[:, [1, 0]], V_[:, [0, 2]])) / np.array([SCALE[n] for n in s.slots])[slot_of][:, None] + np.array(s.shift)[P]; U = np.where(auto[:, None], uv, U)
         if s.longest: V_, N_, U, W, P, Q, QS = s._split(V_, N_, U, W, P, Q, QS)
         # Points snap to a grid that the 16-bit packing maps to round numbers, which halves their size in the file.
@@ -138,7 +142,9 @@ KEEP = {}
 def shade(objs, distance=6, samples=48, others=()):
     """Baked open-sky shade in R, then our own wear in G and tone in B."""
     bake_vertex(objs, distance, samples, wear=False, others=others)
-    for o in objs: c = o.data.color_attributes["Col"]; a = np.empty(len(o.data.loops) * 4, dtype=np.float32); c.data.foreach_get("color", a); a = a.reshape(-1, 4); a[:, 0] = np.round(a[:, 0] * 16) / 16; a[:, 1], a[:, 2] = KEEP[o.name]; a[:, 1] = np.round(a[:, 1] * 6) / 6; a[:, 2] = np.round(a[:, 2] * 32) / 32; c.data.foreach_set("color", a.ravel()); o.data.update()
+    for o in objs:
+        c = o.data.color_attributes["Col"]; a = np.empty(len(o.data.loops) * 4, dtype=np.float32); c.data.foreach_get("color", a); a = a.reshape(-1, 4); lv = np.empty(len(a), dtype=np.int32); o.data.loops.foreach_get("vertex_index", lv); a[:, 0] = (np.bincount(lv, a[:, 0]) / np.maximum(np.bincount(lv), 1))[lv]; a[:, 0] = np.round(a[:, 0] * 16) / 16;   # one shade per point, or grain in the bake would split every point in the file
+        a[:, 1], a[:, 2] = KEEP[o.name]; a[:, 1] = np.round(a[:, 1] * 6) / 6; a[:, 2] = np.round(a[:, 2] * 32) / 32; c.data.foreach_set("color", a.ravel()); o.data.update()
 
 
 def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)

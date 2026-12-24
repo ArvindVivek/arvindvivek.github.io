@@ -43,7 +43,7 @@ export class Materials {
     if (black) m = new THREE.MeshPhysicalMaterial({ ...base, color: 0x0b0d12, clearcoat: 1, clearcoatRoughness: 0.06, roughness: 0.62, metalness: 0.4 });
     else if (slot === "foil") m = new THREE.MeshStandardMaterial({ ...base, color: 0xffb45a, roughness: 0.3 });
     else if (slot === "solar") m = new THREE.MeshPhysicalMaterial({ ...base, color: 0x0a1330, roughness: 0.24, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05 });
-    else if (slot === "leaf") m = new THREE.MeshStandardMaterial({ ...base, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.45 });
+    else if (slot === "leaf") m = new THREE.MeshStandardMaterial({ ...base, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.5 });
     else m = new THREE.MeshStandardMaterial(base);
     m.name = slot; if (tex) this.dress(m, set); if (slot === "trim") { m.emissive.copy(GOLD); m.emissiveIntensity = 5.5; }
     m.onBeforeCompile = (s) => {

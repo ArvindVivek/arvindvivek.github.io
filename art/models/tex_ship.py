@@ -144,7 +144,7 @@ def hull(n=SIZE, seed=11):
     lum = 1 + subtone[sub] + .10 * (wash - .5) + .035 * (m["fine"] - .5); c = BONE[None, None] * lum[..., None]
     # Old paint yellows a little where it is thick and turns blue-gray where it is thin.
     c = c * (1 + (m["wide"] - .5)[..., None] * np.array([.05, .012, -.05])); c = mix3(c, [.27, .28, .305], .80 * m["long"] * (.35 + .65 * m["mid"])); c = mix3(c, [.30, .30, .315], .45 * m["short"]); c = mix3(c, [.80, .815, .84], .16 * np.roll(m["long"], int(n * .37), 0) * m["wide"])
-    c = mix3(c, [.115, .125, .15], .62 * m["seam"]); c = mix3(c, [.33, .35, .39], .75 * m["halo"]); c = mix3(c, STEEL * 1.18, m["chip"]); c = mix3(c, [.07, .075, .09], .85 * ss(2.8 * k * seam, 1.0 * k * seam, d))
+    c = mix3(c, [.115, .125, .15], .50 * m["seam"]); c = mix3(c, [.33, .35, .39], .75 * m["halo"]); c = mix3(c, STEEL * 1.18, m["chip"]); c = mix3(c, [.09, .095, .11], np.clip(.95 * seam, .3, .9) * ss(2.8 * k * seam, 1.0 * k * seam, d))
     scuff = smear(ss(.70, .92, tile_noise(n, 256, 2, seed + 72)) * ss(.45, .7, tile_noise(n, 12, 4, seed + 73)), 40 * k) * 5; c = c * (1 + .05 * scuff[..., None]); s.h += .012 * (tile_noise(n, 180, 3, seed + 74) - .5); ro = .40 - .09 * scuff + shine[lab] + .20 * (wash - .5) + .10 * (m["mid"] - .5) + .10 * m["long"] + .16 * m["seam"]; ro = mix(ro, .33 + .12 * m["fine"], m["chip"]); save_set("hull", s.h, c, np.clip(ro, .26, .66), .72 * m["chip"], depth=.045)
 
 

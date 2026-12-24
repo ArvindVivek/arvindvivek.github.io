@@ -154,7 +154,7 @@ export class World {
   private cross() { this.flash = 1; this.paintSky(this.skyNow + 1); }
   private stir(id: PlaceId, from: THREE.Vector3) { const w = this.wakes.get(id)!; if (w.reach.value < 0) { w.from.value.copy(from); w.reach.value = 0; this.seen.add(id); } }
   private places(dt: number) {
-    const at = this.flight.at, eye = this.camera.position; for (const s of this.sites.values()) { s.detail(eye); s.move(dt); } this.kit?.cull(eye);
+    const at = this.flight.at, eye = this.camera.position; for (const s of this.sites.values()) { s.detail(eye); s.move(dt); } if (this.kit) { this.kit.cull(eye); this.kit.mesh.castShadow = eye.distanceTo(this.w.set(...PLACES.leviathan.at)) < PLACES.leviathan.radius + 60; } // from further off their shadows are too small to see and would draw thousands of parts twice more
     this.belt?.update(eye, this.time); this.gate(dt); this.relay(dt); this.garden(dt); this.light(dt);
     const ship = this.sites.get("leviathan"); if (ship?.inside("TR_wake", at)) this.stir("leviathan", ship.point("TR_wake")); const n = this.sites.get("needle"); if (n) { const near = n.inside("TR_board", at); if (near) this.stir("needle", n.point("TR_board")); for (const p of ["PV_canopy", "PV_radl", "PV_radr"]) n.open(p, near ? 1 : 0); }
     for (const w of this.wakes.values()) if (w.reach.value >= 0 && w.reach.value < 900) w.reach.value += dt * 60;
