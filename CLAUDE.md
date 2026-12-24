@@ -10,7 +10,7 @@ right, UTC clock and small name at the bottom. No Earth in the visor. `DESIGN.md
 
 ## Status (2026-12-23)
 - The open world is public since 2026-12-24. Work on `space-next`, publish by pushing it to `space` (`git push origin space-next:space`)
-  when the owner says so: that deploys through `.github/workflows/deploy.yml`. Vercel is switched off in `vercel.json`.
+  after every finished, green step, without asking (owner, 2026-12-24: "make as many commits and deploy live"): that deploys through `.github/workflows/deploy.yml`. Vercel is switched off in `vercel.json`.
 - Not there yet: usage numbers (this site has no server), a check on a real phone, Safari and Firefox.
 - All places are in: Needle (F to climb in and fly), Leviathan, Relay, Garden, Gate, black hole, rock belt. No sound.
 
