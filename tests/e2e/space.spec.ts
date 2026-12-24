@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-type State = { middle: number[]; arm: number; tier: string; at: number[]; speed: number; piloting: boolean; awake: string[]; top: number; firm: boolean; clear: number; water: number[] | null; ship: number[] };
+type State = { middle: number[]; arm: number; tier: string; at: number[]; speed: number; piloting: boolean; awake: string[]; top: number; firm: boolean; clear: number; hard: boolean; water: number[] | null; ship: number[] };
 type Stage = HTMLCanvasElement & { world: { state: State; place: (at: number[], yaw: number, pitch: number) => void } };
 const errors: string[] = [];
 const open = async (page: Page, flown = true) => {
@@ -66,7 +66,7 @@ test("you can climb into the Needle, fly it away and step out", async ({ page, i
   test.skip(!!isMobile, "phones have the same button, tested by hand"); await open(page); await page.waitForTimeout(1500); await place(page, [20, 2, -36], 0.7, -0.35);
   await page.getByRole("button", { name: /board/ }).click(); await expect.poll(async () => (await state(page)).piloting, { timeout: 8000 }).toBe(true); const from = (await state(page)).at;
   await page.keyboard.down("KeyW"); await page.waitForTimeout(3000); await page.keyboard.up("KeyW"); const to = (await state(page)).at; expect(Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2])).toBeGreaterThan(40);
-  await page.keyboard.press("KeyF"); await expect.poll(async () => (await state(page)).piloting).toBe(false); await expect(page.getByRole("button", { name: /board/ })).toBeVisible(); expect(errors).toEqual([]);
+  await page.keyboard.press("KeyF"); await expect.poll(async () => (await state(page)).piloting).toBe(false); expect((await state(page)).hard).toBe(true); await expect(page.getByRole("button", { name: /board/ })).toBeVisible(); expect(errors).toEqual([]);
 });
 
 test("every place draws, and the ship wakes when you come near", async ({ page }) => {
