@@ -1,75 +1,19 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-bricolage), system-ui, sans-serif;
-  --color-ink: var(--ink);
-  --color-ink-2: var(--ink-2);
-  --color-line: var(--line);
-  --color-soft: var(--soft);
-  --color-page: var(--page);
-  --color-night: #11131a; /* text on white, in both themes */
-  --color-mark: var(--mark); /* the section's color as text and lines: lighter in the dark, so it reads */
-  --color-c: var(--c); /* the section's own color, see lib/sections.ts */
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --color-gold: #ffb23a;
+  --color-night: #00010a;
 }
 
-/* Small laptops: tighter spacing so each section still fits one screen. */
-@custom-variant short (@media (min-width: 1024px) and (max-height: 800px));
-
-@custom-variant dark (&:where(.dark, .dark *));
-
-:root { color-scheme: light; --page: #fff; --soft: #f3f4f7; --line: #dcdee4; --ink: #11131a; --ink-2: #4a4e5a; }
-/* The class is set before first paint by lib/theme.ts. */
-.dark { color-scheme: dark; --page: #0f1117; --soft: #1a1d27; --line: #333846; --ink: #f1f2f6; --ink-2: #b3b8c5; }
-.panel { --mark: var(--c); }
-.dark .panel { --mark: color-mix(in oklab, var(--c) 48%, #fff); }
-/* Same hue at one lightness, so the color stays vivid; older browsers keep the paler mix above. */
-@supports (color: oklch(from red l c h)) {
-  .dark .panel { --mark: oklch(from var(--c) 0.74 calc(c * 0.95) h); }
-}
-
-html {
-  background: var(--page);
-  color: var(--ink);
-  -webkit-text-size-adjust: 100%;
-  scroll-padding-top: var(--bar);
-  --bar: 104px; /* phone header: name row plus menu row */
-}
-body { font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
-
-/* Each section is one screen; components/Rail.tsx settles the page on one after a scroll ends. */
-.panel { min-height: calc(100svh - var(--bar)); }
-
-@media (min-width: 1024px) {
-  html { --bar: 0px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
-}
-
-.display {
-  font-weight: 800;
-  font-variation-settings: "wdth" 75, "opsz" 96;
-  letter-spacing: -0.015em;
-  line-height: 0.92;
-}
-
-/* Award medals: a turned-metal rim (light and dark bands around a circle) with a milled edge. */
-.gold { --m1: #fff3b8; --m2: #e3b22f; --m3: #9a6a08; --m4: #f7d667; --engrave: #573a02; }
-.silver { --m1: #ffffff; --m2: #b9bfc9; --m3: #747b87; --m4: #e4e8ee; --engrave: #2f353f; }
-.bronze { --m1: #ffdcbb; --m2: #c57f45; --m3: #79431a; --m4: #e9ab76; --engrave: #40200a; }
-.steel { --m1: #dbe2ea; --m2: #7d8a99; --m3: #465261; --m4: #a9b5c2; --engrave: #18202a; }
-.metal { background: conic-gradient(from 25deg, var(--m1), var(--m2) 11%, var(--m3) 24%, var(--m4) 36%, var(--m1) 46%, var(--m2) 58%, var(--m3) 72%, var(--m4) 86%, var(--m1)); }
-.milled { background: repeating-conic-gradient(var(--m3) 0 1.5deg, var(--m4) 1.5deg 3deg); }
-.plate { background: linear-gradient(100deg, var(--m2), var(--m1) 28%, var(--m4) 55%, var(--m1) 78%, var(--m2)); color: var(--engrave); }
-
-/* Cards that turn over on click. */
-.turn { transform-style: preserve-3d; transition: transform 450ms cubic-bezier(.4, 0, .2, 1); }
-[aria-pressed="true"] > .turn { transform: rotateY(180deg); }
-.face { position: absolute; inset: 0; backface-visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .turn { transition: none; } }
-
-:focus-visible { outline: 3px solid var(--mark, #1b2cc1); outline-offset: 2px; }
-.rail :focus-visible { outline-color: #fff; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--color-night); color: #fff; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+canvas { touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
+button, a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
-.no-bar { scrollbar-width: none; }
-.no-bar::-webkit-scrollbar { display: none; }
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 4px; }
+
+/* Text sits over a moving scene, so it carries its own soft shadow. */
+.over { text-shadow: 0 0 14px rgb(0 1 10 / .9), 0 0 3px rgb(0 1 10 / .8); }
+.breathe { animation: breathe 3.4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .62; } }
+@media (prefers-reduced-motion: reduce) { .breathe { animation: none; } }

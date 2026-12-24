@@ -1,11 +1,10 @@
 {
-  "name": "arvindvivek-site",
-  "version": "3.0.0",
+  "name": "arvindvivek-space",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3777",
-    "prebuild": "node scripts/build-media.mjs",
     "build": "next build",
     "serve": "npx serve out -l 3778",
     "lint": "eslint --max-warnings=0",
@@ -15,20 +14,25 @@
     "gate": "npm run typecheck && npm run lint && npm run test && npm run build && npm run e2e"
   },
   "dependencies": {
-    "lucide-react": "^1.88.0",
     "next": "^16.5.0",
+    "postprocessing": "^6.39.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "simple-icons": "^16.39.0"
+    "three": "^0.187.0"
   },
   "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.0",
+    "meshoptimizer": "^1.3.0",
     "serve": "^14.2.8",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",

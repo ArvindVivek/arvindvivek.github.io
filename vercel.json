@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "git": { "deploymentEnabled": { "space": false } },
+  "git": { "deploymentEnabled": false },
   "redirects": [
     {
       "source": "/work/:slug(anagrid|appetiteai|blackjack|blackjackpro|chessai|cosmiq|doppel|drift|flow|flux|gridiron|ledgewise|loop|meridian|nexus|overdraft|portfolio|resumio|roulette|simpletype|smartmenu|thetiktokrefugee|titan|undertone|upgrade|whobot){/}?",
