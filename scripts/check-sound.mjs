@@ -108,12 +108,19 @@ function seam(name, x, seconds) {
   joined.set(x.subarray(b - size, b), 0);
   joined.set(x.subarray(a, a + size), size);
   const here = distance(bands(joined, 0, size), bands(joined, size, size));
-  // a window that lies across the jump: a click would fill its upper bands
-  const across = bands(joined, size / 2, size);
-  const click = Math.max(...across.map((v, i) => v - Math.max(bands(joined, 0, size)[i], bands(joined, size, size)[i])));
-  if (click > 3) faults.push(`${name}: a click at the seam, ${click.toFixed(1)} dB over both sides`);
+  // a window that lies across the jump, against both sides: a click would fill its upper bands
+  const burst = (y, p) => {
+    const [before, across, after] = [p, p + size / 2, p + size].map((q) => bands(y, q, size));
+    return Math.max(...across.map((v, i) => (i < 5 ? -99 : v - Math.max(before[i], after[i]))));
+  };
+  const click = burst(joined, 0);
+  let clicks = 0;
   const normal = [];
-  for (let p = a; p + 2 * size < b; p += Math.floor(n / 40)) normal.push(distance(bands(x, p, size), bands(x, p + size, size)));
+  for (let p = a; p + 2 * size < b; p += Math.floor(n / 40)) {
+    normal.push(distance(bands(x, p, size), bands(x, p + size, size)));
+    clicks = Math.max(clicks, burst(x, p));
+  }
+  if (click > clicks + 0.5) faults.push(`${name}: a click at the seam, ${click.toFixed(1)} dB over both sides, elsewhere at most ${clicks.toFixed(1)}`);
   const most = Math.max(...normal);
   if (here > most * 1.15) faults.push(`${name}: spectrum changes by ${here.toFixed(1)} dB at the seam, elsewhere at most ${most.toFixed(1)}`);
   return { step: step / usual, same, here, most };

@@ -31,7 +31,7 @@ export function mix(f: Facts): Record<Loop, Voice> {
     burn: { level: ride && f.boost ? 0.55 + 0.45 * fast : 0, rate: 0.94 + 0.12 * fast }, rush: { level: fast ** 1.4, rate: 0.85 + 0.35 * fast, cut: 1200 + 6000 * fast },
     ship: { level: f.ship }, core: at(f.core, 14, 75, 300, 5000), garden: { level: f.dome * (1 - 0.8 * clamp(f.deep * 2 - 1)) },
     water: { level: f.deep > 0 ? clamp(0.15 + f.wade / 4) * clamp(f.deep * 3) : 0, rate: 0.92 + 0.16 * clamp(f.wade / 5) }, wash: { level: clamp(f.wash) }, under: { level: clamp(f.deep * 4 - 3) },
-    gate: at(f.gate, 110, 460, 260, 4200), hole: at(f.hole, 420, 1500, 180, 2600), relay: at(f.relay, 60, 320, 500, 3600),
+    gate: at(f.gate, 190, 640, 260, 4200), hole: at(f.hole, 420, 1500, 180, 2600), relay: at(f.relay, 60, 320, 500, 3600),
   };
 }
 

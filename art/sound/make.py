@@ -647,24 +647,24 @@ def tap(n, r):
 # ---------------------------------------------------------------- the set
 # name: (function, seconds, channels, kbit/s, gain in the mix[, extra arguments])
 LOOPS = {
-    "air": (air, 24, 2, 88, .20), "breath": (breath, 16, 1, 64, .10), "jet": (jet, 6, 1, 72, .34), "engine": (engine, 8, 1, 72, .50),
-    "burn": (burn, 8, 2, 112, 1.0), "rush": (rush, 10, 2, 112, .40), "ship": (ship, 24, 2, 88, .32), "core": (core, 12, 1, 72, .38),
-    "garden": (garden, 24, 2, 96, .13), "water": (water, 10, 1, 80, .36), "wash": (wash, 6, 1, 80, .42), "under": (under, 12, 2, 96, .45),
-    "gate": (gate, 16, 1, 80, .55), "hole": (hole, 24, 2, 104, .85), "relay": (relay, 10, 1, 64, .10),
+    "air": (air, 24, 2, 88, .13), "breath": (breath, 16, 1, 64, .09), "jet": (jet, 6, 1, 72, .75), "engine": (engine, 8, 1, 72, .50),
+    "burn": (burn, 8, 2, 112, 1.0), "rush": (rush, 10, 2, 112, .40), "ship": (ship, 24, 2, 88, .35), "core": (core, 12, 1, 72, .55),
+    "garden": (garden, 24, 2, 96, .35), "water": (water, 10, 1, 80, .60), "wash": (wash, 6, 1, 80, .60), "under": (under, 12, 2, 96, .45),
+    "gate": (gate, 16, 1, 80, .70), "hole": (hole, 24, 2, 104, .80), "relay": (relay, 10, 1, 64, .30),
 }
 SHOTS = {
     "ignite": (ignite, 3, 1, 80, .55), "kick": (kick, 2, 2, 128, .75), "ease": (ease, 1.5, 1, 80, .35),
-    "board": (board, 2.4, 1, 80, .32), "shut": (shut, 1.2, 1, 80, .42), "leave": (leave, 1.8, 1, 80, .36),
-    "door": (door, 2.6, 1, 80, .55), "close": (close, 2.4, 1, 80, .70), "wake": (wake, 4, 2, 112, .45),
-    "cross": (cross, 4, 2, 128, .75), "swallow": (swallow, 5, 2, 112, .75),
-    "splash1": (_splash, 1.5, 1, 80, .22, 0.0), "splash2": (_splash, 1.5, 1, 80, .38, .5), "splash3": (_splash, 1.5, 1, 80, .60, 1.0),
-    "drip1": (_drip, .6, 1, 72, .10, 720), "drip2": (_drip, .6, 1, 72, .10, 930, True),
-    "drip3": (_drip, .6, 1, 72, .10, 560), "drip4": (_drip, .6, 1, 72, .10, 1180, True),
-    "metal1": (_metal, 1.2, 1, 80, .20, 0.0), "metal2": (_metal, 1.2, 1, 80, .32, .33),
-    "metal3": (_metal, 1.2, 1, 80, .46, .66), "metal4": (_metal, 1.2, 1, 80, .65, 1.0),
-    "stone1": (_stone, 1, 1, 80, .26, 0), "stone2": (_stone, 1, 1, 80, .38, 1), "stone3": (_stone, 1, 1, 80, .52, 2),
-    "thud": (thud, .6, 1, 72, .36), "clank1": (_clank, .8, 1, 80, .14, 0), "clank2": (_clank, .8, 1, 80, .16, 1), "clank3": (_clank, .8, 1, 80, .13, 2),
-    "servo": (servo, 2, 1, 80, .16), "found": (found, 2.5, 2, 112, .38), "tap": (tap, .12, 1, 72, .12),
+    "board": (board, 2.4, 1, 80, .42), "shut": (shut, 1.2, 1, 80, .48), "leave": (leave, 1.8, 1, 80, .42),
+    "door": (door, 2.6, 1, 80, .65), "close": (close, 2.4, 1, 80, .65), "wake": (wake, 4, 2, 112, .55),
+    "cross": (cross, 4, 2, 128, .80), "swallow": (swallow, 5, 2, 112, .90),
+    "splash1": (_splash, 1.5, 1, 80, .40, 0.0), "splash2": (_splash, 1.5, 1, 80, .60, .5), "splash3": (_splash, 1.5, 1, 80, .85, 1.0),
+    "drip1": (_drip, .6, 1, 72, .18, 720), "drip2": (_drip, .6, 1, 72, .18, 930, True),
+    "drip3": (_drip, .6, 1, 72, .18, 560), "drip4": (_drip, .6, 1, 72, .18, 1180, True),
+    "metal1": (_metal, 1.2, 1, 80, .30, 0.0), "metal2": (_metal, 1.2, 1, 80, .45, .33),
+    "metal3": (_metal, 1.2, 1, 80, .62, .66), "metal4": (_metal, 1.2, 1, 80, .85, 1.0),
+    "stone1": (_stone, 1, 1, 80, .36, 0), "stone2": (_stone, 1, 1, 80, .50, 1), "stone3": (_stone, 1, 1, 80, .68, 2),
+    "thud": (thud, .6, 1, 72, .50), "clank1": (_clank, .8, 1, 80, .24, 0), "clank2": (_clank, .8, 1, 80, .24, 1), "clank3": (_clank, .8, 1, 80, .24, 2),
+    "servo": (servo, 2, 1, 80, .24), "found": (found, 2.5, 2, 112, .40), "tap": (tap, .12, 1, 72, .18),
 }
 LOOP_LUFS, SHOT_LUFS, CEILING = -20.0, -16.0, -3.0  # ceiling 1 dB under the -2 dBTP rule: the encoder adds overshoot
 
