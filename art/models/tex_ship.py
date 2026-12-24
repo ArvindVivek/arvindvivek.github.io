@@ -114,11 +114,12 @@ def hull(n=SIZE, seed=11):
     """8 m of aged bone paint: plates of 0.5 to 3.5 m, scored sub-panels, a few hatches and vents, most of it quiet."""
     r = np.random.RandomState(seed); k = n / 2048; s = Sheet(n)
     g, rects = layout(32, [(15, 8, 1), (12, 7, 2), (9, 11, 1), (13, 5, 2), (8, 6, 3), (6, 8, 2), (11, 3, 3), (6, 4, 5), (4, 6, 3), (7, 2, 4), (3, 4, 6), (4, 2, 7), (2, 3, 7), (2, 2, 6)], r)
-    lab, lx, ly = plates(n, g, r, .55); sub = lab.copy(); count = len(rects); up = r.rand(count); tone = r.normal(0, .032, count) - .10 * (r.rand(count) < .10); shine = r.normal(0, .05, count); nxt = count; subtone = [tone[i] for i in range(count)]
+    lab, lx, ly = plates(n, g, r, .55); sub = lab.copy(); count = len(rects); up = r.rand(count); tone = r.normal(0, .020, count) - .045 * (r.rand(count) < .10)   # small steps: this tile covers a 420 m ship, and strong ones read as brick from afar
+    shine = r.normal(0, .05, count); nxt = count; subtone = [tone[i] for i in range(count)]
     boxes = []
     for i, (x, y, w, h) in enumerate(rects):
         x0, pw = span(lx, x, w, n); y0, ph = span(ly, y, h, n); boxes.append((x0, y0, pw, ph))
-        if w * h >= 24 and r.rand() < .75: dogleg(sub, s, x0, y0, pw, ph, r, nxt); subtone.append(tone[i] + r.normal(0, .022)); nxt += 1
+        if w * h >= 24 and r.rand() < .75: dogleg(sub, s, x0, y0, pw, ph, r, nxt); subtone.append(tone[i] + r.normal(0, .014)); nxt += 1
     d, ds = seam_distance(lab, 64), seam_distance(sub, 16); subtone = np.array(subtone, dtype=np.float32)
     # Plates sit at slightly different heights and bulge a little between their frames.
     seam = r.choice([.45, .6, .8, 1.15], count, p=[.3, .3, .25, .15])[lab].astype(np.float32); s.h += .5 + .20 * (up[lab] - .5); s.h -= .42 * ss(3.2 * k * seam, 1.0 * k * seam, d) + .05 * ss(6 * k, 3 * k, d); s.h -= .20 * ss(1.7 * k, .5 * k, ds) * (d > 4 * k)

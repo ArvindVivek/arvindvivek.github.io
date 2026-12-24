@@ -45,7 +45,7 @@ export class World {
   async start() {
     const { renderer, scene } = this, manager = new THREE.LoadingManager(); let most = 0; manager.onProgress = (_, n, total) => this.tell.progress((most = Math.max(most, n / Math.max(total, 24)))); this.paintSky(0); scene.add(this.sky.sky);
     scene.environment = makeEnv(renderer, false); scene.environmentIntensity = 0.75; this.materials = new Materials(manager, Math.min(8, renderer.capabilities.getMaxAnisotropy()), this.tier.name === "high"); this.loader = new Loader(manager);
-    this.sun.position.copy(SUN); this.sun.castShadow = true; const s = this.sun.shadow; s.mapSize.setScalar(this.tier.shadow); s.camera.far = 380; s.radius = 18; s.bias = -0.0004; s.normalBias = 0.05; this.bounce.position.set(-0.17, -0.35, -0.9); scene.add(this.sun, this.bounce, new THREE.HemisphereLight(0x8fb0e8, 0x0a1020, 0.22));
+    this.sun.position.copy(SUN); this.sun.castShadow = true; const s = this.sun.shadow; s.mapSize.setScalar(this.tier.shadow); s.camera.far = 380; s.radius = 18; s.bias = -0.0004; s.normalBias = 0.05; this.bounce.position.set(-0.17, -0.35, -0.9); scene.add(this.sun, this.bounce, new THREE.HemisphereLight(0x8fb0e8, 0x16264a, 0.42));
     for (const id of PLACE_IDS) this.wakes.set(id, makeWake());
     const sets = Promise.all(FIRST_SETS.map((n) => this.optional(this.materials.load(n)))), body = loadAstronaut(manager, 8, makeEnv(renderer, true)); await sets; await this.optional(this.materials.loadDetail());
     this.flyer = new Flyer(await body); scene.add(this.flyer.group); const suit = await this.optional(this.loader.scene("suitkit")); if (suit) { this.flyer.wear(suit, (o) => { o.material = this.materials.get("suit", (o.material as THREE.Material).name, this.wakes.get("needle")!); }, this.tier.name === "low" ? 900 : 2400); scene.add(this.flyer.jets!.group); }
@@ -181,7 +181,7 @@ export class World {
   }
   private gate(dt: number) {
     const g = this.sites.get("gate"); if (!g) return; const at = this.v.copy(this.flight.at).applyMatrix4(this.w2.copy(g.root.matrixWorld).invert()), r = Math.hypot(at.x, at.y), far = at.length(); if (far < 640) this.stir("gate", this.w.set(0, 0, 640).applyMatrix4(g.root.matrixWorld)); const inner = g.pivots.get("PV_inner"); if (inner) inner.o.rotateZ(dt * 0.07);
-    if (this.film) { const u = this.film.uniforms; u.time.value = this.time; u.near.value = clamp(1 - far / 420, 0, 1); this.glow.intensity = 260 + 420 * u.near.value; this.glow.color.setRGB(0.32, 0.6, 1).lerp(this.warm, u.gold.value); u.gold.value = damp(u.gold.value, ["leviathan", "relay", "garden"].every((p) => this.seen.has(p as PlaceId)) ? 1 : 0, 1, dt); u.hit.value.z += dt; }
+    if (this.film) { const u = this.film.uniforms; u.time.value = this.time; u.near.value = clamp(1 - far / 420, 0, 1); this.glow.intensity = 900 + 900 * u.near.value; this.glow.color.setRGB(0.32, 0.6, 1).lerp(this.warm, u.gold.value); u.gold.value = damp(u.gold.value, ["leviathan", "relay", "garden"].every((p) => this.seen.has(p as PlaceId)) ? 1 : 0, 1, dt); u.hit.value.z += dt; }
     if (r < 80 && far < 200 && this.side && Math.sign(at.z) !== this.side) { this.cross(); if (this.film) this.film.uniforms.hit.value.set(at.x / 80, at.y / 80, 0); } this.side = Math.sign(at.z);
   }
   /** The satellite looks at you, then points its beam at the nearest place you have not seen. */
