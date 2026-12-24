@@ -1,8 +1,8 @@
-// The whole site: seven one-screen sections beside a menu (DESIGN.md).
+// The whole site: eight one-screen sections beside a menu (DESIGN.md).
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import { ArrowUpRight, FileText, Mail } from "lucide-react";
-import { getBrand, getEducation, getExperience, getHackathonGroups, getHonors, getProfile, getSkills, getStudio, getStudioApps, getVolunteer } from "@/lib/content";
+import { getAwards, getBrand, getCertifications, getEducation, getExperience, getHackathonGroups, getProfile, getSkills, getStudio, getStudioApps, getVolunteer } from "@/lib/content";
 import { SECTIONS, colorOf, type SectionId } from "@/lib/sections";
 import Rail from "@/components/Rail";
 import Logo from "@/components/Logo";
@@ -85,7 +85,8 @@ export default function Home() {
         <Panel id="experience"><Timeline groups={jobs} name="Experience" /></Panel>
         <Panel id="kitchen-labs" intro="Arvind's app development studio. It builds games, a chess coach, an image labeler and a trip planner." more={{ label: "All apps", href: getStudio().url }}><AppPicker apps={getStudioApps()} /></Panel>
         <Panel id="hackathons" intro="Built at hackathons, solo or with a team: AI apps, health tools and developer tools." more={{ label: "Full gallery", href: profile.links.hackathons }}><HackathonPicker groups={getHackathonGroups()} /></Panel>
-        <Panel id="awards"><Honors groups={getHonors()} /></Panel>
+        <Panel id="awards"><Honors groups={getAwards()} name="Awards" /></Panel>
+        <Panel id="certifications"><Honors groups={getCertifications()} name="Certifications" /></Panel>
         <Panel id="education"><Education schools={getEducation()} skills={getSkills()} languages={profile.languages} /></Panel>
         <Panel id="volunteering"><Timeline groups={[{ label: "Volunteering", items: getVolunteer() }]} name="Volunteering" /></Panel>
       </main>

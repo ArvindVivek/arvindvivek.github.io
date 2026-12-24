@@ -1,6 +1,6 @@
 # arvindvivek.github.io — operating manual
 
-Personal site: a menu beside seven one-screen sections (DESIGN.md). Next.js 16 App Router, static export
+Personal site: a menu beside eight one-screen sections (DESIGN.md). Next.js 16 App Router, static export
 (`output: "export"`, trailing slashes, unoptimized images). The main address is
 https://arvindvivek.vercel.app (`SITE_URL` in `lib/site.ts`). Also read AGENTS.md (managed by Next).
 

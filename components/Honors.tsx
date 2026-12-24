@@ -74,11 +74,11 @@ function Card({ h }: { h: HonorView }) {
   );
 }
 
-export default function Honors({ groups }: { groups: HonorGroup[] }) {
+export default function Honors({ groups, name }: { groups: HonorGroup[]; name: string }) {
   const [g, setG] = useState(0);
   return (
     <div>
-      <Tabs name="Awards and certificates" labels={groups.map((x) => x.label)} value={g} onChange={setG} />
+      <Tabs name={name} labels={groups.map((x) => x.label)} value={g} onChange={setG} />
       <ul className="mt-5 grid grid-cols-2 gap-2.5 short:mt-3 sm:grid-cols-4 lg:grid-cols-7">
         {groups[g].items.map((h) => <li key={h.id}><Card h={h} /></li>)}
       </ul>

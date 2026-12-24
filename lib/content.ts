@@ -152,7 +152,7 @@ const PLATES: Record<Placement, string> = {
 };
 const FINISHES: Partial<Record<Placement, Finish>> = { "1st": "gold", winner: "gold", "2nd": "silver", "3rd": "bronze" };
 
-export function getHonors(): HonorGroup[] {
+export function getAwards(): HonorGroup[] {
   const awards = [...(awardsJson as Award[])].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
   const medals = (keep: (a: Award) => boolean) =>
     awards.filter(keep).map((a): HonorView => ({
@@ -161,6 +161,14 @@ export function getHonors(): HonorGroup[] {
       detail: a.description, facts: [],
     }));
   const isWin = (a: Award) => a.placement in FINISHES;
+  return [
+    { label: "Wins", items: medals(isWin) },
+    { label: "Finalist and top ranks", items: medals((a) => !isWin(a) && a.placement !== "honor") },
+    { label: "Honors", items: medals((a) => a.placement === "honor") },
+  ];
+}
+
+export function getCertifications(): HonorGroup[] {
   const certs = [...(certificationsJson as Certification[])].sort(
     (a, b) => Number(!!b.badge) - Number(!!a.badge) || a.issuer.localeCompare(b.issuer) || (b.issued ?? "").localeCompare(a.issued ?? ""),
   );
@@ -170,11 +178,8 @@ export function getHonors(): HonorGroup[] {
       facts: [["Issued", formatYM(c.issued)], ["Expires", formatYM(c.expires)], ["ID", c.credentialId ?? ""]].filter(([, v]) => v) as [string, string][],
     }));
   return [
-    { label: "Wins", items: medals(isWin) },
-    { label: "Finalist and top ranks", items: medals((a) => !isWin(a) && a.placement !== "honor") },
-    { label: "Honors", items: medals((a) => a.placement === "honor") },
-    { label: "IT certificates", items: cards(true) },
-    { label: "Other certificates", items: cards(false) },
+    { label: "IT and security", items: cards(true) },
+    { label: "Software and business", items: cards(false) },
   ];
 }
 

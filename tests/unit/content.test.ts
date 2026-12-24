@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { formatRange, formatYM, getEducation, getExperience, getHackathonGroups, getHonors, getProfile, getProjects, getSkills, getStudio, getStudioApps, getVolunteer, toYear } from "@/lib/content";
+import { formatRange, formatYM, getAwards, getCertifications, getEducation, getExperience, getHackathonGroups, getProfile, getProjects, getSkills, getStudio, getStudioApps, getVolunteer, toYear } from "@/lib/content";
 import { SECTIONS } from "@/lib/sections";
 
 // Next's own copy of the matcher; it ships without types.
@@ -30,7 +30,7 @@ describe("dates", () => {
 
 describe("sections", () => {
   it("are in the owner's order: Kitchen Labs, then hackathons, volunteering last", () => {
-    expect(SECTIONS.map((s) => s.id)).toEqual(["home", "experience", "kitchen-labs", "hackathons", "awards", "education", "volunteering"]);
+    expect(SECTIONS.map((s) => s.id)).toEqual(["home", "experience", "kitchen-labs", "hackathons", "awards", "certifications", "education", "volunteering"]);
   });
   it("wear colors that white text reads on (4.5:1)", () => {
     for (const s of SECTIONS) {
@@ -106,19 +106,18 @@ describe("projects", () => {
 
 describe("honors, skills and profile", () => {
   it("cover every award and certification", () => {
-    const [wins, ranks, honors, ...certs] = getHonors();
-    expect([wins, ranks, honors].flatMap((g) => g.items)).toHaveLength(json("awards.json").length);
-    expect(certs.flatMap((c) => c.items)).toHaveLength(json("certifications.json").length);
+    expect(getAwards().flatMap((g) => g.items)).toHaveLength(json("awards.json").length);
+    expect(getCertifications().flatMap((g) => g.items)).toHaveLength(json("certifications.json").length);
   });
   it("strikes wins in gold, silver and bronze by place", () => {
     for (const a of json("awards.json") as { id: string; placement: string }[]) {
       const metal = { "1st": "gold", winner: "gold", "2nd": "silver", "3rd": "bronze" }[a.placement];
-      const win = getHonors()[0].items.find((h) => h.id === a.id);
+      const win = getAwards()[0].items.find((h) => h.id === a.id);
       expect(win?.medal?.finish, a.id).toBe(metal);
     }
   });
   it("gives every certificate a badge or a logo", () => {
-    for (const c of getHonors().slice(3).flatMap((g) => g.items)) if (c.id !== "arrl-technician-license") expect(c.image, c.id).toBeTruthy();
+    for (const c of getCertifications().flatMap((g) => g.items)) if (c.id !== "arrl-technician-license") expect(c.image, c.id).toBeTruthy();
   });
   it("resolves most skill icons", () => {
     const items = getSkills().flatMap((g) => g.items);

@@ -70,7 +70,7 @@ test("a mouse wheel moves on and settles on a whole section", async ({ page, isM
 test("the page stays short and never scrolls sideways", async ({ page, isMobile }) => {
   const d = await page.evaluate(() => ({ h: document.documentElement.scrollHeight / innerHeight, w: document.documentElement.scrollWidth - innerWidth }));
   expect(d.w).toBeLessThanOrEqual(0);
-  expect(d.h).toBeLessThanOrEqual(isMobile ? 12 : 7.01); // was 29 screens on a laptop, 43 on a phone
+  expect(d.h).toBeLessThanOrEqual(isMobile ? 15 : 8.01); // was 29 screens on a laptop, 43 on a phone
 });
 
 test("clicking a role shows its details", async ({ page }) => {
