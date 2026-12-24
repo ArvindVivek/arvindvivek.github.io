@@ -38,6 +38,13 @@ export class Site {
     });
     return this;
   }
+  /** Adds a file whose repeated parts (blocks, stones, trees) are placed by a list. Returns the rest of the file, already added. */
+  scatter(scene: THREE.Object3D, data: Sets, limits: number[], own: Record<string, number[]> = {}) {
+    const kinds = new Set(data.sets.map((s) => s.node)), stock = new Map<string, THREE.Object3D[]>(); scene.updateMatrixWorld(true); const all: THREE.Object3D[] = []; scene.traverse((o) => all.push(o));
+    for (const o of all) { const k = o.name.match(/^(.*)_LOD(\d)$/); if (k && kinds.has(k[1])) { (stock.get(k[1]) ?? stock.set(k[1], []).get(k[1])!)[+k[2]] = o; o.removeFromParent(); } }
+    this.add(scene, limits); let n = 0;
+    for (const s of data.sets) for (let i = 0; i < s.m.length; i += 10, n++) { const g = new THREE.Group(), m = s.m; g.position.set(m[i], m[i + 1], m[i + 2]); g.quaternion.set(m[i + 3], m[i + 4], m[i + 5], m[i + 6]); g.scale.set(m[i + 7], m[i + 8], m[i + 9]); stock.get(s.node)?.forEach((o, k) => { const c = o.clone(); c.name = `${s.node}${n}_LOD${k}`; g.add(c); }); this.add(g, own[s.node] ?? limits); }
+  }
   /** Shows each part at the level its distance asks for. A finer level that has not arrived yet is stood in for by the next one down. */
   detail(eye: THREE.Vector3) {
     for (const l of this.lods.values()) {
@@ -45,8 +52,7 @@ export class Site {
       let show = -1; for (let i = want; i < 4 && show < 0; i++) if (l.levels[i]) show = i; for (let i = want; i >= 0 && show < 0; i--) if (l.levels[i]) show = i; l.levels.forEach((o, i) => { o.visible = i === show; });
     }
   }
-  show(part: string, on: boolean) { const l = this.lods.get(part); if (l) for (const o of l.levels) if (o && !on) o.visible = false; }
-  level(part: string) { return this.lods.get(part)?.levels.findIndex((o) => o?.visible) ?? -1; }
+  reflect(env: THREE.Texture, strength: number) { this.materials.reflect(this.id, env, strength); }
   open(name: string, amount: number) { const p = this.pivots.get(name); if (p) p.to = amount; }
   move(dt: number) { for (const p of this.pivots.values()) { if (p.now === p.to) continue; const s = dt / p.time; p.now = p.to > p.now ? Math.min(p.to, p.now + s) : Math.max(p.to, p.now - s); const k = p.now * p.now * (3 - 2 * p.now); if (p.slides) p.o.position.copy(p.rest).add(this.v.copy(p.axis).applyQuaternion(p.turn).multiplyScalar(p.open * k)); else p.o.quaternion.copy(p.turn).multiply(this.q.setFromAxisAngle(p.axis, THREE.MathUtils.degToRad(p.open * k))); } }
   point(name: string, out = new THREE.Vector3()) { const o = this.points.get(name); return o ? out.setFromMatrixPosition(o.matrixWorld) : out.copy(this.root.position); }

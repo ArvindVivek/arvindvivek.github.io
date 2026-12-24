@@ -13,7 +13,7 @@ export class Materials {
   readonly time = { value: 0 }; readonly wash = { value: new THREE.Vector4(0, -1e4, 0, 0) }; private detail = { value: null as THREE.Texture | null }; private sets = new Map<SetName, Set4>(); private made = new Map<string, THREE.Material>(); private images: THREE.TextureLoader; private parallax: boolean;
   constructor(private manager: THREE.LoadingManager, private anisotropy: number, high: boolean) { this.images = new THREE.TextureLoader(manager); this.parallax = high; }
 
-  private async image(file: string, color: boolean) { const t = await this.images.loadAsync(`/space/tex/${file}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = true; t.anisotropy = this.anisotropy; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; return t; }
+  async image(file: string, color: boolean) { const t = await this.images.loadAsync(`/space/tex/${file}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = true; t.anisotropy = this.anisotropy; t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; return t; }
   async load(name: SetName, size: "1k" | "2k" = "1k") {
     const [color, normal, orm, glow] = await Promise.all([this.image(`${name}-color-${size}`, true), this.image(`${name}-normal-${size}`, false), this.image(`${name}-orm-${size}`, false), name === "trim" ? this.image(`${name}-glow-${size}`, false) : undefined]);
     const old = this.sets.get(name); this.sets.set(name, { color, normal, orm, glow });

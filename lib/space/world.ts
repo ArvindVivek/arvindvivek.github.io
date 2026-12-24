@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { SunLight } from "three/addons/lights/SunLight.js";
 import { loadAstronaut } from "./assets";
 import { FLIGHT, Flight, type Steer } from "./flight";
+import { Belt, makeFilm, makePool } from "./effects";
 import { Flyer } from "./flyer";
 import { makeHole } from "./hole";
 import { makeEnv } from "./light";
@@ -24,7 +25,7 @@ const FIRST_SETS = ["hull", "mech", "trim", "rock"] as const;
 
 export class World {
   private renderer: THREE.WebGLRenderer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(45, 1, 0.3, 5500); private pipe!: Pipeline; private tier: Tier; private ratio: number;
-  private flight = new Flight(); private flyer!: Flyer; private sites = new Map<PlaceId, Site>(); private wakes = new Map<PlaceId, Wake>(); private materials!: Materials; private kit: Swarm | null = null; private loader!: Loader; private seen = new Set<PlaceId>();
+  private flight = new Flight(); private flyer!: Flyer; private sites = new Map<PlaceId, Site>(); private wakes = new Map<PlaceId, Wake>(); private materials!: Materials; private kit: Swarm | null = null; private belt: Belt | null = null; private film: THREE.ShaderMaterial | null = null; private pool: ReturnType<typeof makePool> | null = null; private beam: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null; private side = 0; private dish = -1; private lamps = [0, 1, 2].map(() => new THREE.SpotLight(0xffb84a, 0, 60, 0.6, 0.7, 1.4)); private loader!: Loader; private seen = new Set<PlaceId>();
   private nebula = new Nebula(); private sky = makeSky(this.nebula.target.texture); private skyNow = 0; private hole!: ReturnType<typeof makeHole>; private dust!: ReturnType<typeof makeDust>; private sun = new SunLight(0xfff0dc, 3.2); private bounce = new THREE.DirectionalLight(0x2b5cc8, 0.5);
   private held = new Set<string>(); private steer: Steer = { x: 0, y: 0, z: 0, roll: 0, boost: false }; private aim = new THREE.Vector2(); private turning = new THREE.Vector2(); private stick = { id: -1, x: 0, y: 0, dx: 0, dy: 0 }; private drag = { id: -1, x: 0, y: 0, moved: 0 }; private touch = false;
   private eye = new THREE.Vector3(); private gaze = new THREE.Quaternion(); private arm = 8.5; private fov = 45; private shake = 0; private flash = 0; private opening = 0; private auto: { from: THREE.Vector3; to: THREE.Vector3; turn: THREE.Quaternion; id: PlaceId; t: number; time: number } | null = null;
@@ -46,7 +47,7 @@ export class World {
     this.flyer = new Flyer(await body); scene.add(this.flyer.group); const suit = await this.optional(this.loader.scene("suitkit")); if (suit) { this.flyer.wear(suit, (o) => { o.material = this.materials.get("suit", (o.material as THREE.Material).name, this.wakes.get("needle")!); }, this.tier.name === "low" ? 900 : 2400); scene.add(this.flyer.jets!.group); }
     await Promise.all([this.bring("leviathan", ["leviathan-far"], [140, 700]), this.bring("needle", ["needle"], [80, 400])]); if (this.dead) return; await this.addKit();
     this.hole = makeHole(this.nebula.target.texture, this.tier.name === "low" ? 60 : this.tier.name === "mid" ? 90 : 130); this.hole.mesh.position.set(...PLACES.hole.at); scene.add(this.hole.mesh); this.dust = makeDust(this.tier.name === "low" ? 300 : 700); scene.add(this.dust.lines);
-    this.pipe = new Pipeline(renderer, scene, this.camera, this.flyer.group, this.tier); this.resize(); this.listen(); this.home(); await renderer.compileAsync(scene, this.camera); if (this.dead) return;
+    this.pipe = new Pipeline(renderer, scene, this.camera, this.flyer.group, this.sun, this.tier); for (const l of this.lamps) scene.add(l, l.target); this.addHaze(); this.resize(); this.listen(); this.home(); await renderer.compileAsync(scene, this.camera); if (this.dead) return;
     this.opening = this.calm ? 0 : 1; this.started = true; this.last = performance.now(); this.tick(this.last); this.tell.ready(); this.later();
   }
   /** A file that is not there leaves its part of the world out instead of ending it. */
@@ -58,7 +59,27 @@ export class World {
   }
   private async addKit() { const site = this.sites.get("leviathan"), [kit, data] = await Promise.all([this.optional(this.loader.scene("kit")), this.optional(this.loader.sets("leviathan"))]); if (site && kit && data) this.kit = new Swarm(kit, data, site.root, this.materials.get("leviathan", "mech", site.wake), this.tier.name === "low" ? 220 : 400); }
   /** The rest arrives while you are already flying. */
-  private async later() { await this.bring("leviathan", ["leviathan"], [140, 700]); if (this.dead || this.tier.name === "low") return; for (const n of ["hull", "mech", "trim"] as const) { await this.optional(this.materials.load(n, "2k")); if (this.dead) return; } }
+  private async later() { await this.bring("leviathan", ["leviathan"], [140, 700]); if (this.dead) return; this.addHaze(); await this.places2(); if (this.dead || this.tier.name === "low") return; for (const n of ["hull", "mech", "trim"] as const) { await this.optional(this.materials.load(n, "2k")); if (this.dead) return; } }
+
+  private async places2() {
+    const low = this.tier.name === "low", far = await Promise.all(["relay-far", "garden-far", "gate-far"].map((n) => this.optional(this.loader.scene(n)))); if (this.dead) return; const ids = ["relay", "garden", "gate"] as const, limits: Record<string, number[]> = { relay: [70, 350], garden: [200, 1e5], gate: [250, 900] };
+    ids.forEach((id, i) => { const s = this.site(id); if (far[i]) s.add(far[i]!, limits[id]); });
+    const rocks = await this.optional(this.loader.scene("rocks")); if (rocks && !this.dead) { this.belt = new Belt(rocks, this.materials.get("belt", "rock", makeWake()), low ? 250 : 700); this.scene.add(this.belt.mesh); this.flight.solids.push(...this.belt.solids); }
+    const [relay, stone] = await Promise.all([this.optional(this.loader.scene("relay")), this.optional(this.materials.load("stone"))]); if (this.dead) return; if (relay) { this.join(this.site("relay"), (s) => s.add(relay, limits.relay)); const g = new THREE.CylinderGeometry(0.035, 0.035, 600, 6, 1, true); g.translate(0, -300, 0); this.beam = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { on: { value: 0 } }, vertexShader: "varying float y; void main() { y = -position.y / 600.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "varying float y; uniform float on; void main() { float reach = smoothstep(on, on - .02, y); gl_FragColor = vec4(vec3(5., 2.6, .7) * reach * clamp(1. - y, 0., 1.) * step(.001, on), 1.); }" })); this.beam.frustumCulled = false; this.scene.add(this.beam); }
+    const [gate, gateSets, flow, energy] = await Promise.all([this.optional(this.loader.scene("gate")), this.optional(this.loader.sets("gate")), this.optional(this.materials.image("flow-color-1k", false)), this.optional(this.materials.image("energy-color-1k", false))]); if (this.dead) return;
+    if (gate && gateSets && stone !== undefined) this.join(this.site("gate"), (s) => { s.scatter(gate, gateSets, limits.gate); if (flow && energy) { this.film = makeFilm(flow, energy); s.root.traverse((o) => { if (o instanceof THREE.Mesh && o.name.startsWith("film")) { o.material = this.film!; o.castShadow = false; o.renderOrder = 6; } }); } });
+    const [garden, gardenSets] = await Promise.all([this.optional(this.loader.scene("garden")), this.optional(this.loader.sets("garden")), ...(["floor", "bark", "leaf"] as const).map((n) => this.optional(this.materials.load(n)))]); if (this.dead || !garden) return;
+    this.join(this.site("garden"), (s) => { if (gardenSets) s.scatter(garden, gardenSets, limits.garden, Object.fromEntries(["treea", "treeb", "treec"].map((t) => [t, [low ? 0 : 55, 1e5]]))); else s.add(garden, limits.garden); const w = s.root.getObjectByName("pool_LOD0"); if (w) { this.pool = makePool(10, 6.5, this.tier.reflect); this.pool.pool.rotation.x = -Math.PI / 2; const b = new THREE.Box3().setFromObject(w), c = b.getCenter(new THREE.Vector3()); s.root.worldToLocal(c); this.pool.pool.position.copy(c); w.removeFromParent(); s.root.add(this.pool.pool); } }); this.addHaze(); this.probe("garden", "VL_dome", 1);
+  }
+  private site(id: PlaceId) { let s = this.sites.get(id); if (!s) { s = new Site(id, this.materials, this.wakes.get(id)!); setPlace(s.root, id); this.sites.set(id, s); this.scene.add(s.root); } return s; }
+  private join(s: Site, add: (s: Site) => void) { const n = s.solids.length; add(s); this.flight.solids.push(...s.solids.slice(n)); }
+  /** Haze boxes and the lamps that light them. */
+  private addHaze() { const h = this.pipe.haze; h.fogs.length = 0; for (const s of this.sites.values()) for (const [n, o] of s.points) if (n.startsWith("VL_")) { const size = o.getWorldScale(new THREE.Vector3()); h.fogs.push({ box: o.matrixWorld.clone().invert(), density: (o.userData.density as number | undefined) ?? 0.006, at: new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), radius: size.length() }); } }
+  /** Takes a picture all round from inside a place, so its shiny things mirror that place and not open space. */
+  private probe(id: PlaceId, point: string, strength: number) {
+    const s = this.sites.get(id), o = s?.points.get(point); if (!s || !o || this.tier.name === "low") return; const t = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), c = new THREE.CubeCamera(0.3, 5000, t); c.position.setFromMatrixPosition(o.matrixWorld); s.detail(c.position); this.flyer.group.visible = false; const pool = this.pool?.pool; if (pool) pool.visible = false; this.scene.add(c); c.update(this.renderer, this.scene); c.removeFromParent(); this.flyer.group.visible = true; if (pool) pool.visible = true;
+    const p = new THREE.PMREMGenerator(this.renderer); s.reflect(p.fromCubemap(t.texture).texture, strength); p.dispose(); t.dispose();
+  }
 
   private paintSky(n: number) { const s = SKIES[(this.skyNow = n % SKIES.length)], u = this.sky.uniforms; this.nebula.paint(this.renderer, s); u.sunColor.value.copy(s.sun); u.tint.value.copy(s.planet); u.rim.value.copy(s.rim); this.sun.color.copy(s.sun); this.bounce.color.setRGB(s.rim.x * 0.6 + 0.06, s.rim.y * 0.6 + 0.06, s.rim.z * 0.6 + 0.06); }
   /** Back to where it all begins. */
@@ -133,12 +154,36 @@ export class World {
   private stir(id: PlaceId, from: THREE.Vector3) { const w = this.wakes.get(id)!; if (w.reach.value < 0) { w.from.value.copy(from); w.reach.value = 0; this.seen.add(id); } }
   private places(dt: number) {
     const at = this.flight.at, eye = this.camera.position; for (const s of this.sites.values()) { s.detail(eye); s.move(dt); } this.kit?.cull(eye);
+    this.belt?.update(eye, this.time); this.gate(dt); this.relay(dt); this.garden(dt); this.light(dt);
     const ship = this.sites.get("leviathan"); if (ship?.inside("TR_wake", at)) this.stir("leviathan", ship.point("TR_wake")); const n = this.sites.get("needle"); if (n) { const near = n.inside("TR_board", at); if (near) this.stir("needle", n.point("TR_board")); for (const p of ["PV_canopy", "PV_radl", "PV_radr"]) n.open(p, near ? 1 : 0); }
     for (const w of this.wakes.values()) if (w.reach.value >= 0 && w.reach.value < 900) w.reach.value += dt * 60;
     // A ring and a word on whatever you look at for a moment.
     let best: PlaceId | null = null, least = Math.cos(THREE.MathUtils.degToRad(8)); this.v.set(0, 0, -1).applyQuaternion(this.camera.quaternion); for (const id of PLACE_IDS) { const p = PLACES[id], d = this.w.set(...p.at).sub(eye), far = d.length(); if (far < p.radius * 1.6) continue; const k = d.divideScalar(far).dot(this.v); if (k > least) { least = k; best = id; } }
     this.onMark = best && best === this.markId ? this.onMark + dt : 0; this.markId = best; if (best && this.onMark > 0.4 && this.opening === 0) { this.w.set(...PLACES[best].at); const far = this.w.distanceTo(at); this.w.project(this.camera); this.tell.mark({ id: best, x: this.w.x * 0.5 + 0.5, y: 0.5 - this.w.y * 0.5, far, seen: this.seen.has(best) }); } else this.tell.mark(null);
   }
+  /** Three real lamps, lent to whichever room you are in. */
+  private light(dt: number) {
+    const near = this.sites.get("leviathan")?.points.has("LT_hangar1") && this.sites.get("leviathan")!.point("LT_hangar1").distanceTo(this.flight.at) < 160 ? "leviathan" : "garden", s = this.sites.get(near), name = near === "leviathan" ? "LT_hangar" : "LT_pool", cones = this.pipe.haze.cones; cones.length = 0;
+    this.lamps.forEach((l, i) => { const o = s?.points.get(`${name}${i + 1}`), on = o && this.wakes.get(near as PlaceId)!.reach.value > 12 + i * 14; if (o) { const d = o.userData as { power?: number; range?: number; angle?: number; color?: string }; l.position.setFromMatrixPosition(o.matrixWorld); this.v.set(0, -1, 0).transformDirection(o.matrixWorld); l.target.position.copy(l.position).add(this.v); l.target.updateMatrixWorld(); l.distance = d.range ?? 50; l.angle = clamp(d.angle ? (d.angle > 2 ? THREE.MathUtils.degToRad(d.angle) / 2 : d.angle) : 0.6, 0.2, 1.3); if (typeof d.color === "string") l.color.set(d.color); l.intensity = damp(l.intensity, on ? (d.power ?? 600) : 0, 3, dt); if (l.intensity > 1) cones.push({ at: l.position.clone(), dir: this.v.clone(), color: l.color, range: l.distance, angle: l.angle, power: Math.min(l.intensity / 500, 3) }); } else l.intensity = 0; });
+  }
+  private gate(dt: number) {
+    const g = this.sites.get("gate"); if (!g) return; const at = this.v.copy(this.flight.at).applyMatrix4(this.w2.copy(g.root.matrixWorld).invert()), r = Math.hypot(at.x, at.y), far = at.length(); if (far < 640) this.stir("gate", this.w.set(0, 0, 640).applyMatrix4(g.root.matrixWorld)); const inner = g.pivots.get("PV_inner"); if (inner) inner.o.rotateZ(dt * 0.07);
+    if (this.film) { const u = this.film.uniforms; u.time.value = this.time; u.near.value = clamp(1 - far / 420, 0, 1); u.gold.value = damp(u.gold.value, ["leviathan", "relay", "garden"].every((p) => this.seen.has(p as PlaceId)) ? 1 : 0, 1, dt); u.hit.value.z += dt; }
+    if (r < 80 && far < 200 && this.side && Math.sign(at.z) !== this.side) { this.cross(); if (this.film) this.film.uniforms.hit.value.set(at.x / 80, at.y / 80, 0); } this.side = Math.sign(at.z);
+  }
+  /** The satellite looks at you, then points its beam at the nearest place you have not seen. */
+  private relay(dt: number) {
+    const s = this.sites.get("relay"), p = s?.pivots.get("PV_dish"), nose = s?.points.get("NZ_beam"); if (!s || !p || !nose) return; if (this.dish < 0) { if (s.inside("TR_wake", this.flight.at)) { this.stir("relay", s.point("TR_wake")); this.dish = 0; } else return; } this.dish += dt; let goal = this.w.copy(this.flight.at);
+    if (this.dish > 3.2) { let best = Infinity; for (const id of PLACE_IDS) if (!this.seen.has(id)) { const d = this.v.set(...PLACES[id].at).distanceTo(this.flight.at); if (d < best) { best = d; goal = this.w.copy(this.v); } } }
+    const from = this.v.setFromMatrixPosition(nose.matrixWorld), now = new THREE.Vector3(0, -1, 0).transformDirection(nose.matrixWorld), want = goal.sub(from).normalize(), step = this.q.setFromUnitVectors(now, want), slow = new THREE.Quaternion().slerp(step, 1 - Math.exp(-dt * 1.4)), parent = p.o.parent!.getWorldQuaternion(new THREE.Quaternion()); p.o.quaternion.premultiply(parent.clone().invert().multiply(slow).multiply(parent)); p.o.updateMatrixWorld(true);
+    if (this.beam) { nose.getWorldPosition(this.beam.position); this.beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), now); const u = this.beam.material.uniforms.on; u.value = this.dish > 5 ? damp(u.value, 1.02, 2.5, dt) : 0; }
+  }
+  private garden(dt: number) {
+    const g = this.sites.get("garden"), p = this.pool; if (!g || !p) return; const inside = g.inside("TR_inside", this.flight.at), speed = this.flight.speed; if (inside) this.stir("garden", g.point("TR_inside")); p.pool.visible = g.root.position.distanceTo(this.camera.position) < 200;
+    const u = p.uniforms, at = p.pool.worldToLocal(this.v.copy(this.flight.at)), over = Math.hypot(at.x / 11, at.y / 7.5) < 1 && at.z < 7 && at.z > 0; u.time.value = this.time; u.wash.value = damp(u.wash.value, over ? clamp(speed / 14, 0.05, 1) * (1 - at.z / 8) : 0, 2, dt); u.lamp.value = damp(u.lamp.value, this.seen.has("garden") ? 1 : 0, 0.8, dt); for (const d of p.drops) d.z += dt;
+    this.fall -= dt * (inside ? 0.6 + speed * 0.3 : 0); if (this.fall < 0) { this.fall = 1.4; const d = p.drops[this.drop++ % p.drops.length], a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 0.85; d.set(Math.cos(a) * r * 10, Math.sin(a) * r * 6.5, 0); }
+  }
+  private fall = 1; private drop = 0; private w2 = new THREE.Matrix4();
   /** For tests and tuning: where the flyer is, and how the world is doing. */
   get state() { return { at: this.flight.at.toArray(), speed: this.flight.speed, look: [this.flight.yaw, this.flight.pitch], ratio: this.ratio, triangles: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls, top: FLIGHT.boost, awake: [...this.seen] }; }
   place(at: [number, number, number], yaw: number, pitch: number) { this.opening = 0; this.auto = null; const f = this.flight; f.at.set(...at); f.velocity.set(0, 0, 0); f.yaw = yaw; f.pitch = pitch; f.look.setFromEuler(this.e.set(pitch, yaw, 0)); this.gaze.copy(f.look); this.eye.set(1e9, 0, 0); this.pipe.taa.cut(); }
