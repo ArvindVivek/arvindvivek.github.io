@@ -144,6 +144,12 @@
       "w": 640,
       "h": 400
     },
+    "strawberry": {
+      "src": "/thumbs/strawberry.webp",
+      "alt": "The Strawberry inbox: a list of tickets, an email about a canceled flight, the policy rules that apply and a drafted reply.",
+      "w": 640,
+      "h": 400
+    },
     "ketchup": {
       "src": "/thumbs/ketchup.webp",
       "alt": "Ketchup group chat summary cards",

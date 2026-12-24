@@ -1813,6 +1813,83 @@
     "rank": 34
   },
   {
+    "id": "strawberry",
+    "slug": "strawberry",
+    "name": "Strawberry",
+    "tagline": "An AI support inbox for an airline.",
+    "description": "Strawberry sorts each customer email by topic and urgency, finds the airline policy rules that apply and drafts a reply for a person to edit. Every rule it cites is quoted, so you can check the answer. The airline, Larkspur Air, and its customers are made up.",
+    "year": 2025,
+    "start": "2025-04",
+    "end": null,
+    "kind": "hackathon",
+    "status": "live",
+    "role": "Team member",
+    "stack": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Python",
+      "LlamaIndex",
+      "n8n"
+    ],
+    "highlights": [],
+    "award": null,
+    "hackathon": {
+      "event": "Open Source AI Hackathon #16",
+      "date": "2025-04",
+      "result": null,
+      "devpost": null
+    },
+    "links": [
+      {
+        "label": "Live app",
+        "href": "https://strawberry-pied.vercel.app",
+        "kind": "live"
+      },
+      {
+        "label": "Source",
+        "href": "https://github.com/ArvindVivek/strawberry",
+        "kind": "repo"
+      }
+    ],
+    "cover": {
+      "src": "/media/projects/strawberry/cover.webp",
+      "alt": "The Strawberry inbox: a list of tickets, an email about a canceled flight, the policy rules that apply and a drafted reply.",
+      "w": 1600,
+      "h": 1000
+    },
+    "gallery": [
+      {
+        "src": "/media/projects/strawberry/01.webp",
+        "alt": "A ticket about a missing suitcase, marked high priority, with three baggage rules quoted beside the reply.",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/strawberry/02.webp",
+        "alt": "A new ticket about a broken suitcase wheel, with the damaged bags rule and a drafted reply.",
+        "w": 1600,
+        "h": 1000
+      },
+      {
+        "src": "/media/projects/strawberry/03.webp",
+        "alt": "The Larkspur Air policy page, with numbered rules that Strawberry can quote.",
+        "w": 1600,
+        "h": 1000
+      }
+    ],
+    "accent": "#A3195B",
+    "featured": false,
+    "rank": 35,
+    "icon": {
+      "src": "/media/projects/strawberry/icon.png",
+      "alt": "Strawberry app icon: a white strawberry on deep pink.",
+      "w": 256,
+      "h": 256
+    }
+  },
+  {
     "id": "auger-network",
     "slug": "auger-network",
     "name": "The Auger Network",

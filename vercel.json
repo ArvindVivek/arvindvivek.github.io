@@ -3,7 +3,7 @@
   "framework": "nextjs",
   "redirects": [
     {
-      "source": "/work/:slug(anagrid|appetiteai|blackjack|blackjackpro|chessai|cosmiq|doppel|drift|flow|flux|gridiron|ledgewise|loop|meridian|nexus|overdraft|portfolio|resumio|roulette|simpletype|smartmenu|strawberry|thetiktokrefugee|titan|undertone|upgrade|whobot){/}?",
+      "source": "/work/:slug(anagrid|appetiteai|blackjack|blackjackpro|chessai|cosmiq|doppel|drift|flow|flux|gridiron|ledgewise|loop|meridian|nexus|overdraft|portfolio|resumio|roulette|simpletype|smartmenu|thetiktokrefugee|titan|undertone|upgrade|whobot){/}?",
       "destination": "https://kitchenlabs-one.vercel.app",
       "permanent": false
     },
@@ -13,7 +13,7 @@
       "permanent": false
     },
     {
-      "source": "/work/:slug(asclepius|auger-network|bridgegood-careers|budgetd|carbonsustain|covcast|day1|evliion|forge-agent-kit|hymn|ketchup|lumina|mango|medessentials|mesgmail|mosaic|ntoflame|on-notice|pass-muster|platecard|prism|replug|rulesmith|sayable|simpleflow|simplehealth|stilltrue|styleai|synapse|thrifty|valkey-qnx|vcounselor|why-red){/}?",
+      "source": "/work/:slug(asclepius|auger-network|bridgegood-careers|budgetd|carbonsustain|covcast|day1|evliion|forge-agent-kit|hymn|ketchup|lumina|mango|medessentials|mesgmail|mosaic|ntoflame|on-notice|pass-muster|platecard|prism|replug|rulesmith|sayable|simpleflow|simplehealth|stilltrue|strawberry|styleai|synapse|thrifty|valkey-qnx|vcounselor|why-red){/}?",
       "destination": "/#hackathons",
       "permanent": false
     },

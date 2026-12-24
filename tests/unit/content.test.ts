@@ -84,6 +84,10 @@ describe("projects", () => {
     expect(groups[0].items.every((p) => p.award)).toBe(true);
     expect(groups.slice(1).every((g) => g.items.length > 0 && g.items.every((p) => !p.award))).toBe(true);
   });
+  it("shows Strawberry with the 2023 to 2025 hackathon builds", () => {
+    const group = getHackathonGroups().find((g) => g.items.some((p) => p.slug === "strawberry"));
+    expect(group?.label).toBe("2023 to 2025");
+  });
   it("redirects every old project page", () => {
     const { redirects } = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8")) as { redirects: { source: string; destination: string }[] };
     // Strict matching, as Vercel does it: a trailing slash counts unless the source allows one.
@@ -93,6 +97,7 @@ describe("projects", () => {
       expect(to(`${url}/`), `${url}/`).toBe(destination);
     };
     for (const p of getProjects()) both(`/work/${p.slug}`, p.kind === "hackathon" ? "/#hackathons" : "/#kitchen-labs");
+    both("/work/strawberry", "/#hackathons");
     both("/work/resumio", getStudio().url);
     for (const url of ["/work", "/work/diploy", "/work/not-a-project", "/work/a/b"]) both(url, "/");
     for (const url of ["/", "/workshop", "/resume.pdf"]) expect(to(url), url).toBeUndefined();

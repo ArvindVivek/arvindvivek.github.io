@@ -17,7 +17,7 @@ https://arvindvivek.vercel.app (`SITE_URL` in `lib/site.ts`). Also read AGENTS.m
   Ukiyo, Glint, Playground (pinned in `tests/unit/content.test.ts`). No app counts or category lists; link
   to https://kitchenlabs-one.vercel.app for the rest. Copy and URLs come from the studio's `catalog.json`.
 - Hanoot is `coming-soon` with no links until it is in the App Store.
-- Day 1, Lumina, Mosaic, Synapse and Thrifty are hackathon builds, not studio apps.
+- Day 1, Lumina, Mosaic, Synapse, Thrifty and Strawberry are hackathon builds, not studio apps.
 - Hackathon facts follow https://overnight-arvind.vercel.app, the full gallery. Order on the page: Kitchen Labs,
   then hackathons; there is no "selected work" section, and other projects are not shown.
 - Text is facts only: job titles, dates, resume bullets. No taglines about Arvind, nothing in the first person.
