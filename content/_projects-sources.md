@@ -1,6 +1,6 @@
 # Projects dataset: sources and gaps
 
-Generated 2026-12-05. 83 projects, 22 hackathons, studio.json. Build scripts live in the session scratchpad (not shipped). Extra optional field `icon` ({src,alt,w,h}) is present on entries that have an app icon; it is not counted in the 1-4 image limit.
+Generated 2026-12-05, edited by hand on 2026-12-23: Kitchen Labs cut to a hand-picked set, hackathon names, dates, results and links matched to the gallery at https://overnight-arvind.vercel.app. The notes below describe the first build. Build scripts live in the session scratchpad (not shipped). Extra optional field `icon` ({src,alt,w,h}) is present on entries that have an app icon; it is not counted in the 1-4 image limit.
 
 ## Where each group came from
 

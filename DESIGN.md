@@ -1,6 +1,6 @@
 # DESIGN.md: "Lights On"
 
-Design spec for arvindvivek.github.io v2. Builders implement this as written; anything not specified follows the nearest specified pattern. Content shapes are frozen in `lib/content-types.ts`.
+Design spec for the portfolio, v2 (https://arvindvivek.vercel.app). Builders implement this as written; anything not specified follows the nearest specified pattern. Content shapes are frozen in `lib/content-types.ts`.
 
 ## 1. Concept
 
@@ -8,7 +8,7 @@ Design spec for arvindvivek.github.io v2. Builders implement this as written; an
 
 **Signature moment:** the lights coming on. Black page, one beam, then rows of lights fire top to bottom and about 40 framed works appear at once in full color while the page itself flips from night to day.
 
-**Why it fits:** his edge is volume of shipped, visual work (37 apps, about 100 projects, 16 hackathons), most of it built at night and on weekends. A gallery puts pictures first and keeps text to small labels. "On view" versus "in storage" solves featured versus the rest. The light switch doubles as the theme toggle.
+**Why it fits:** his edge is volume of shipped, visual work (apps, products and hackathon builds), most of it built at night and on weekends. A gallery puts pictures first and keeps text to small labels. "On view" versus "in storage" solves featured versus the rest. The light switch doubles as the theme toggle.
 
 **Why not "The Control Room":** a HUD pushes text, fake telemetry and the dark-neon developer look. This is cleaner, brighter, picture-led, and uses exactly one WebGL scene.
 
@@ -110,7 +110,7 @@ Desktop: columns 1-7 `shortBio` as wall text (SplitText lines, masked rise, 900m
 Eight rows, alternating sides: `ProjectFrame` (7 columns, 16/10) + label (4 columns): name, tagline, "year · role", stack chips (max 5), award ribbon when `award`, link icons by `kind`. Reveal: `clip-path` inset from the bottom, 900ms, image counter-scales 1.2→1. Hover: image 1.03, glow `0 30px 80px -20px` accent at 45%, crossfade through `gallery` every 900ms, cursor "Open". Then "In storage": one marquee row of 16 small frames at 40px/s, draggable, paused on hover or focus, ending in "See all {n} projects". Mobile: one column, no hover cycle, marquee becomes a swipe row.
 
 ### 04 Kitchen Labs
-Header: Kitchen Labs logo plaque, `studio.tagline` as wall text, "{appCount} apps", `blurb`, button to `studio.url`. Chips: "All" + `studio.categories` with counts; the active category `blurb` shows under the chips (hide chips if `categoriesUsable` is false). Salon wall: CSS masonry, 5 columns (tablet 3, mobile 2), each tile a `ProjectFrame` at its natural ratio with the app name in a scrim pill and an accent dot. Filtering animates with motion `layout`. Hover: tile lifts 6px, border turns accent, tagline appears, other tiles dim to 60%.
+Header: Kitchen Labs logo plaque, `studio.tagline` as wall text, `blurb`, button to `studio.url`. The wall shows a hand-picked set, never the full catalog and never a count, so it does not go stale as the studio grows. Salon wall: a gap-free grid, 4 columns (tablet 3, mobile 2), first app 2x2, phone screen 1x2, the rest 16/10, each a `ProjectFrame` with the app name in a scrim pill and an accent dot. A `coming-soon` app wears a "Coming soon" pill. Hover: tile lifts 6px, border turns accent, tagline appears, other tiles dim to 60%.
 
 ### 05 Hackathons
 Stat: "{n} hackathons, {wins} wins". A horizontal rail of lanyard badges (GSAP Draggable + Inertia on desktop, native scroll-snap on touch). Each: a 2px strap from the room's top edge in the first linked project's accent, a 260x360 card with punch hole, logo plaque, name, date, location, result ribbon (gold when `won`), up to 2 linked project thumbnails (links), Devpost icon. Badges swing with rail velocity (max ±8°, spring 120/10). Reduced motion: static 3-column grid.
@@ -146,7 +146,7 @@ Always night-styled, 100svh, with `WallStatic` behind at 8% brightness, revealed
 - **Smooth scroll:** Lenis (`lerp .1`), off for touch and reduced motion; `lenis.on("scroll", ScrollTrigger.update)`, `gsap.ticker.add(t => lenis.raf(t*1000))`, `lagSmoothing(0)`; stopped while a dialog or sheet is open.
 - **Page transition:** `TransitionLink` wraps `router.push` in `document.startViewTransition` (cover morphs by shared name, the rest crossfades 420ms). Without that API: a `--wall` curtain wipes up 420ms, route swaps, curtain leaves.
 - **Accent:** `data-accent="#hex"` elements set `--accent` on `<html>` (400ms tween) when crossing the viewport center or on hover. Default is `--signal`.
-- **SEO:** title template `%s · Arvind Vivekanandan`, description from `shortBio`, `metadataBase https://arvindvivek.github.io`, static `/og.png` (1200x630: name, headline, six wall tiles; screenshot of `/og/`), JSON-LD `Person`, `sitemap.ts` and `robots.ts` with `dynamic="force-static"`, per-project metadata.
+- **SEO:** title template `%s · Arvind Vivekanandan`, description from `shortBio`, `metadataBase `SITE_URL` from `lib/site.ts``, static `/og.png` (1200x630: name, headline, six wall tiles; screenshot of `/og/`), JSON-LD `Person`, `sitemap.ts` and `robots.ts` with `dynamic="force-static"`, per-project metadata.
 - **404:** night style, "This room is empty.", buttons "Back to the start" and "See all work".
 - **Budgets:** LCP is the name text; `/` first-load JS at most 190KB gzip without the lazy three chunk; CLS 0 (every image has width and height); canvas paused off-screen and on hidden tab.
 
@@ -175,7 +175,7 @@ type CertView = Certification & { issuedLabel: string; expiresLabel: string | nu
   art: { kind: "badge" | "logo" | "none"; src: string | null }; groupLabel: string };
 type Icon = { path: string; hex: string };
 type SkillGroupView = { group: string; items: { name: string; icon: Icon | null }[] };
-type StudioView = Studio & { apps: ProjectView[]; categoriesUsable: boolean };
+type StudioView = Studio & { apps: ProjectView[] };
 type WallTile = { slug: string; name: string; accent: string; cell: number };
 
 getProfile(): Profile
@@ -197,7 +197,7 @@ formatYM(ym: string | null): string               // "2024-11" → "Nov 2024", "
 formatRange(start, end): Range                    // end null → "Now"
 ```
 
-Rules: `studioCategory` comes from a const map copied from the Kitchen Labs `catalog.json` (`apps[].slug → category`); `categoriesUsable` is true when at least 80% of studio apps map. `thumb` = `media.json` thumbs entry, else `cover`. Throw at build on duplicate ids or slugs; replace an invalid accent with `#E8412A`.
+Rules: `thumb` = `media.json` thumbs entry, else `cover`. Throw at build on duplicate ids or slugs; replace an invalid accent with `#E8412A`.
 
 **`lib/contracts.ts`** (types and constants only)
 
@@ -273,7 +273,7 @@ html { background: var(--wall); color: var(--ink); font-family: var(--font-displ
 
 **Wave 2 (parallel, after the wave 1 gate)**
 
-**C. Work wing.** Files: `components/rooms/{WorkRoom,StudioRoom,HackathonsRoom}.tsx`, `components/work/{ProjectFrame,WorkIndex,ProjectDetail,Gallery,Lanyard}.tsx`, `app/work/page.tsx`, `app/work/[slug]/page.tsx`, `tests/e2e/work.spec.ts`. Accept: every project slug exports a page; kind filter and sort work by keyboard; the studio wall shows `appCount` tiles; lightbox traps focus and closes on Esc; no horizontal page overflow at 390px.
+**C. Work wing.** Files: `components/rooms/{WorkRoom,StudioRoom,HackathonsRoom}.tsx`, `components/work/{ProjectFrame,WorkIndex,ProjectDetail,Gallery,Lanyard}.tsx`, `app/work/page.tsx`, `app/work/[slug]/page.tsx`, `tests/e2e/work.spec.ts`. Accept: every project slug exports a page; kind filter and sort work by keyboard; the studio wall shows only the hand-picked apps; lightbox traps focus and closes on Esc; no horizontal page overflow at 390px.
 
 **D. Record wing.** Files: `components/rooms/{HelloRoom,ExperienceRoom,EducationRoom,BeyondRoom,ExitRoom}.tsx`, `components/record/{StackPanel,LedgerRow,StatRow}.tsx`, `tests/e2e/record.spec.ts`. Accept: every experience entry is reachable and expandable by keyboard; email copy shows the toast; resume link resolves to `/resume.pdf`; Contact is readable (dark) with lights on.
 
