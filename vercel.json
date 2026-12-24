@@ -18,7 +18,7 @@
       "permanent": false
     },
     {
-      "source": "/work/:rest*",
+      "source": "/work/:rest*{/}?",
       "destination": "/",
       "permanent": false
     }

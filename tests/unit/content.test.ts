@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { formatRange, formatYM, getEducation, getExperience, getHackathonGroups, getHonors, getProfile, getProjects, getSkills, getStudio, getStudioApps, getVolunteer, toYear } from "@/lib/content";
 import { SECTIONS } from "@/lib/sections";
 
+// Next's own copy of the matcher; it ships without types.
+const { pathToRegexp } = createRequire(import.meta.url)("next/dist/compiled/path-to-regexp") as {
+  pathToRegexp: (source: string, keys: unknown[], options: { strict: boolean }) => RegExp;
+};
 const root = path.resolve(import.meta.dirname, "../..");
 const json = (f: string) => JSON.parse(fs.readFileSync(path.join(root, "content", f), "utf8"));
 
@@ -81,10 +86,16 @@ describe("projects", () => {
   });
   it("redirects every old project page", () => {
     const { redirects } = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8")) as { redirects: { source: string; destination: string }[] };
-    const to = (slug: string) => redirects.find((r) => (/\(([^)]+)\)/.exec(r.source)?.[1].split("|") ?? [slug]).includes(slug))!.destination;
-    for (const p of getProjects()) expect(to(p.slug), p.slug).toBe(p.kind === "hackathon" ? "/#hackathons" : "/#kitchen-labs");
-    expect(to("resumio")).toBe(getStudio().url);
-    expect(to("diploy")).toBe("/");
+    // Strict matching, as Vercel does it: a trailing slash counts unless the source allows one.
+    const to = (url: string) => redirects.find((r) => pathToRegexp(r.source, [], { strict: true }).test(url))?.destination;
+    const both = (url: string, destination: string) => {
+      expect(to(url), url).toBe(destination);
+      expect(to(`${url}/`), `${url}/`).toBe(destination);
+    };
+    for (const p of getProjects()) both(`/work/${p.slug}`, p.kind === "hackathon" ? "/#hackathons" : "/#kitchen-labs");
+    both("/work/resumio", getStudio().url);
+    for (const url of ["/work", "/work/diploy", "/work/not-a-project", "/work/a/b"]) both(url, "/");
+    for (const url of ["/", "/workshop", "/resume.pdf"]) expect(to(url), url).toBeUndefined();
   });
 });
 
