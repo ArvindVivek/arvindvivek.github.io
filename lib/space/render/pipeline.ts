@@ -9,7 +9,7 @@ export type Tier = { name: "high" | "mid" | "low"; ratio: number; shadow: number
 export const TIERS: Record<Tier["name"], Tier> = {
   high: { name: "high", ratio: 1.5, shadow: 2048, pcss: 20, slices: 2, steps: 6, reflect: 1024, haze: 22 },
   mid: { name: "mid", ratio: 1.25, shadow: 1536, pcss: 14, slices: 1, steps: 6, reflect: 768, haze: 14 },
-  low: { name: "low", ratio: 1, shadow: 1024, pcss: 8, slices: 1, steps: 4, reflect: 512, haze: 8 },
+  low: { name: "low", ratio: 1.4, shadow: 1024, pcss: 8, slices: 1, steps: 4, reflect: 512, haze: 8 },
 };
 
 /** Draw, occlude, steady, then light effects and film grain, in that order. */

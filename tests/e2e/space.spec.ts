@@ -35,7 +35,12 @@ test("a thumb flies and another looks", async ({ page, isMobile }) => {
 });
 
 test("the keyboard can fly to every place without the flight keys", async ({ page }) => {
-  await open(page); await page.waitForTimeout(500); const b = page.getByRole("button", { name: "Fly to Needle" }); await b.focus(); await expect(b).toBeInViewport(); await page.keyboard.press("Enter"); await expect.poll(async () => { const { at } = await state(page); return Math.hypot(at[0] - 4, at[1], at[2] + 26); }, { timeout: 15_000 }).toBeLessThan(2); await expect(page.getByRole("navigation", { name: "Fly to" }).getByRole("button")).toHaveCount(6);
+  await open(page); await page.waitForTimeout(500); const b = page.getByRole("button", { name: "Fly to Needle" }); await b.focus(); await expect(b).toBeInViewport(); await page.keyboard.press("Enter"); await expect.poll(async () => { const { at } = await state(page); return Math.hypot(at[0] - 4, at[1], at[2] + 26); }, { timeout: 15_000 }).toBeLessThan(2); await expect(page.getByRole("button", { name: /board/ })).toBeVisible(); await expect(page.getByRole("navigation", { name: "Fly to" }).getByRole("button")).toHaveCount(6);
+});
+
+test("a reset graphics chip starts the scene again", async ({ page, isMobile }) => {
+  test.skip(!!isMobile, "the same code on both"); await open(page); await page.evaluate(() => (document.querySelector("canvas") as HTMLCanvasElement).getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
+  await expect(page.getByRole("status", { name: "Loading" })).toBeVisible(); await expect(page.locator("canvas")).toHaveClass(/opacity-100/, { timeout: 45_000 }); await page.waitForTimeout(3000); expect(await picture(page)).toBeGreaterThan(8);
 });
 
 test("you can climb into the Needle, fly it away and step out", async ({ page, isMobile }) => {

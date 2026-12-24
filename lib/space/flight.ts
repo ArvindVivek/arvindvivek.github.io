@@ -39,6 +39,21 @@ export class Flight {
     // Short hops, so a boost can never pass through a wall.
     const hops = Math.max(1, Math.ceil((this.speed * dt) / (this.craft.radius * 0.8))); this.bump = 0; for (let i = 0; i < hops; i++) { this.at.addScaledVector(this.velocity, dt / hops); this.push(); }
   }
+  /** How far a ball can go from `from` along `way` before it touches something solid. The camera uses it to stay out of walls. */
+  reach(from: THREE.Vector3, way: THREE.Vector3, far: number, ball: number) {
+    let best = far;
+    for (const s of this.solids) {
+      if (s.kind === "sphere") { this.p.subVectors(from, s.at); const r = s.radius + ball, b = this.p.dot(way), c = this.p.lengthSq() - r * r, d = b * b - c; if (c <= 0 || b >= 0 || d < 0) continue; best = Math.min(best, -b - Math.sqrt(d)); continue; }
+      const o = this.p.copy(from).applyMatrix4(s.inverse), w = this.n.copy(way).transformDirection(s.inverse); let enter = -Infinity, leave = Infinity;
+      for (const k of ["x", "y", "z"] as const) { const h = s.half[k] + ball; if (Math.abs(w[k]) < 1e-6) { if (Math.abs(o[k]) > h) { leave = -1; break; } continue; } const a = (-h - o[k]) / w[k], b = (h - o[k]) / w[k]; enter = Math.max(enter, Math.min(a, b)); leave = Math.min(leave, Math.max(a, b)); }
+      if (enter > 0 && enter <= leave) best = Math.min(best, enter);
+    }
+    return best;
+  }
+  /** The soft end of the world: outward speed fades to nothing over `soft` meters past the edge, and a pull brings you back. */
+  keep(center: THREE.Vector3, radius: number, soft: number, dt: number) {
+    this.n.subVectors(this.at, center); const d = this.n.length(), out = d - radius; if (out <= 0) return; this.n.divideScalar(d); const away = this.velocity.dot(this.n), most = Math.max(0, 1 - out / soft) * this.craft.boost; if (away > most) this.velocity.addScaledVector(this.n, most - away); this.velocity.addScaledVector(this.n, -dt * Math.min(140, out * 2.2)); if (out > soft) this.at.copy(center).addScaledVector(this.n, radius + soft);
+  }
   private push() {
     this.clear = Infinity;
     for (const s of this.solids) {

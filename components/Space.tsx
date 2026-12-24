@@ -9,12 +9,12 @@ import Clock from "./Clock";
 type State = "loading" | "ready" | "failed";
 const Keys = ({ keys }: { keys: string[] }) => <span className="flex gap-1">{keys.map((k) => <kbd key={k} className="key">{k}</kbd>)}</span>;
 const TEACH: Record<Exclude<Hint, null>, { keys: string[]; does: string; touch: string }> = {
-  fly: { keys: ["W", "A", "S", "D"], does: "fly", touch: "Left thumb to fly" }, look: { keys: ["Mouse"], does: "look around", touch: "Right thumb to look" }, boost: { keys: ["Shift"], does: "boost", touch: "Push the stick further to boost" },
+  fly: { keys: ["W", "A", "S", "D"], does: "fly", touch: "Left thumb to fly" }, look: { keys: ["Click"], does: "then move the mouse to look", touch: "Right thumb to look" }, boost: { keys: ["Shift"], does: "boost", touch: "Push the stick further to boost" },
 };
 
 export default function Space() {
-  const canvas = useRef<HTMLCanvasElement>(null), world = useRef<World | null>(null), bar = useRef<HTMLSpanElement>(null), mark = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<State>("loading"), [hint, setHint] = useState<{ h: Hint; touch: boolean }>({ h: null, touch: false }), [bare, setBare] = useState(false), [act, setAct] = useState<string | null>(null);
+  const canvas = useRef<HTMLCanvasElement>(null), world = useRef<World | null>(null), bar = useRef<HTMLSpanElement>(null), mark = useRef<HTMLDivElement>(null), stick = useRef<HTMLDivElement>(null), losses = useRef(0);
+  const [state, setState] = useState<State>("loading"), [hint, setHint] = useState<{ h: Hint; touch: boolean }>({ h: null, touch: false }), [bare, setBare] = useState(false), [act, setAct] = useState<string | null>(null), [round, setRound] = useState(0);
 
   useEffect(() => {
     let gone = false, w: World | null = null;
@@ -23,6 +23,9 @@ export default function Space() {
         const { World } = await import("@/lib/space/world"), c = canvas.current; if (gone || !c) return;
         w = world.current = new World(c, {
           progress: (n) => bar.current?.style.setProperty("transform", `scaleX(${n})`), ready: () => setState("ready"), hint: (h, touch) => setHint({ h, touch }), act: setAct,
+          stick: (s) => { const e = stick.current; if (!e) return; e.style.opacity = s ? "1" : "0"; if (!s) return; const far = Math.hypot(s.dx, s.dy), k = 56 * Math.min(1, 1.9 / (far || 1)); e.style.transform = `translate(${s.x}px, ${s.y}px)`; e.dataset.boost = String(far > 1.7); (e.firstElementChild as HTMLElement).style.transform = `translate(${(s.dx * k).toFixed(1)}px, ${(s.dy * k).toFixed(1)}px)`; },
+          // The graphics chip was reset: start again on a new canvas, a few times at most.
+          lost: () => { if (gone) return; setHint({ h: null, touch: false }); setAct(null); if (++losses.current > 3) { setState("failed"); return; } setState("loading"); setTimeout(() => { if (!gone) setRound((r) => r + 1); }, 800); },
           // Written straight to the page: this runs every frame.
           mark: (m) => { const e = mark.current; if (!e) return; e.style.opacity = m ? "1" : "0"; if (!m) return; e.style.transform = `translate(${(m.x * innerWidth).toFixed(1)}px, ${(m.y * innerHeight).toFixed(1)}px)`; e.dataset.seen = String(m.seen); e.children[1].textContent = PLACES[m.id].name; e.children[2].textContent = m.far < 1000 ? `${Math.round(m.far / 10) * 10} m` : `${(m.far / 1000).toFixed(1)} km`; },
         }, matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -32,17 +35,18 @@ export default function Space() {
     const key = (e: KeyboardEvent) => { if (e.code === "KeyH" && !e.metaKey && !e.ctrlKey) setBare((b) => !b); };
     addEventListener("keydown", key);
     return () => { gone = true; removeEventListener("keydown", key); w?.dispose(); world.current = null; };
-  }, []);
+  }, [round]);
 
   const on = state === "ready", teach = hint.h && TEACH[hint.h];
   return (
     <main className="fixed inset-0">
       <h1 className="sr-only">{NAME}</h1>
-      <canvas ref={canvas} aria-label="Open space seen from behind an astronaut: a dead ship, a glass garden, a stone gate and a black hole" role="img" className={`absolute inset-0 h-full w-full transition-opacity duration-[1600ms] ${on ? "opacity-100" : "opacity-0"}`} />
+      <canvas key={round} ref={canvas} aria-label="Open space seen from behind an astronaut: a dead ship, a glass garden, a stone gate and a black hole" role="img" className={`absolute inset-0 h-full w-full transition-opacity duration-[1600ms] ${on ? "opacity-100" : "opacity-0"}`} />
       {state === "failed" && <div className="absolute inset-0 grid place-content-center justify-items-center gap-6"><Image src="/og.png" width={1200} height={630} alt="An astronaut drifting in space" className="w-[min(100vw,1200px)]" /><p className="px-6 text-center text-white/70">This device can&apos;t draw the 3D scene.</p></div>}
       {state === "loading" && <div role="status" aria-label="Loading" className="absolute top-1/2 left-1/2 h-px w-40 -translate-x-1/2 overflow-hidden bg-white/15"><span ref={bar} className="block h-full origin-left bg-gold transition-transform duration-500" style={{ transform: "scaleX(0)" }} /></div>}
 
       <div className={`transition-opacity duration-500 ${bare ? "pointer-events-none opacity-0" : ""}`} inert={bare}>
+        <div ref={stick} aria-hidden className="stick"><i /></div>
         <div ref={mark} aria-hidden className="mark over"><i /><b /><span /></div>
         <button type="button" onClick={(e) => { world.current?.home(); e.currentTarget.blur(); }} aria-label="Back to the start" title="Back to the start" className="absolute top-[max(20px,env(safe-area-inset-top))] left-5 size-[54px] rounded-full transition-[scale] duration-300 hover:scale-105 md:top-8 md:left-8 md:size-[64px]">
           <Image src="/avatar.webp" alt="" width={64} height={64} priority draggable={false} className="size-full rounded-full ring-1 ring-white/20" />
@@ -57,7 +61,7 @@ export default function Space() {
         {/* For the keyboard: hidden until tabbed to, then the suit flies there by itself. */}
         <nav aria-label="Fly to" className="absolute top-28 left-8 grid justify-items-start gap-1">{PLACE_IDS.map((id) => <button key={id} type="button" disabled={!on} onClick={() => world.current?.goTo(id)} className="sr-only focus-visible:not-sr-only focus-visible:bg-night/80 focus-visible:px-3 focus-visible:py-2 focus-visible:text-[13px]">Fly to {PLACES[id].name}</button>)}</nav>
 
-        <p aria-live="polite" className={`over pointer-events-none absolute inset-x-0 bottom-[max(72px,env(safe-area-inset-bottom))] flex items-center justify-center gap-3 text-[14px] text-white/85 transition-opacity duration-700 md:bottom-12 ${teach || act ? "opacity-100" : "opacity-0"}`}>{act ? <button type="button" onClick={(e) => { world.current?.use(); e.currentTarget.blur(); }} className="pointer-events-auto flex min-h-11 items-center gap-3 px-4"><Keys keys={["F"]} />{act}</button> : (teach && (hint.touch ? teach.touch : <><Keys keys={teach.keys} />{teach.does}</>))}</p>
+        <p aria-live="polite" className={`over pointer-events-none absolute inset-x-0 bottom-[max(72px,env(safe-area-inset-bottom))] flex items-center justify-center gap-3 text-[14px] text-white/85 transition-opacity duration-700 md:bottom-12 ${teach || act ? "opacity-100" : "opacity-0"}`}>{act ? <button type="button" onClick={(e) => { world.current?.use(); e.currentTarget.blur(); }} className="pointer-events-auto flex min-h-11 items-center gap-3 px-4"><span className="contents pointer-coarse:hidden"><Keys keys={["F"]} /></span><span className="pointer-coarse:rounded-full pointer-coarse:border pointer-coarse:border-white/35 pointer-coarse:bg-night/60 pointer-coarse:px-5 pointer-coarse:py-2">{act}</span></button> : (teach && (hint.touch ? teach.touch : <><Keys keys={teach.keys} />{teach.does}</>))}</p>
         <footer className="over pointer-events-none absolute inset-x-5 bottom-[max(18px,env(safe-area-inset-bottom))] flex flex-row-reverse justify-between text-[12px] text-white/70 md:inset-x-8 md:bottom-6 md:flex-col md:gap-1.5 md:text-[13px]"><Clock /><p>© 2026 {NAME}</p></footer>
       </div>
     </main>

@@ -25,4 +25,10 @@ button { cursor: pointer; }
 .mark i { position: absolute; width: 9px; height: 9px; margin: -5px; border: 1.5px solid currentColor; border-radius: 50%; }
 .mark b { position: absolute; left: 14px; top: -20px; font-weight: 500; }
 .mark span { position: absolute; left: 14px; top: -3px; font: 500 12px var(--font-oxanium), monospace; opacity: .75; }
+/* The thumb stick on touch screens: the inner ring is full speed, the outer one is where a boost begins. */
+.stick { position: absolute; top: 0; left: 0; opacity: 0; transition: opacity .2s; pointer-events: none; color: rgb(255 255 255 / .8); }
+.stick::before, .stick::after { content: ""; position: absolute; border: 1px solid currentColor; border-radius: 50%; opacity: .45; }
+.stick::before { inset: -56px; } .stick::after { inset: -95px; opacity: .2; }
+.stick i { position: absolute; inset: -17px; border-radius: 50%; background: currentColor; opacity: .5; }
+.stick[data-boost="true"] { color: var(--color-gold); }
 .mark[data-seen="true"] { color: var(--color-gold); }

@@ -17,7 +17,7 @@ import { makeDust, makeSky, Nebula, SKIES } from "./sky";
 export type Hint = "fly" | "look" | "boost" | null;
 export type Mark = { id: PlaceId; x: number; y: number; far: number; seen: boolean } | null;
 /** What the page hears from the world. `mark` is called every frame it changes, so it must be cheap. */
-export type Tell = { progress: (n: number) => void; ready: () => void; hint: (h: Hint, touch: boolean) => void; mark: (m: Mark) => void; act: (text: string | null) => void };
+export type Tell = { progress: (n: number) => void; ready: () => void; hint: (h: Hint, touch: boolean) => void; mark: (m: Mark) => void; act: (text: string | null) => void; /** where the thumb rests and how far it is pushed, in pixels */ stick: (s: { x: number; y: number; dx: number; dy: number } | null) => void; lost: () => void };
 
 const clamp = THREE.MathUtils.clamp, damp = THREE.MathUtils.damp, ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 const KEYS: Record<string, [keyof Omit<Steer, "boost">, number]> = { KeyW: ["z", 1], KeyS: ["z", -1], KeyD: ["x", 1], KeyA: ["x", -1], Space: ["y", 1], KeyC: ["y", -1], KeyQ: ["roll", 1], KeyE: ["roll", -1] };
@@ -25,7 +25,7 @@ const TURNS: Record<string, [number, number]> = { ArrowLeft: [1, 0], ArrowRight:
 const FIRST_SETS = ["hull", "mech", "trim", "rock"] as const;
 
 /** How near the Needle you can climb in, in meters: anywhere along its 19 m length counts as beside it. */
-const REACH = 16;
+const REACH = 24;
 /** From this size in meters a part of the big ship casts its own shadow. */
 const BIG = 6;
 
@@ -91,7 +91,7 @@ export class World {
   private site(id: PlaceId) { let s = this.sites.get(id); if (!s) { s = new Site(id, this.materials, this.wakes.get(id)!); setPlace(s.root, id); this.sites.set(id, s); this.scene.add(s.root); } return s; }
   private join(s: Site, add: (s: Site) => void) { const n = s.solids.length; add(s); this.flight.solids.push(...s.solids.slice(n)); }
   /** Haze boxes and the lamps that light them. */
-  private addHaze() { const h = this.pipe.haze; h.fogs.length = 0; for (const s of this.sites.values()) for (const [n, o] of s.points) if (n.startsWith("VL_")) { const size = o.getWorldScale(new THREE.Vector3()); h.fogs.push({ box: o.matrixWorld.clone().invert(), density: n === "VL_dome" ? 0.0016 : ((o.userData.density as number | undefined) ?? 0.006), round: n === "VL_dome", /* the dome stands in full sun, so its haze is thin */ at: new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), radius: size.length() }); } }
+  private addHaze() { const h = this.pipe.haze; h.fogs.length = 0; for (const s of this.sites.values()) for (const [n, o] of s.points) if (n.startsWith("VL_")) { const size = o.getWorldScale(new THREE.Vector3()); h.fogs.push({ box: o.matrixWorld.clone().invert(), density: n === "VL_dome" ? 0.0006 : ((o.userData.density as number | undefined) ?? 0.006), round: n === "VL_dome", /* the dome stands in full sun, so its haze is thin */ at: new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), radius: size.length() }); } }
   /** Takes a picture all round from inside a place, so its shiny things mirror that place and not open space. */
   private probe(id: PlaceId, point: string, strength: number) {
     const s = this.sites.get(id), o = s?.points.get(point); if (!s || !o || this.tier.name === "low") return; const t = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), c = new THREE.CubeCamera(0.3, 5000, t); c.position.setFromMatrixPosition(o.matrixWorld); s.detail(c.position); this.flyer.group.visible = false; const pool = this.pool?.pool; if (pool) pool.visible = false; this.scene.add(c); c.update(this.renderer, this.scene); c.removeFromParent(); this.flyer.group.visible = true; if (pool) pool.visible = true;
@@ -109,15 +109,15 @@ export class World {
     addEventListener("keydown", (e) => { if (typing(e)) return; if (e.code === "KeyF" && !e.repeat) { this.use(); return; } if (e.code in KEYS || e.code in TURNS || e.code.startsWith("Shift")) { this.held.add(e.code); if (e.code === "Space" || e.code in TURNS) e.preventDefault(); this.touch = false; this.wakeUp(); } }, on); addEventListener("keyup", (e) => this.held.delete(e.code), on); addEventListener("blur", () => this.held.clear(), on);
     addEventListener("resize", () => this.resize(), on); const look = (dx: number, dy: number, k: number) => { this.aim.x -= dx * k; this.aim.y -= dy * k; if (Math.abs(dx) + Math.abs(dy) > 2) this.learn("look"); };
     c.addEventListener("pointerdown", (e) => {
-      this.wakeUp(); if (e.pointerType === "touch") { this.touch = true; c.setPointerCapture(e.pointerId); if (e.clientX < innerWidth / 2 && this.stick.id < 0) this.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; else if (this.drag.id < 0) this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 }; return; }
+      this.wakeUp(); if (e.pointerType === "touch") { this.touch = true; c.setPointerCapture(e.pointerId); if (e.clientX < innerWidth / 2 && this.stick.id < 0) { this.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; this.tell.stick(this.stick); } else if (this.drag.id < 0) this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 }; return; }
       if (e.button) return; c.setPointerCapture(e.pointerId); this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 };
     }, on);
     addEventListener("pointermove", (e) => {
-      if (document.pointerLockElement === c) { look(e.movementX, e.movementY, 0.0022); return; } if (e.pointerId === this.stick.id) { this.stick.dx = (e.clientX - this.stick.x) / 56; this.stick.dy = (e.clientY - this.stick.y) / 56; return; }
+      if (document.pointerLockElement === c) { look(e.movementX, e.movementY, 0.0022); return; } if (e.pointerId === this.stick.id) { this.stick.dx = (e.clientX - this.stick.x) / 56; this.stick.dy = (e.clientY - this.stick.y) / 56; this.tell.stick(this.stick); return; }
       if (e.pointerId === this.drag.id) { const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y; this.drag.x = e.clientX; this.drag.y = e.clientY; this.drag.moved += Math.abs(dx) + Math.abs(dy); look(dx, dy, e.pointerType === "touch" ? 0.0052 : 0.0034); }
     }, on);
-    const up = (e: PointerEvent) => { if (e.pointerId === this.stick.id) this.stick = { id: -1, x: 0, y: 0, dx: 0, dy: 0 }; if (e.pointerId === this.drag.id) { if (e.type === "pointerup" && e.pointerType !== "touch" && this.drag.moved < 5 && !document.pointerLockElement) Promise.resolve(c.requestPointerLock()).catch(() => undefined); this.drag.id = -1; } }; addEventListener("pointerup", up, on); addEventListener("pointercancel", up, on);
-    c.addEventListener("contextmenu", (e) => e.preventDefault(), on); c.addEventListener("webglcontextlost", (e) => e.preventDefault(), on);
+    const up = (e: PointerEvent) => { if (e.pointerId === this.stick.id) { this.stick = { id: -1, x: 0, y: 0, dx: 0, dy: 0 }; this.tell.stick(null); } if (e.pointerId === this.drag.id) { if (e.type === "pointerup" && e.pointerType !== "touch" && this.drag.moved < 5 && !document.pointerLockElement) Promise.resolve(c.requestPointerLock()).catch(() => undefined); this.drag.id = -1; } }; addEventListener("pointerup", up, on); addEventListener("pointercancel", up, on);
+    c.addEventListener("contextmenu", (e) => e.preventDefault(), on); c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.tell.lost(); }, on);
     document.addEventListener("visibilitychange", () => { cancelAnimationFrame(this.frame); if (!document.hidden && this.started) { this.last = performance.now(); this.tick(this.last); } }, on);
   }
   /** Any input ends the opening at once. */
@@ -128,9 +128,16 @@ export class World {
   private resize() { const w = innerWidth, h = innerHeight; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.renderer.setPixelRatio(this.ratio); this.pipe.composer.setSize(w, h); for (const j of [this.flyer.jets, this.engines]) j?.resize((h * this.ratio) / (2 * Math.tan(THREE.MathUtils.degToRad(this.fov / 2)))); }
   private tick = (now: number) => {
     if (this.dead) return; this.frame = requestAnimationFrame(this.tick); const raw = (now - this.last) / 1000, dt = Math.min(raw, 0.05); this.last = now; this.time += dt; this.step(dt); this.renderer.info.reset(); this.pipe.render(dt);
-    // Too slow for two seconds: draw fewer pixels. It never changes how it flies.
-    this.slow = raw > 0.0195 && raw < 0.5 ? this.slow + raw : Math.max(0, this.slow - raw * 2); if (this.slow > 2 && this.ratio > 0.75) { this.slow = 0; this.ratio = Math.max(0.75, this.ratio - 0.15); this.resize(); }
+    this.pace(raw);
   };
+  /** Too slow for two seconds: draw fewer pixels. If that did not help, the screen itself is slow (a power-saving mode), so give them back.
+   *  After ten smooth seconds, try more again, each time waiting longer. It never changes how it flies. */
+  private pace(raw: number) {
+    if (raw > 0.5) return; this.mean = damp(this.mean, raw, 1.5, raw); const full = Math.min(devicePixelRatio, this.tier.ratio), set = (r: number) => { this.ratio = r; this.slow = this.brisk = 0; this.resize(); };
+    if (this.before) { this.stalled += raw; if (this.stalled < 2.5) return; if (this.mean > this.before * 0.93) { this.fixed = true; this.before = 0; set(full); return; } this.before = 0; }
+    this.slow = raw > 0.0195 ? this.slow + raw : Math.max(0, this.slow - raw * 2); this.brisk = this.mean < 0.0185 ? this.brisk + raw : 0; if (this.brisk > 3) this.fixed = false;
+    if (this.slow > 2 && this.ratio > 0.75 && !this.fixed) { this.before = this.mean; this.stalled = 0; if (this.raised) { this.wait *= 2; this.raised = false; } set(Math.max(0.75, this.ratio - 0.15)); } else if (this.brisk > this.wait && this.ratio < full) { this.raised = true; set(Math.min(full, this.ratio + 0.15)); }
+  }
 
   private readKeys() {
     const s = this.steer; s.x = s.y = s.z = s.roll = 0; for (const k of this.held) { const a = KEYS[k]; if (a) s[a[0]] += a[1]; const t = TURNS[k]; if (t) { this.aim.x += t[0] * 0.022; this.aim.y += t[1] * 0.018; } } s.boost = this.held.has("ShiftLeft") || this.held.has("ShiftRight");
@@ -142,18 +149,20 @@ export class World {
     if (this.ride) this.climb(dt); else if (this.auto) {
       const a = this.auto; a.t = Math.min(1, a.t + dt / a.time); const k = ease(a.t); this.v.lerpVectors(a.from, a.to, k); this.v.y += Math.sin(Math.PI * k) * a.from.distanceTo(a.to) * 0.08; f.velocity.copy(this.v).sub(f.at).divideScalar(Math.max(dt, 1e-3)).clampLength(0, 260); f.at.copy(this.v);
       this.q.copy(f.look).slerp(a.turn, 1 - Math.exp(-dt * 2.2)); this.e.setFromQuaternion(this.q); f.yaw = this.e.y; f.pitch = this.e.x; f.look.setFromEuler(this.e.set(f.pitch, f.yaw, 0)); this.steer.z = a.t < 0.7 ? 1 : 0; this.steer.boost = a.t > 0.1 && a.t < 0.6; if (a.t >= 1) { this.auto = null; f.velocity.set(0, 0, 0); }
-    } else { this.pull(dt); if (this.calm) this.steer.roll = 0; f.step(dt, this.steer); }
+    } else { this.pull(dt); if (this.calm) this.steer.roll = 0; f.step(dt, this.steer); f.keep(EDGE.at, EDGE.radius, 150, dt); }
     if (f.bump > 8) this.shake = Math.min(1, f.bump / 60); const boosting = this.steer.boost && this.steer.z > 0;
     this.flyer.update(dt, t, f, this.steer, this.turning, this.calm); this.sail(dt, boosting); this.watch(dt, boosting, m); this.places(dt);
     this.materials.time.value = t; this.sky.uniforms.time.value = t; const speed = f.speed; this.materials.wash.value.set(f.at.x, f.at.y, f.at.z, clamp(speed / 20, 0, 1)); this.dust.uniforms.middle.value.copy(this.camera.position); this.dust.uniforms.velocity.value.copy(f.velocity).multiplyScalar(m);
     const h = this.hole; h.mesh.quaternion.copy(this.camera.quaternion); h.mesh.scale.setScalar(HOLE.radius); h.uniforms.center.value.copy(h.mesh.position); h.uniforms.unit.value = HOLE.radius; h.uniforms.time.value = t; h.uniforms.turn.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(this.e.set(0.42, 0, 0.24, "YXZ"))).transpose();
-    this.flash = Math.max(0, this.flash - dt * 1.6); this.pipe.bloom.intensity = 0.55 + this.flash * 3.5; this.pipe.split.offset.setScalar(0.00025 + (clamp(speed / 180, 0, 1) * 0.0009 + this.flash * 0.004) * m);
+    this.flash = Math.max(0, this.flash - dt * 1.6); this.pipe.bloom.intensity = 0.55 + this.flash * 3.5 * m; this.pipe.split.offset.setScalar(0.00025 + (clamp(speed / 180, 0, 1) * 0.0009 + this.flash * 0.004) * m);
   }
   /** The chase camera: a soft spring behind him, further back when he hurries, closer when walls are near. */
   private watch(dt: number, boost: boolean, m: number) {
     const f = this.flight, c = this.camera, tall = c.aspect < 1; this.arm = damp(this.arm, (this.piloting ? (boost ? 31 : 25) : f.clear < 9 ? 5.5 : boost ? 10.5 : 8.5) * (tall ? 1.15 : 1), 2.4, dt); this.gaze.slerp(f.look, 1 - Math.exp(-dt * 11));
     const near = PLACE_IDS.some((id) => id !== "hole" && f.at.distanceTo(this.where(id, this.w)) < PLACES[id].radius * 2.4); this.aside = damp(this.aside, near && !boost && !tall && !this.piloting ? 1.7 : 0, 1.6, dt); // over the shoulder, so his helmet does not hide what he came to see
     const want = this.v.set(this.aside, this.piloting ? this.arm * 0.2 : 1.55, this.arm).applyQuaternion(this.gaze).add(f.at); if (this.eye.distanceTo(want) > 400) this.eye.copy(want); this.eye.add(this.w.copy(f.velocity).multiplyScalar(dt)); this.eye.lerp(want, 1 - Math.exp(-dt * 9)); this.w.copy(this.eye).sub(want).clampLength(0, 1.6); this.eye.copy(want).add(this.w);
+    // Never inside a wall: pulled in at once, let out again slowly.
+    this.w.copy(this.eye).sub(f.at); const long = this.w.length(); this.w.divideScalar(long || 1); const free = Math.max(this.piloting ? 9 : 2.4, f.reach(f.at, this.w, long, 0.4)) / (long || 1); this.room = free < this.room ? free : damp(this.room, Math.min(1, free), 2.5, dt); if (this.room < 0.999) this.eye.copy(f.at).addScaledVector(this.w, long * Math.min(1, this.room));
     this.q.copy(this.gaze).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), f.roll * 0.35 * m)); c.position.copy(this.eye); c.quaternion.copy(this.q);
     if (this.opening > 0) { // a glint of gold, around his shoulder, then the ship
       this.opening = Math.max(0, this.opening - dt / (this.opening > 0.12 ? 6.4 : 5)); const k = ease(clamp(1 - this.opening, 0, 1)), a = Math.PI * (1 - k) * 0.93, r = THREE.MathUtils.lerp(2.1, this.arm, k ** 1.6); this.w.set(Math.sin(a) * r, THREE.MathUtils.lerp(0.62, 1.55, k), Math.cos(a) * r).applyQuaternion(f.look).add(f.at);
@@ -166,9 +175,10 @@ export class World {
   private pull(dt: number) {
     const f = this.flight; this.v.set(...PLACES.hole.at).sub(f.at); const d = this.v.length(); if (d < HOLE.feel) f.velocity.addScaledVector(this.v, (dt * Math.min(60, 2 * (HOLE.feel / d) ** 1.7)) / d);
     if (d < HOLE.lost) { this.cross(); const g = this.sites.get("gate")?.root ?? setPlace(new THREE.Object3D(), "gate"); f.at.set(0, 0, 14).applyMatrix4(g.matrixWorld); this.w.set(...PLACES.leviathan.at).sub(f.at).normalize(); f.yaw = Math.atan2(-this.w.x, -this.w.z); f.pitch = Math.asin(this.w.y); f.velocity.copy(this.w).multiplyScalar(60); f.look.setFromEuler(this.e.set(f.pitch, f.yaw, 0)); this.gaze.copy(f.look); this.eye.set(1e9, 0, 0); this.pipe.taa.cut(); }
-    const out = f.at.distanceTo(EDGE.at) - EDGE.radius; if (out > 0) f.velocity.addScaledVector(this.v.copy(EDGE.at).sub(f.at).normalize(), dt * Math.min(140, out * 2.2));
+    
   }
-  private cross() { this.flash = 1; this.paintSky(this.skyNow + 1); }
+  private cross() { this.flash = 1; if (this.calm) this.canvas.animate([{ opacity: 0 }, { opacity: 1 }], 400); // a fade in place of the flash
+    this.paintSky(this.skyNow + 1); }
   private stir(id: PlaceId, from: THREE.Vector3) { const w = this.wakes.get(id)!; if (w.reach.value < 0) { w.from.value.copy(from); w.reach.value = 0; this.seen.add(id); } }
   private places(dt: number) {
     const at = this.flight.at, eye = this.camera.position; for (const s of this.sites.values()) { s.detail(eye); s.move(dt); } this.bits?.cull(eye); if (this.kit) { this.kit.cull(eye); this.kit.mesh.castShadow = eye.distanceTo(this.w.set(...PLACES.leviathan.at)) < PLACES.leviathan.radius + 60; } // from further off their shadows are too small to see and would draw thousands of parts twice more
@@ -182,11 +192,11 @@ export class World {
   /** Three real lamps, lent to whichever room you are in. */
   private light(dt: number) {
     const near = this.sites.get("leviathan")?.points.has("LT_hangar1") && this.sites.get("leviathan")!.point("LT_hangar1").distanceTo(this.flight.at) < 160 ? "leviathan" : "garden", s = this.sites.get(near), name = near === "leviathan" ? "LT_hangar" : "LT_pool", cones = this.pipe.haze.cones; cones.length = 0;
-    this.lamps.forEach((l, i) => { const o = s?.points.get(`${name}${i + 1}`), on = o && this.wakes.get(near as PlaceId)!.reach.value > 12 + i * 14; if (o) { const d = o.userData as { kind?: string; power?: number; range?: number; angle?: number; color?: string }; l.position.setFromMatrixPosition(o.matrixWorld); const under = d.kind === "point"; /* lamps under water shine up */ this.v.set(0, under ? 1 : -1, 0).transformDirection(o.matrixWorld); l.target.position.copy(l.position).add(this.v); l.target.updateMatrixWorld(); l.distance = d.range ?? 50; l.angle = clamp(d.angle ? (d.angle > 2 ? THREE.MathUtils.degToRad(d.angle) / 2 : d.angle) : 0.6, 0.2, 1.3); if (typeof d.color === "string") l.color.set(d.color); l.intensity = damp(l.intensity, on ? (d.power ?? 600) : 0, 3, dt); if (l.intensity > 1 && !under) cones.push({ at: l.position.clone(), dir: this.v.clone(), color: l.color, range: l.distance, angle: l.angle, power: Math.min(l.intensity / 500, 3) }); } else l.intensity = 0; });
+    this.lamps.forEach((l, i) => { const o = s?.points.get(`${name}${i + 1}`), on = o && this.wakes.get(near as PlaceId)!.reach.value > 12 + i * 14; if (o) { const d = o.userData as { kind?: string; power?: number; range?: number; angle?: number; color?: string }; l.position.setFromMatrixPosition(o.matrixWorld); const under = d.kind === "point"; /* lamps under water shine up */ this.v.set(0, under ? 1 : -1, 0).transformDirection(o.matrixWorld); l.target.position.copy(l.position).add(this.v); l.target.updateMatrixWorld(); l.distance = d.range ?? 50; l.angle = clamp(d.angle ? (d.angle > 2 ? THREE.MathUtils.degToRad(d.angle) / 2 : d.angle) : 0.6, 0.2, 1.3); if (typeof d.color === "string") l.color.set(d.color); l.intensity = damp(l.intensity, on ? (d.power ?? 600) : 0, 3, dt); if (l.intensity > 1 && !under) cones.push({ at: l.position.clone(), dir: this.v.clone(), color: l.color, range: l.distance, angle: l.angle, power: Math.min(l.intensity / 500, 3) * 0.4 }); } else l.intensity = 0; });
   }
   private gate(dt: number) {
     const g = this.sites.get("gate"); if (!g) return; const at = this.v.copy(this.flight.at).applyMatrix4(this.w2.copy(g.root.matrixWorld).invert()), r = Math.hypot(at.x, at.y), far = at.length(); if (far < 640) this.stir("gate", this.w.set(0, 0, 640).applyMatrix4(g.root.matrixWorld)); const inner = g.pivots.get("PV_inner"); if (inner) inner.o.rotateZ(dt * 0.07);
-    if (this.film) { const u = this.film.uniforms; u.time.value = this.time; u.near.value = clamp(1 - far / 420, 0, 1); this.glow.intensity = 900 + 900 * u.near.value; this.glow.color.setRGB(0.32, 0.6, 1).lerp(this.warm, u.gold.value); u.gold.value = damp(u.gold.value, ["leviathan", "relay", "garden"].every((p) => this.seen.has(p as PlaceId)) ? 1 : 0, 1, dt); u.hit.value.z += dt; }
+    if (this.film) { const u = this.film.uniforms; u.time.value = this.time; u.near.value = clamp(1 - far / 420, 0, 1); this.glow.intensity = (900 + 900 * u.near.value) * THREE.MathUtils.smoothstep(far, 45, 130); /* it hangs in the middle of the ring, where it would burn out whoever flies through */ this.glow.color.setRGB(0.32, 0.6, 1).lerp(this.warm, u.gold.value); u.gold.value = damp(u.gold.value, ["leviathan", "relay", "garden"].every((p) => this.seen.has(p as PlaceId)) ? 1 : 0, 1, dt); u.hit.value.z += dt; }
     if (r < 80 && far < 200 && this.side && Math.sign(at.z) !== this.side) { this.cross(); if (this.film) this.film.uniforms.hit.value.set(at.x / 80, at.y / 80, 0); } this.side = Math.sign(at.z);
   }
   /** The satellite looks at you, then points its beam at the nearest place you have not seen. */
@@ -211,7 +221,7 @@ export class World {
   private where(id: PlaceId, out: THREE.Vector3) { const s = id === "needle" ? this.sites.get(id) : null; return s ? out.copy(s.root.position) : out.set(...PLACES[id].at); }
 
   // ---- the Needle: climb in, fly it, step out anywhere ----
-  private ride: { t: number; from: THREE.Vector3; turn: THREE.Quaternion } | null = null; private piloting = false; private flown = false; private hull = new THREE.Quaternion(); private engines: Thrusters | null = null; private offered: string | null = null; private static BACK = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+  private ride: { t: number; from: THREE.Vector3; turn: THREE.Quaternion } | null = null; private piloting = false; private flown = false; /** how much of the camera's arm is free, 0 to 1 */ private room = 1; private stalled = 0; private brisk = 0; private before = 0; private mean = 0.016; private fixed = false; private raised = false; private wait = 10; private hull = new THREE.Quaternion(); private engines: Thrusters | null = null; private offered: string | null = null; private static BACK = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
   /** Made at the start, like every lamp: one more light in the scene rebuilds every material, which froze the picture for half a second. */
   private makeEngines() { const n = this.sites.get("needle"); if (!n) return; const on = ["NZ_l", "NZ_r"].map((k) => n.points.get(k)).filter((o) => o !== undefined); this.engines = new Thrusters(on.map((o) => ({ on: o, at: new THREE.Vector3(), dir: new THREE.Vector3(0, -1, 0), size: 0.42, length: 7 })), 900); this.scene.add(this.engines.group); }
   private offer(act: string | null) { if (act !== this.offered) { this.offered = act; this.tell.act(act); } }

@@ -30,7 +30,7 @@ export function makePool(rx: number, ry: number, width: number) {
       vec2 n = (vec2(vnoise(vec3(vP * 1.4, time * .22)), vnoise(vec3(vP * 1.4 + 31., time * .22))) - .5) * (.006 + .11 * wash) + (vec2(vnoise(vec3(vP * 6., time)), vnoise(vec3(vP * 6. + 9., time))) - .5) * .09 * wash;
       for (int i = 0; i < 8; i++) { vec2 d = vP - drops[i].xy; float r = length(d), age = drops[i].z, front = r - age * 1.1; if (age < 9.) n += d / max(r, .05) * sin(front * 9.) * exp(-front * front * 1.8) * exp(-age * .5) * .05; }
       vec3 eye = normalize(cameraPosition - vW); float up = clamp(eye.y + 0., .0, 1.), fresnel = .03 + .97 * pow(1. - up, 5.); vec4 uv = vM; uv.xy += n * uv.w; vec3 mirror = min(texture2DProj(tDiffuse, uv).rgb, vec3(24.));
-      vec3 deep = vec3(.0015, .004, .008) + vec3(1., .5, .13) * lamp * .10 * (.6 + .4 * vnoise(vec3(vP * .8, time * .3))); gl_FragColor = vec4(mix(deep, mirror, clamp(fresnel * 1.15 + .30, 0., 1.)), 1.);
+      vec3 deep = vec3(.0015, .004, .008) + vec3(1., .5, .13) * lamp * .045 * (.6 + .4 * vnoise(vec3(vP * .8, time * .3))); gl_FragColor = vec4(mix(deep, mirror, clamp(fresnel * 1.15 + .30, 0., 1.)), 1.);
     }` } });
   return { pool, drops, uniforms: (pool.material as THREE.ShaderMaterial).uniforms };
 }
