@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// The gate runs e2e against the real static export (what GitHub Pages serves).
+// The gate runs e2e against the real static export (what Vercel and GitHub Pages serve).
 // Builder agents may point at their own dev server with PW_BASE_URL=http://localhost:<port>.
 const external = process.env.PW_BASE_URL;
 

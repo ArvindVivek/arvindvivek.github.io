@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Instrument_Serif, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { getProfile } from "@/lib/content";
+import { SITE_URL } from "@/lib/site";
 import Providers from "@/components/system/Providers";
 import Nav from "@/components/system/Nav";
 import Cursor from "@/components/system/Cursor";
@@ -28,15 +29,14 @@ const plex = IBM_Plex_Mono({
 });
 
 const profile = getProfile();
-const SITE = "https://arvindvivek.github.io";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
+  metadataBase: new URL(SITE_URL),
   title: { default: `${profile.name}`, template: `%s · ${profile.name}` },
   description: profile.shortBio,
   openGraph: {
     type: "website",
-    url: SITE,
+    url: SITE_URL,
     title: profile.name,
     description: profile.shortBio,
     images: [{ url: "/og.png", width: 1200, height: 630, alt: profile.name }],
@@ -61,10 +61,10 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: profile.name,
-  url: SITE,
+  url: SITE_URL,
   email: `mailto:${profile.email}`,
   jobTitle: profile.headline,
-  image: `${SITE}${profile.photo}`,
+  image: `${SITE_URL}${profile.photo}`,
   address: { "@type": "PostalAddress", addressLocality: profile.location },
   alumniOf: "University of California, Berkeley",
   sameAs: [profile.links.github, profile.links.linkedin, profile.links.devpost, profile.links.kitchenlabs].filter(Boolean),

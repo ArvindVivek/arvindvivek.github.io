@@ -96,6 +96,9 @@ test.describe("Honors wing", () => {
     expect(await robots.text()).toContain("Disallow: /kit/");
     const sitemap = await request.get("/sitemap.xml");
     expect(sitemap.ok()).toBe(true);
-    expect(await sitemap.text()).toContain("https://arvindvivek.github.io/work/");
+    const urls = await sitemap.text();
+    expect(urls).toContain("https://arvindvivek.vercel.app/work/");
+    expect(urls).not.toContain("github.io");
+    expect(await robots.text()).toContain("https://arvindvivek.vercel.app/sitemap.xml");
   });
 });
