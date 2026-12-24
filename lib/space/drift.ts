@@ -19,11 +19,11 @@ export function makeDrift(kind: "gate" | "hole", count: number) {
 }
 
 /** Leaves on their way to the pool. A drop with a negative age is a leaf still falling: it lands, and starts its ring, at zero. */
-export function makeLeaves(drops: THREE.Vector3[]) {
-  const g = new THREE.PlaneGeometry(0.34, 0.34); const mesh = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { drops: { value: drops } },
-    vertexShader: /* glsl */ `uniform vec3 drops[${drops.length}]; varying vec2 u; varying float lit; void main() { vec3 d = drops[gl_InstanceID]; float age = d.z, up = max(-age, 0.), id = float(gl_InstanceID); u = uv - .5; float gone = step(9., age), t = up * 1.7 + id * 2.;
+export function makeLeaves(drops: THREE.Vector3[], waves: THREE.IUniform, rx: number, ry: number) {
+  const g = new THREE.PlaneGeometry(0.34, 0.34); const mesh = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { drops: { value: drops }, waves },
+    vertexShader: /* glsl */ `uniform sampler2D waves; uniform vec3 drops[${drops.length}]; varying vec2 u; varying float lit; void main() { vec3 d = drops[gl_InstanceID]; float age = d.z, up = max(-age, 0.), id = float(gl_InstanceID); u = uv - .5; float gone = step(9., age), t = up * 1.7 + id * 2.;
       vec3 p = position * (1. - gone) * smoothstep(9., 7.5, age); float a = up > 0. ? sin(t) * .9 : 0., b = up > 0. ? t * .6 : id; p = vec3(p.x * cos(b) - p.y * sin(b), p.x * sin(b) + p.y * cos(b), p.z); p = vec3(p.x, p.y * cos(a) - p.z * sin(a), p.y * sin(a) + p.z * cos(a));
-      vec3 at = vec3(d.xy + vec2(sin(t), cos(t * .8)) * min(up, 1.) * .45, up * 1.15 + .03); lit = .55 + .45 * cos(a); gl_Position = projectionMatrix * modelViewMatrix * vec4(p + at, 1.); }`,
-    fragmentShader: /* glsl */ `varying vec2 u; varying float lit; void main() { float w = .30 * sqrt(clamp(1. - pow(abs(u.y) * 2., 2.), 0., 1.)) * (1. + .22 * sin(u.y * 34.)); if (abs(u.x) > w) discard; gl_FragColor = vec4(mix(vec3(.30, .15, .025), vec3(.52, .30, .06), smoothstep(.0, .05, abs(u.x))) * lit, 1.); }` }), drops.length);
+      vec3 at = vec3(d.xy + vec2(sin(t), cos(t * .8)) * min(up, 1.) * .45, up * 1.15 + .03); vec2 box = vec2(${rx.toFixed(1)}, ${ry.toFixed(1)}) * 2.; vec3 lift = vec3(texture2D(waves, d.xy / box + .5).r, texture2D(waves, (d.xy + vec2(.2, 0.)) / box + .5).r, texture2D(waves, (d.xy + vec2(0., .2)) / box + .5).r); if (up <= 0.) { at.z += lift.x; p.z += dot(p.xy, lift.yz - lift.x) * 5.; } /* it rides the waves */ lit = .55 + .45 * cos(a); gl_Position = projectionMatrix * modelViewMatrix * vec4(p + at, 1.); }`,
+    fragmentShader: /* glsl */ `varying vec2 u; varying float lit; void main() { float w = .30 * sqrt(clamp(1. - pow(abs(u.y) * 2., 2.), 0., 1.)) * (1. + .10 * sin(u.y * 34.)); if (abs(u.x) > w) discard; gl_FragColor = vec4(mix(vec3(.30, .15, .025), vec3(.52, .30, .06), smoothstep(.0, .05, abs(u.x))) * lit, 1.); }` }), drops.length);
   const m = new THREE.Matrix4(); drops.forEach((_, i) => mesh.setMatrixAt(i, m)); mesh.frustumCulled = false; return mesh;
 }

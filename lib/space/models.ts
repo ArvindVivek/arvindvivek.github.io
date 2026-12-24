@@ -1,13 +1,15 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import type { Solid } from "./flight";
+import { settle, shape, solid, type Solid } from "./solid";
 import type { Materials, Wake } from "./materials";
 
 export type Pivot = { o: THREE.Object3D; rest: THREE.Vector3; turn: THREE.Quaternion; axis: THREE.Vector3; slides: boolean; open: number; time: number; now: number; to: number };
+/** Slots he passes through. */
+const SOFT = /^(film|leaf|litter|water)$/;
 const WHOLE = ["gate", "ship", "relay"];
 type Lod = { levels: THREE.Object3D[]; limits: number[]; middle: THREE.Vector3; radius: number };
-type Sets = { kit: string; sets: { node: string; group: string; m: number[] }[] };
+export type Sets = { kit: string; sets: { node: string; group: string; m: number[] }[] };
 const AXES: Record<string, THREE.Vector3> = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
 
 export class Loader {
@@ -18,15 +20,15 @@ export class Loader {
 
 /** One place in the world: its meshes by level of detail, the points its files name (lights, jets, colliders, triggers), and its moving parts. */
 export class Site {
-  readonly root = new THREE.Group(); readonly points = new Map<string, THREE.Object3D>(); readonly solids: Solid[] = []; readonly pivots = new Map<string, Pivot>(); private lods = new Map<string, Lod>(); private v = new THREE.Vector3(); private q = new THREE.Quaternion();
+  readonly root = new THREE.Group(); readonly points = new Map<string, THREE.Object3D>(); solids: Solid[] = []; readonly pivots = new Map<string, Pivot>(); private lods = new Map<string, Lod>(); private v = new THREE.Vector3(); private q = new THREE.Quaternion();
   constructor(readonly id: string, private materials: Materials, readonly wake: Wake) {}
 
   /** Adds a file's contents. `limits` are the distances in meters at which a part steps down a level. */
-  add(scene: THREE.Object3D, limits: number[], shadows = true) {
+  add(scene: THREE.Object3D, limits: number[], shadows = true, skin: string = this.id) {
     this.root.add(scene); this.root.updateMatrixWorld(true); if (!this.lods.size) this.first.copy(this.root.matrixWorld);
     scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {
-        const slot = o.name.startsWith("litter") ? "litter" : (o.material as THREE.Material).name; o.material = this.materials.get(this.id, slot, this.wake); o.castShadow = shadows && !["glass", "film", "water", "lampgold", "lampice", "void"].includes(slot); o.receiveShadow = true;
+        const slot = o.name.startsWith("litter") ? "litter" : (o.material as THREE.Material).name; o.material = this.materials.get(skin, slot, this.wake); o.castShadow = shadows && !["glass", "film", "water", "lampgold", "lampice", "void"].includes(slot); o.receiveShadow = true;
         if (slot === "leaf") o.customDepthMaterial = undefined; if (slot === "glass" || slot === "film") o.renderOrder = 5;
       }
       const part = o.name.match(/^(.*)_LOD(\d)$/); if (part) { const l = this.lods.get(part[1]) ?? { levels: [], limits, middle: new THREE.Vector3(), radius: 0 }; l.levels[+part[2]] = o; const b = new THREE.Box3().setFromObject(o); if (l.radius === 0) { b.getCenter(l.middle); l.radius = b.getSize(this.v).length() / 2; } this.lods.set(part[1], l); }
@@ -56,17 +58,24 @@ export class Site {
       let show = -1; for (let i = want; i < 4 && show < 0; i++) if (l.levels[i]) show = i; for (let i = want; i >= 0 && show < 0; i--) if (l.levels[i]) show = i; l.levels.forEach((o, i) => { o.visible = i === show; });
     }
   }
+  firm = false; private done = new Set<THREE.Object3D>(); private live: Extract<Solid, { kind: "mesh" }>[] = [];
+  /** What you see is what you touch: every drawn surface becomes solid, in place of the rough boxes that stood in for it. Works a little each frame. */
+  async harden() {
+    const all: THREE.Mesh[] = [], solids = this.done.size ? this.solids : []; this.root.updateMatrixWorld(true);
+    this.root.traverse((o) => { if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || o instanceof THREE.BatchedMesh || o.userData.soft || this.done.has(o)) return; let level = "", moves = this.id === "needle"; for (let p: THREE.Object3D | null = o; p && p !== this.root; p = p.parent) { level ||= p.name.match(/_LOD(\d)/)?.[1] ?? ""; moves ||= p.name.startsWith("PV_"); } if ((level && level !== "0") || SOFT.test((o.material as THREE.Material).name) || /^(litter|skin|pool|film)/.test(o.name)) return; o.userData.moves = moves; all.push(o); });
+    let t = performance.now(); for (const o of all) { this.done.add(o); const s = solid(shape(o.geometry), o.matrixWorld); solids.push(s); if (o.userData.moves) this.live.push(s); if (performance.now() - t > 5) { await new Promise((d) => setTimeout(d, 12)); t = performance.now(); } }
+    this.solids = solids; this.firm = true;
+  }
   /** After the whole place has moved: brings along what was worked out in world space. */
-  private home: { root: THREE.Matrix4; middles: Map<Lod, THREE.Vector3>; solids: THREE.Matrix4[] } | null = null;
+  private home: { root: THREE.Matrix4; middles: Map<Lod, THREE.Vector3>; } | null = null;
   moved() {
-    const inv = this.first.clone().invert(); this.home ??= { root: inv, middles: new Map([...this.lods.values()].map((l) => [l, l.middle.clone().applyMatrix4(inv)])), solids: this.solids.map((s) => (s.kind === "box" ? inv.clone().multiply(s.matrix) : new THREE.Matrix4().setPosition(s.at.clone().applyMatrix4(inv)))) };
-    this.root.updateMatrixWorld(true); const m = this.root.matrixWorld; for (const [l, at] of this.home.middles) l.middle.copy(at).applyMatrix4(m);
-    this.solids.forEach((s, i) => { if (s.kind === "box") { s.matrix.multiplyMatrices(m, this.home!.solids[i]); s.inverse.copy(s.matrix).invert(); } else s.at.setFromMatrixPosition(this.home!.solids[i]).applyMatrix4(m); });
+    const inv = this.first.clone().invert(); this.home ??= { root: inv, middles: new Map([...this.lods.values()].map((l) => [l, l.middle.clone().applyMatrix4(inv)])) };
+    this.root.updateMatrixWorld(true); const m = this.root.matrixWorld; for (const [l, at] of this.home.middles) l.middle.copy(at).applyMatrix4(m); for (const s of this.live) settle(s);
   }
   private first = new THREE.Matrix4();
   reflect(env: THREE.Texture, strength: number) { this.materials.reflect(this.id, env, strength); }
   open(name: string, amount: number) { const p = this.pivots.get(name); if (p) p.to = amount; }
-  move(dt: number) { for (const p of this.pivots.values()) { if (p.now === p.to) continue; const s = dt / p.time; p.now = p.to > p.now ? Math.min(p.to, p.now + s) : Math.max(p.to, p.now - s); const k = p.now * p.now * (3 - 2 * p.now); if (p.slides) p.o.position.copy(p.rest).add(this.v.copy(p.axis).applyQuaternion(p.turn).multiplyScalar(p.open * k)); else p.o.quaternion.copy(p.turn).multiply(this.q.setFromAxisAngle(p.axis, THREE.MathUtils.degToRad(p.open * k))); } }
+  move(dt: number) { for (const s of this.live) settle(s); for (const p of this.pivots.values()) { if (p.now === p.to) continue; const s = dt / p.time; p.now = p.to > p.now ? Math.min(p.to, p.now + s) : Math.max(p.to, p.now - s); const k = p.now * p.now * (3 - 2 * p.now); if (p.slides) p.o.position.copy(p.rest).add(this.v.copy(p.axis).applyQuaternion(p.turn).multiplyScalar(p.open * k)); else p.o.quaternion.copy(p.turn).multiply(this.q.setFromAxisAngle(p.axis, THREE.MathUtils.degToRad(p.open * k))); } }
   point(name: string, out = new THREE.Vector3()) { const o = this.points.get(name); return o ? out.setFromMatrixPosition(o.matrixWorld) : out.copy(this.root.position); }
   /** Whether a point is inside a named trigger sphere. */
   inside(name: string, at: THREE.Vector3) { const o = this.points.get(name); return !!o && this.v.setFromMatrixPosition(o.matrixWorld).distanceTo(at) < o.getWorldScale(new THREE.Vector3()).x; }
@@ -81,6 +90,7 @@ export function plain(mesh: THREE.Mesh, into?: THREE.Object3D) {
 
 /** Thousands of small parts in one draw. Each is drawn only while it is big enough on screen to matter. */
 export class Swarm {
+  /** The parts big enough to bump into. */ readonly solids: Solid[] = [];
   readonly mesh: THREE.BatchedMesh; private at: Float32Array; private size: Float32Array; private cursor = 0; private seen: Uint8Array; private n: number; private m = new THREE.Matrix4();
   constructor(kit: THREE.Object3D, data: Sets, parent: THREE.Object3D, material: THREE.Material, private small: number, pick: (size: number) => boolean, shadows: boolean) {
     kit.updateMatrixWorld(true); const shapes = new Map<string, { g: THREE.BufferGeometry; r: number }>(); let verts = 0, index = 0;
@@ -88,7 +98,7 @@ export class Swarm {
     const used = data.sets.filter((s) => shapes.has(s.node)).map((s) => { const r = shapes.get(s.node)!.r * 2, m: number[] = []; for (let k = 0; k < s.m.length; k += 10) if (pick(r * Math.max(s.m[k + 7], s.m[k + 8], s.m[k + 9]))) m.push(...s.m.slice(k, k + 10)); return { ...s, m }; }); this.n = used.reduce((a, s) => a + s.m.length / 10, 0); this.at = new Float32Array(this.n * 3); this.size = new Float32Array(this.n); this.seen = new Uint8Array(this.n).fill(1);
     this.mesh = new THREE.BatchedMesh(Math.max(1, this.n), verts, index, material); this.mesh.castShadow = shadows; this.mesh.receiveShadow = true; this.mesh.sortObjects = false; const ids = new Map([...shapes].map(([k, s]) => [k, this.mesh.addGeometry(s.g)])); parent.updateMatrixWorld(true);
     const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); let i = 0;
-    for (const set of used) for (let k = 0; k < set.m.length; k += 10) { const id = this.mesh.addInstance(ids.get(set.node)!), a = set.m; p.set(a[k], a[k + 1], a[k + 2]); q.set(a[k + 3], a[k + 4], a[k + 5], a[k + 6]); s.set(a[k + 7], a[k + 8], a[k + 9]); this.mesh.setMatrixAt(id, this.m.compose(p, q, s)); p.applyMatrix4(parent.matrixWorld).toArray(this.at, i * 3); this.size[i++] = shapes.get(set.node)!.r * 2 * Math.max(s.x, s.y, s.z); }
+    for (const set of used) for (let k = 0; k < set.m.length; k += 10) { const id = this.mesh.addInstance(ids.get(set.node)!), a = set.m; p.set(a[k], a[k + 1], a[k + 2]); q.set(a[k + 3], a[k + 4], a[k + 5], a[k + 6]); s.set(a[k + 7], a[k + 8], a[k + 9]); this.mesh.setMatrixAt(id, this.m.compose(p, q, s)); if (shapes.get(set.node)!.r * 2 * Math.max(s.x, s.y, s.z) > 0.8) this.solids.push(solid(shape(shapes.get(set.node)!.g), this.m.clone().premultiply(parent.matrixWorld), { small: true })); p.applyMatrix4(parent.matrixWorld).toArray(this.at, i * 3); this.size[i++] = shapes.get(set.node)!.r * 2 * Math.max(s.x, s.y, s.z); }
     parent.add(this.mesh);
   }
   /** Looks at a share of the parts each frame, so thousands cost next to nothing. */

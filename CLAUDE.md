@@ -16,9 +16,10 @@ right, UTC clock and small name at the bottom. No Earth in the visor. `DESIGN.md
 
 ## Map
 - `components/Space.tsx` page, hints, marker, F button, keyboard list of places · `lib/space/map.ts` where things are, sun, edge.
-- `lib/space/world.ts` the engine: input, camera, loading order, what each place does · `flight.ts` movement and collisions (no drawing,
-  unit tested) · `flyer.ts` his poses and jets · `thrusters.ts` flames and exhaust · `models.ts` loading, levels of detail, colliders, `Swarm`
-  (the ship's small parts) · `materials.ts` one shader family for all surfaces, by slot name · `effects.ts` Gate film, pool, belt · `drift.ts` specks at the Gate and the
+- `lib/space/world.ts` the engine: input, camera, loading order, what each place does · `flight.ts` movement: a craft is a set of balls (no drawing,
+  unit tested) · `solid.ts` what can be touched: search trees over the drawn triangles · `water.ts` the Garden's pool (wave simulation, splashes) ·
+  `loose.ts` things that drift and get bumped (waits for the ship's rooms) · `flyer.ts` his poses and jets · `thrusters.ts` flames and exhaust · `models.ts` loading, levels of detail, colliders, `Swarm`
+  (the ship's small parts) · `materials.ts` one shader family for all surfaces, by slot name · `effects.ts` Gate film, belt · `drift.ts` specks at the Gate and the
   black hole, falling leaves ·
   `sky.ts` three skies, planet, dust · `hole.ts` ray-bent black hole.
 - `lib/space/render/`: `pipeline.ts` pass order and the three tiers (`pick` chooses by graphics chip), `passes.ts` GTAO and TAA (frame blending, what DLSS is built on), `pcss.ts`
@@ -37,6 +38,11 @@ Quality, Performance; a change builds the world again (`round` in `Space.tsx`) a
 for tests: `state`, `place(at, yaw, pitch)`.
 
 ## Gotchas (with root causes)
+- **What is drawn is what is solid** (owner, 2026-12-24). `Site.harden` replaces the `CB_/CS_/CC_` boxes with the LOD0 triangles once a place has
+  loaded. Something he must pass through needs a slot in `SOFT` or `userData.soft`: the water sheet was solid for a while because it had neither.
+- **Shared allowances starve the last one.** One exhaust budget for all jets gave the left engine 2455 puffs and the right 31 on slow frames.
+- A `//` comment inside a one-line shader swallows the code after it. Use `/* */`.
+- `INSIDE` in `world.ts` is off: the Leviathan's rooms (door, hall, core, bridge) are planned, the engine side is ready, the models are not made.
 - **One NaN in any shader blacks out the whole screen:** bloom spreads it. Clamp before `pow()`. The e2e test checks that there is a picture.
 - **Never add a light after the start.** A new number of lights makes three rebuild every material, which froze the picture for half a second.
   Make every lamp in `start()` with intensity 0.

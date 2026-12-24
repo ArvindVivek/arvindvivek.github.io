@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-type State = { middle: number[]; arm: number; tier: string; at: number[]; speed: number; piloting: boolean; awake: string[]; top: number };
+type State = { middle: number[]; arm: number; tier: string; at: number[]; speed: number; piloting: boolean; awake: string[]; top: number; firm: boolean; clear: number; water: number[] | null };
 type Stage = HTMLCanvasElement & { world: { state: State; place: (at: number[], yaw: number, pitch: number) => void } };
 const errors: string[] = [];
 const open = async (page: Page, flown = true) => {
@@ -73,6 +73,17 @@ test("every place draws, and the ship wakes when you come near", async ({ page }
   await open(page); await page.waitForLoadState("networkidle"); await page.waitForTimeout(1500);
   for (const [name, at, yaw, pitch] of [["ship", [-112, 30, -215], 0, 0], ["relay", [284, -24, -402], -0.5, -0.2], ["garden", [386, 132, -778], -1.1, -0.2], ["gate", [-905, 103, -1010], 0.85, 0.05], ["hole", [1180, 745, -1130], -1.05, 0.4]] as const) { await place(page, [...at], yaw, pitch); await page.waitForTimeout(900); expect(await picture(page), name).toBeGreaterThan(5); }
   expect((await state(page)).awake).toContain("leviathan"); expect(errors).toEqual([]);
+});
+
+test("nothing can be flown through: the hull stops him at boost, and he stands off it by his own size", async ({ page, isMobile }) => {
+  test.skip(!!isMobile, "the same code on both"); await open(page); await expect.poll(async () => (await state(page)).firm, { timeout: 40_000 }).toBe(true); await place(page, [-60, 45, -230], 0.3, -0.12); await page.keyboard.down("KeyW"); await page.keyboard.down("ShiftLeft");
+  let least = 99; for (let i = 0; i < 24; i++) { await page.waitForTimeout(150); least = Math.min(least, (await state(page)).clear); } expect(least).toBeLessThan(1.3); expect(least).toBeGreaterThan(1.05); expect(errors).toEqual([]);
+});
+
+test("the pool is real water: still until he drops in, then it moves, then it settles", async ({ page, isMobile }) => {
+  test.skip(!!isMobile, "the same code on both"); await open(page); await expect.poll(async () => (await state(page)).firm, { timeout: 40_000 }).toBe(true); const high = async () => { const w = (await state(page)).water!; return w[1] - w[0]; };
+  await place(page, [429, 124.5, -800], -1.13, 0); await page.waitForTimeout(300); expect(await high()).toBeLessThan(0.05); await page.keyboard.down("KeyC"); await page.waitForTimeout(1500); await page.keyboard.up("KeyC"); const moved = await high(); expect(moved).toBeGreaterThan(0.08);
+  await place(page, [386, 132, -778], -1.1, -0.2); await page.waitForTimeout(6000); expect(await high()).toBeLessThan(moved * 0.6); expect(errors).toEqual([]);
 });
 
 test("without 3D there is still a picture and every link", async ({ page }) => {
