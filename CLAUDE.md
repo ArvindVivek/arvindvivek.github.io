@@ -1,30 +1,45 @@
 # space — the github.io site
 
-One full-screen 3D scene at https://arvindvivek.github.io (branch `space`; repo `arvindvivek.github.io`). Also read AGENTS.md
+An open world in 3D you fly through as an astronaut, for https://arvindvivek.github.io (repo `arvindvivek.github.io`). Also read AGENTS.md
 (managed by Next). The personal site on Vercel is branch `main`: **never change it from here, never merge the two** (owner, 2026-12-23).
 
 ## What the owner wants
-Mysterious, minimal, not a resume. Quality of the objects comes first, features second. Near-black blue, white, gold as the only
-warm color. Nothing scrolls. Avatar as a large logo top left, four link icons top right, name small. No Earth in the visor.
+Film-level models and light, never cartoony (the astronaut stays as he is). Mysterious, minimal, not a resume. Free flight, everything can be
+reached and does something. Near-black blue, white, gold as the only warm color. Nothing scrolls. Logo top left, four link icons top
+right, UTC clock and small name at the bottom. No Earth in the visor. `DESIGN.md` is the spec.
 
-## Status (2026-12-23): V1, for the owner to react to
-Four places: astronaut (drag, wave), lost ship (wakes up), rocket (hold, let go), black hole (hold: another sky). No sound yet.
-Pushing `space` deploys `.github/workflows/deploy.yml` to Pages. Vercel is switched off for this branch in `vercel.json`.
+## Status (2026-12-23)
+- Branch `space` is what is public (V1). **`space-next` is the open world, not public yet: publish only when the owner says so**, by bringing
+  `space` up to it. Pushing `space` deploys through `.github/workflows/deploy.yml`. Vercel is switched off in `vercel.json`.
+- All places are in: Needle (F to climb in and fly), Leviathan, Relay, Garden, Gate, black hole, rock belt. No sound.
 
 ## Map
-- `components/Space.tsx` page and buttons · `lib/space/places.ts` where things are, camera spots, words · `lib/space/world.ts` the engine:
-  camera flights, dragging, what each place does · `sky.ts` stars, dust, planet · `hole.ts` ray-bent black hole · `light.ts` studio
-  reflections (`gold` is what visors mirror) · `assets.ts` loads models, ship power shader.
-- Models: `art/models/build.py` (Blender) shapes each object and bakes color, roughness, metal, shadow, normal and glow maps.
-  `bash art/models/bake-all.sh [names]` then `node scripts/pack.mjs [names]` writes `public/space/` (`art/bake/` is not in git).
-- `art/avatar.png` profile picture, `node scripts/icon.mjs` cuts the favicon from it, `art/astronaut.py` its Blender scene.
+- `components/Space.tsx` page, hints, marker, F button, keyboard list of places · `lib/space/map.ts` where things are, sun, edge.
+- `lib/space/world.ts` the engine: input, camera, loading order, what each place does · `flight.ts` movement and collisions (no drawing,
+  unit tested) · `flyer.ts` his poses and jets · `thrusters.ts` flames and exhaust · `models.ts` loading, levels of detail, colliders, `Swarm`
+  (the ship's small parts) · `materials.ts` one shader family for all surfaces, by slot name · `effects.ts` Gate film, pool, belt ·
+  `sky.ts` three skies, planet, dust · `hole.ts` ray-bent black hole.
+- `lib/space/render/`: `pipeline.ts` pass order and the three tiers, `passes.ts` GTAO and TAA (frame blending, what DLSS is built on), `pcss.ts`
+  soft shadows, `volume.ts` light in haze.
+- Models: `art/models/<name>.py` (Blender, headless) on `common.py`; `tex_*.py` make the tiling textures. Results go to `art/bake/` (not in git),
+  then `node scripts/pack.mjs <model>` or `tex:<set>` writes `public/space/`. `node scripts/check-models.mjs` holds names and size limits.
+  `build.py` makes the astronaut only from now on; its old ship, rocket and rock are unused.
+- `art/avatar.png` profile picture, `scripts/icon.mjs` cuts the favicon, `scripts/logo.mjs` the round logo.
 
 ## Gate
-`npm run gate`. Playwright needs a real graphics chip (see its config), so CI runs everything except e2e.
+`npm run gate`. Playwright needs a real graphics chip (see its config), so CI runs everything except e2e. The canvas element carries `.world`
+for tests: `state`, `place(at, yaw, pitch)`.
 
 ## Gotchas (with root causes)
-- **One NaN in any shader blacks out the whole screen:** bloom spreads it. `pow()` of a negative is NaN, and interpolated values stray
-  just past 0 and 1, so clamp before `pow()`. The e2e test checks that there is a picture.
+- **One NaN in any shader blacks out the whole screen:** bloom spreads it. Clamp before `pow()`. The e2e test checks that there is a picture.
+- **Never add a light after the start.** A new number of lights makes three rebuild every material, which froze the picture for half a second.
+  Make every lamp in `start()` with intensity 0.
+- **Materials must not depend on load order.** The shaders read normal and orm maps; without them they do not compile and the part vanishes.
+  `PLAIN` in `materials.ts` stands in until a set arrives. A new place goes through `ready()` first, or its first frame stands still.
+- What casts shadows is drawn three times. Only ship parts of 6 m and up cast them (`BIG`).
+- `gate_LOD2`, `ship_LOD2` and `relay_LOD2` stand for the whole place: `Site.detail` hides the near parts while one shows.
+- Things that move with a vehicle are updated after the vehicle, or they trail by a frame (3 m at full speed).
+- `Site` works out levels of detail and colliders in world space once; a place that moves must call `moved()`.
 - three stays below the version `postprocessing` allows (its peer range), and `@types/three` matches it.
 - Build script: `curve()` clamps to 0 for hull radii; pass `floor=None` for other shapes. Blender's `matrix_world` is stale until
-  `view_layer.update()`. Packing moves node origins, so moving parts hang on their own pivot groups in `world.ts`.
+  `view_layer.update()`. `bake_vertex` noise stops points from welding: `settle()` in `rocks.py` cuts the file by a third.
