@@ -14,6 +14,14 @@ button { cursor: pointer; }
 
 /* Text sits over a moving scene, so it carries its own soft shadow. */
 .over { text-shadow: 0 0 14px rgb(0 1 10 / .9), 0 0 3px rgb(0 1 10 / .8); }
+.clock { font-family: var(--font-oxanium), monospace; letter-spacing: .06em; white-space: nowrap; }
+.clock time span { display: inline-block; width: 1.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.clock time span + span::before { content: ":"; position: absolute; margin-left: -.32em; opacity: .5; }
+.clock abbr { opacity: .6; }
 .breathe { animation: breathe 3.4s ease-in-out infinite; }
 @keyframes breathe { 50% { opacity: .62; } }
-@media (prefers-reduced-motion: reduce) { .breathe { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .clock { font-family: var(--font-oxanium), monospace; letter-spacing: .06em; white-space: nowrap; }
+.clock time span { display: inline-block; width: 1.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.clock time span + span::before { content: ":"; position: absolute; margin-left: -.32em; opacity: .5; }
+.clock abbr { opacity: .6; }
+.breathe { animation: none; } }
