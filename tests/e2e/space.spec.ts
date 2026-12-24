@@ -110,3 +110,10 @@ test("sound starts with the first key, and the switch beside Graphics is remembe
   await b.click(); await expect(b).toHaveAttribute("aria-pressed", "false"); await expect.poll(async () => (await heard()).running, { timeout: 5000 }).toBe(false);
   await page.reload(); await expect(b).toHaveAttribute("aria-pressed", "false", { timeout: 30_000 }); await b.click(); await expect(b).toHaveAttribute("aria-pressed", "true"); await expect.poll(async () => (await heard()).running, { timeout: 5000 }).toBe(true); expect(errors).toEqual([]);
 });
+
+test("a click hides the cursor, and the page says that Esc brings it back", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a phone has no cursor"); await open(page); const line = page.getByText("to show the cursor"); await expect(line).toHaveCount(0);
+  await page.mouse.click(640, 300); await expect(line).toBeVisible(); await page.screenshot({ path: "test-results/esc.png" });
+  // The browser itself handles Esc, out of a test's reach: let go the way it does.
+  await page.evaluate(() => document.exitPointerLock()); await expect(line).toHaveCount(0);
+});

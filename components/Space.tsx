@@ -21,7 +21,7 @@ const GRAPHICS: { id: Graphics; name: string; note: string }[] = [
 
 export default function Space() {
   const canvas = useRef<HTMLCanvasElement>(null), world = useRef<World | null>(null), bar = useRef<HTMLSpanElement>(null), mark = useRef<HTMLDivElement>(null), stick = useRef<HTMLDivElement>(null), losses = useRef(0), sound = useRef<Sound | null>(null);
-  const [state, setState] = useState<State>("loading"), [hint, setHint] = useState<{ h: Hint; touch: boolean }>({ h: null, touch: false }), [bare, setBare] = useState(false), [act, setAct] = useState<string | null>(null), [round, setRound] = useState(0), [graphics, setGraphics] = useState<Graphics>("auto"), [open, setOpen] = useState(false), [loud, setLoud] = useState<boolean | null>(null), resume = useRef<Resume | null>(null);
+  const [state, setState] = useState<State>("loading"), [hint, setHint] = useState<{ h: Hint; touch: boolean }>({ h: null, touch: false }), [bare, setBare] = useState(false), [act, setAct] = useState<string | null>(null), [round, setRound] = useState(0), [graphics, setGraphics] = useState<Graphics>("auto"), [open, setOpen] = useState(false), [loud, setLoud] = useState<boolean | null>(null), [held, setHeld] = useState(false), resume = useRef<Resume | null>(null);
 
   const hearing = (on: boolean) => { sound.current?.set(on); setLoud(on); };
 
@@ -47,6 +47,9 @@ export default function Space() {
     return () => { gone = true; removeEventListener("keydown", key); w?.dispose(); world.current = null; };
   }, [round]);
   useEffect(() => () => { sound.current?.dispose(); sound.current = null; }, []);
+
+  // The scene hides the cursor while the mouse looks around: say how to get it back.
+  useEffect(() => { const change = () => setHeld(!!document.pointerLockElement); document.addEventListener("pointerlockchange", change); return () => document.removeEventListener("pointerlockchange", change); }, []);
 
   /** A soft click answers every button. */
   const tap = () => sound.current?.play("tap");
@@ -84,6 +87,7 @@ export default function Space() {
             <button type="button" aria-expanded={open} disabled={!on} onClick={(e) => { tap(); setOpen(!open); e.currentTarget.focus(); }} className="over min-h-11 px-1 text-white/70 transition-colors hover:text-gold">Graphics: {GRAPHICS.find((g) => g.id === graphics)!.name}</button>
           </div>
           {open && <div role="group" aria-label="Graphics" className="grid min-w-52 rounded-xl border border-white/15 bg-night/85 p-1.5">{GRAPHICS.map((g) => <button key={g.id} type="button" aria-pressed={g.id === graphics} onClick={() => choose(g.id)} className={`flex min-h-11 items-center justify-between gap-6 rounded-lg px-3 text-left hover:bg-white/10 ${g.id === graphics ? "text-gold" : "text-white/90"}`}>{g.name}<span className="text-white/65">{g.note}</span></button>)}</div>}
+          {held && <p className="over pointer-events-none flex items-center gap-2 px-1 text-white/70"><Keys keys={["Esc"]} />to show the cursor</p>}
         </div>
         <footer className="over pointer-events-none absolute inset-x-5 bottom-[max(18px,env(safe-area-inset-bottom))] flex flex-row-reverse justify-between text-[12px] text-white/70 md:inset-x-8 md:bottom-6 md:flex-col md:gap-1.5 md:text-[13px]"><Clock /><p>© 2026 {NAME}</p></footer>
       </div>

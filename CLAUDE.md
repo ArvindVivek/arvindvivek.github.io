@@ -13,7 +13,7 @@ right, UTC clock and small name at the bottom. No Earth in the visor. `DESIGN.md
   after every finished, green step, without asking (owner, 2026-12-24: "make as many commits and deploy live"): that deploys through `.github/workflows/deploy.yml`. Vercel is switched off in `vercel.json`.
 - Not there yet: usage numbers (this site has no server), a check on a real phone, Safari and Firefox.
 - All places are in: Needle (F to climb in and fly), Leviathan, Relay, Garden, Gate, black hole, rock belt. The Leviathan can be entered: hangar door, hall, reactor
-  room (also through the breach), crew's passage, bridge. Sound since 2026-12-24 (owner), with a switch beside Graphics and the M key.
+  room (also through the breach), crew's passage, bridge. Sound since 2026-12-24 (owner), with a switch beside Graphics and the M key. While the cursor is hidden, an "Esc to show the cursor" line sits above them (owner).
 
 ## Map
 - `components/Space.tsx` page, hints, marker, F button, keyboard list of places · `lib/space/map.ts` where things are, sun, edge.
