@@ -1,12 +1,22 @@
-// Cuts the site icon from the astronaut's helmet: app/icon.png and app/apple-icon.png. Run: node scripts/icon.mjs
+// Draws the AV mark from the menu as the site icon: app/icon.png and app/apple-icon.png.
+// Needs a running server: node scripts/icon.mjs [baseUrl]
+import { chromium } from "@playwright/test";
 import { fileURLToPath } from "node:url";
-import sharp from "sharp";
 
-const at = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-// Cropped to the helmet, so the gold visor still reads in a 16px browser tab.
-const helmet = await sharp(at("art/helmet.png")).extract({ left: 62, top: 62, width: 900, height: 900 }).png().toBuffer();
-for (const [file, px, radius] of [["icon.png", 192, 42], ["apple-icon.png", 180, 0]]) {
-  const corners = Buffer.from(`<svg width="${px}" height="${px}"><rect width="${px}" height="${px}" rx="${radius}"/></svg>`);
-  const small = await sharp(helmet).resize(px, px).png().toBuffer();
-  await sharp(small).composite([{ input: corners, blend: "dest-in" }]).png().toFile(at(`app/${file}`));
+const base = (process.argv[2] ?? "http://localhost:3778").replace(/\/$/, "");
+const browser = await chromium.launch();
+try {
+  for (const [file, px, radius] of [["icon.png", 192, 42], ["apple-icon.png", 180, 0]]) {
+    const page = await browser.newPage({ viewport: { width: px, height: px } });
+    await page.goto(base);
+    await page.evaluate(async ({ px, radius }) => {
+      // Same letters and font as the menu; sized so the pair fills the square and stays readable at 16px.
+      document.body.innerHTML = `<div id="i" style="position:fixed;inset:0;border-radius:${radius}px;background:#1B2CC1;color:#fff;display:flex;align-items:center;justify-content:center"><span class="display" style="font-size:${px * 0.86}px;line-height:1">AV</span></div>`;
+      document.documentElement.style.background = "transparent";
+      await document.fonts.ready;
+    }, { px, radius });
+    await page.screenshot({ path: fileURLToPath(new URL(`../app/${file}`, import.meta.url)), omitBackground: true });
+  }
+} finally {
+  await browser.close();
 }
