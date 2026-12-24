@@ -5,7 +5,8 @@
   "email": "arvind.v@berkeley.edu",
   "links": {
     "github": "https://github.com/ArvindVivek",
-    "linkedin": "https://www.linkedin.com/in/arvind-vivekanandan"
+    "linkedin": "https://www.linkedin.com/in/arvind-vivekanandan",
+    "hackathons": "https://overnight-arvind.vercel.app"
   },
   "photo": "/media/photos/arvind.png",
   "shortBio": "I'm a Berkeley-trained engineer who builds AI products end to end, from a payroll system at Amazon to a hiring startup I co-founded.",
@@ -40,7 +41,7 @@
       "label": "pre-seed raised for SimpleCell"
     },
     {
-      "value": "28",
+      "value": "29",
       "label": "awards and honors"
     }
   ],

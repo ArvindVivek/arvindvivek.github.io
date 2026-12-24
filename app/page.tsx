@@ -45,7 +45,7 @@ export default function Home() {
       <ExperienceRoom featured={experience.featured} groups={experience.groups} />
       <WorkRoom featured={work.featured} storage={work.storage} total={work.total} />
       <StudioRoom studio={getStudio()} />
-      <HackathonsRoom items={hack.items} wins={hack.wins} />
+      <HackathonsRoom items={hack.items} wins={hack.wins} galleryUrl={profile.links.hackathons} />
       <AwardsRoom items={awards.items} firsts={awards.firsts} />
       <CertificationsRoom groups={certs.groups} total={certs.total} topIssuers={certs.topIssuers} />
       <EducationRoom items={getEducation()} />

@@ -54,7 +54,7 @@
   {
     "id": "reddit-game-of-the-day-2026",
     "name": "Reddit Game of the Day Hackathon",
-    "date": "2026-11",
+    "date": "2026-12",
     "location": null,
     "result": null,
     "projectIds": [
@@ -88,18 +88,18 @@
   },
   {
     "id": "cloud9-jetbrains-2026",
-    "name": "Cloud9 x JetBrains Hackathon",
-    "date": "2026-01",
+    "name": "Cloud9 x JetBrains: Sky's the Limit Hackathon 2025",
+    "date": "2026-02",
     "location": null,
-    "result": null,
+    "result": "Winner, Best Video Submission",
     "projectIds": [
+      "synapse",
       "lumina",
       "mosaic",
-      "synapse",
       "thrifty"
     ],
     "logo": null,
-    "devpostUrl": null
+    "devpostUrl": "https://cloud9-25.devpost.com/"
   },
   {
     "id": "amazon-alx-buildathon-2025",
@@ -115,7 +115,7 @@
   },
   {
     "id": "amazon-q-internal-2025",
-    "name": "Amazon Q Internal Developer Hackathon",
+    "name": "Amazon Q Developer Hackathon",
     "date": "2025-01",
     "location": null,
     "result": "1st place",
@@ -139,7 +139,7 @@
   },
   {
     "id": "berkeley-ai-2024",
-    "name": "Berkeley AI Hackathon 2024",
+    "name": "UC Berkeley AI Hackathon 2024",
     "date": "2024-06",
     "location": "Berkeley, CA",
     "result": null,
@@ -147,7 +147,7 @@
       "simplehealth"
     ],
     "logo": null,
-    "devpostUrl": null
+    "devpostUrl": "https://uc-berkeley-ai-hackathon-2024.devpost.com/"
   },
   {
     "id": "coze-2024",
@@ -187,7 +187,7 @@
   },
   {
     "id": "calhacks-2023",
-    "name": "Cal Hacks 2023",
+    "name": "Cal Hacks 10.0",
     "date": "2023-10",
     "location": "Berkeley, CA",
     "result": null,
@@ -195,7 +195,7 @@
       "styleai"
     ],
     "logo": null,
-    "devpostUrl": null
+    "devpostUrl": "https://cal-hacks-10.devpost.com/"
   },
   {
     "id": "intel-ai-bridge-2023",
@@ -209,7 +209,7 @@
   },
   {
     "id": "berkeley-ai-llm-2023",
-    "name": "Berkeley AI/LLM Hackathon",
+    "name": "UC Berkeley AI Hackathon",
     "date": "2023-06",
     "location": "Berkeley, CA",
     "result": null,
@@ -217,7 +217,7 @@
       "ketchup"
     ],
     "logo": null,
-    "devpostUrl": null
+    "devpostUrl": "https://uc-berkeley-ai-hackathon.devpost.com/"
   },
   {
     "id": "retro-hacks-2020",
@@ -229,11 +229,11 @@
       "asclepius"
     ],
     "logo": null,
-    "devpostUrl": null
+    "devpostUrl": "https://retro-hacks.devpost.com/"
   },
   {
     "id": "mesg-hackathon-2020",
-    "name": "MESG Hackathon",
+    "name": "MESG Ecosystem Hackathon",
     "date": "2020-04",
     "location": null,
     "result": null,
@@ -241,7 +241,7 @@
       "mesgmail"
     ],
     "logo": null,
-    "devpostUrl": null
+    "devpostUrl": "https://mesg-ecosystem.devpost.com/"
   },
   {
     "id": "la-hacks-2020",
@@ -253,18 +253,66 @@
       "hymn"
     ],
     "logo": null,
-    "devpostUrl": null
+    "devpostUrl": "https://la-hacks-2020.devpost.com/"
   },
   {
     "id": "ocean-protocol-2020",
     "name": "Ocean Protocol Data Economy Challenge",
     "date": "2020-01",
     "location": null,
-    "result": "Bounty winner",
+    "result": "Winner, two bonus prizes",
     "projectIds": [
       "auger-network"
     ],
     "logo": null,
-    "devpostUrl": null
+    "devpostUrl": "https://oceanprotocol.devpost.com/"
+  },
+  {
+    "id": "flarehacks-2020",
+    "name": "FlareHacks 2020",
+    "date": "2020-07",
+    "location": null,
+    "result": null,
+    "projectIds": [
+      "vcounselor"
+    ],
+    "logo": null,
+    "devpostUrl": "https://flarehacks2020.devpost.com/"
+  },
+  {
+    "id": "earthxhack-2020",
+    "name": "EarthxHack 2020",
+    "date": "2020-04",
+    "location": null,
+    "result": null,
+    "projectIds": [
+      "covcast"
+    ],
+    "logo": null,
+    "devpostUrl": "https://earthxhack20.devpost.com/"
+  },
+  {
+    "id": "titanhacks-2020",
+    "name": "TitanHacks",
+    "date": "2020-04",
+    "location": null,
+    "result": null,
+    "projectIds": [
+      "medessentials"
+    ],
+    "logo": null,
+    "devpostUrl": "https://titanhacks.devpost.com/"
+  },
+  {
+    "id": "strike-2019",
+    "name": "Strike: A Virtual Lightning Hackathon",
+    "date": "2019-11",
+    "location": null,
+    "result": null,
+    "projectIds": [
+      "evliion"
+    ],
+    "logo": null,
+    "devpostUrl": "https://strike.devpost.com/"
   }
 ]
