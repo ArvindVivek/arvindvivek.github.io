@@ -1,50 +1,47 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
+type State = { at: number[]; speed: number; awake: string[]; top: number };
+type Stage = HTMLCanvasElement & { world: { state: State; place: (at: number[], yaw: number, pitch: number) => void } };
 const errors: string[] = [];
-const open = async (page: Page) => {
-  errors.length = 0;
-  page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text())) errors.push(m.text()); });
-  page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/"); await expect(page.locator("canvas")).toHaveClass(/opacity-100/, { timeout: 40_000 });
+const open = async (page: Page, flown = true) => {
+  errors.length = 0; page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/GPU stall|GL Driver/.test(m.text())) errors.push(m.text()); }); page.on("pageerror", (e) => errors.push(e.message));
+  if (flown) await page.addInitScript(() => localStorage.setItem("flown", "1")); await page.goto("/"); await expect(page.locator("canvas")).toHaveClass(/opacity-100/, { timeout: 45_000 });
 };
-/** How much there is to see in the middle of the screen: 0 for a flat color. One bad number in a shader turns it all black. */
-const picture = async (page: Page) => {
-  const v = page.viewportSize()!, shot = await page.screenshot({ clip: { x: v.width * 0.1, y: v.height * 0.2, width: v.width * 0.8, height: v.height * 0.55 } });
-  return (await sharp(shot).greyscale().stats()).channels[0].stdev;
-};
-const place = (page: Page, name: string) => page.getByRole("group", { name: "Places" }).getByRole("button", { name });
+const state = (page: Page) => page.evaluate(() => (document.querySelector("canvas") as Stage).world.state);
+const place = (page: Page, at: number[], yaw = 0, pitch = 0) => page.evaluate(([a, y, p]) => (document.querySelector("canvas") as Stage).world.place(a as number[], y as number, p as number), [at, yaw, pitch] as const);
+/** How much there is to see: 0 for a flat color. One bad number in a shader turns the whole screen black. */
+const picture = async (page: Page) => { const v = page.viewportSize()!, shot = await page.screenshot({ clip: { x: v.width * 0.1, y: v.height * 0.2, width: v.width * 0.8, height: v.height * 0.6 } }); return (await sharp(shot).greyscale().stats()).channels[0].stdev; };
 
-test("opens on the astronaut, with the logo, links and name, and nothing scrolls", async ({ page }) => {
-  await open(page); await page.waitForTimeout(6500);
-  expect(await picture(page)).toBeGreaterThan(12);
+test("opens on a picture with the logo, links, name and UTC clock, and nothing scrolls", async ({ page }) => {
+  await open(page); await page.waitForTimeout(6500); expect(await picture(page)).toBeGreaterThan(8);
   const to = { GitHub: "https://github.com/ArvindVivek", LinkedIn: "https://www.linkedin.com/in/arvind-vivekanandan", X: "https://x.com/arvindvivek03" };
   for (const [name, href] of Object.entries(to)) await expect(page.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
-  await expect(page.getByRole("link", { name: "Email" })).toHaveAttribute("href", /^mailto:.+@/);
-  expect((await page.getByRole("button", { name: "Back to the astronaut" }).boundingBox())!.width).toBeGreaterThanOrEqual(72);
-  expect(await page.evaluate(() => [document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth])).toEqual([0, 0]);
-  expect(errors).toEqual([]);
+  await expect(page.getByRole("link", { name: "Email" })).toHaveAttribute("href", /^mailto:.+@/); await expect(page.getByText("© 2026 Arvind Vivekanandan")).toBeVisible();
+  const clock = page.locator(".clock time"), shown = Date.parse((await clock.getAttribute("datetime"))!); expect(Math.abs(shown - Date.now())).toBeLessThan(2500); await expect(clock).toHaveText(/^\d{6}$/);
+  expect(await page.evaluate(() => [document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth])).toEqual([0, 0]); expect(errors).toEqual([]);
 });
 
-test("every place can be visited and does its one thing", async ({ page }) => {
-  await open(page);
-  const act = page.locator("button.touch-none"), hold = async (ms: number) => { const b = (await act.boundingBox())!; await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(ms); };
-  await page.waitForTimeout(5200);
-  await place(page, "Lost ship").click(); await expect(place(page, "Lost ship")).toHaveAttribute("aria-pressed", "true"); await page.waitForTimeout(3600); expect(await picture(page)).toBeGreaterThan(12);
-  await act.click(); await expect(act).toHaveText("Let it sleep");
-  await place(page, "Rocket").click(); await page.waitForTimeout(3600); await hold(1500); expect(await picture(page)).toBeGreaterThan(12); await page.mouse.up(); await page.waitForTimeout(900); expect(await picture(page)).toBeGreaterThan(8);
-  // Holding on at the black hole pulls you through, back to the astronaut under another sky.
-  await place(page, "Black hole").click(); await page.waitForTimeout(3800); expect(await picture(page)).toBeGreaterThan(12); await hold(3600); await expect(place(page, "Astronaut")).toHaveAttribute("aria-pressed", "true"); await page.mouse.up();
-  await page.waitForTimeout(3800); expect(await picture(page)).toBeGreaterThan(12); expect(errors).toEqual([]);
+test("W, A, S, D and Shift fly the suit, the logo brings it back", async ({ page, isMobile }) => {
+  test.skip(!!isMobile, "phones fly by thumb"); await open(page, false); await page.waitForTimeout(500);
+  await page.keyboard.down("KeyW"); await page.waitForTimeout(2500); const a = await state(page); expect(a.at[2]).toBeLessThan(-15); expect(a.speed).toBeGreaterThan(12);
+  await page.keyboard.down("Shift"); await page.waitForTimeout(1800); const b = await state(page); expect(b.speed).toBeGreaterThan(a.speed * 1.5); await page.keyboard.up("Shift"); await page.keyboard.up("KeyW");
+  await page.getByRole("button", { name: "Back to the start" }).click(); await page.waitForTimeout(300); const c = await state(page); expect(Math.hypot(...c.at)).toBeLessThan(2); expect(errors).toEqual([]);
 });
 
-test("objects are reached by clicking them, and Escape or the logo leads back", async ({ page, isMobile }) => {
-  test.skip(!!isMobile, "positions differ on a phone; the dots are tested there");
-  await open(page); await page.waitForTimeout(6000);
-  await page.mouse.click(1240, 660); await expect(place(page, "Rocket")).toHaveAttribute("aria-pressed", "true");
-  await page.keyboard.press("Escape"); await expect(place(page, "Astronaut")).toHaveAttribute("aria-pressed", "true");
-  await place(page, "Black hole").focus(); await page.keyboard.press("Enter"); await expect(place(page, "Black hole")).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "Back to the astronaut" }).click(); await expect(place(page, "Astronaut")).toHaveAttribute("aria-pressed", "true");
+test("a thumb flies and another looks", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "touch only"); await open(page); const v = page.viewportSize()!, cdp = await page.context().newCDPSession(page), send = (type: "touchStart" | "touchMove" | "touchEnd", y: number) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: v.width * 0.25, y, id: 1 }] });
+  await send("touchStart", v.height * 0.7); await send("touchMove", v.height * 0.7 - 50); await page.waitForTimeout(3500); const s = await state(page); await send("touchEnd", 0); expect(Math.hypot(...s.at)).toBeGreaterThan(8); expect(errors).toEqual([]);
+});
+
+test("the keyboard can fly to every place without the flight keys", async ({ page }) => {
+  await open(page); await page.waitForTimeout(500); const b = page.getByRole("button", { name: "Fly to Needle" }); await b.focus(); await expect(b).toBeInViewport(); await page.keyboard.press("Enter"); await page.waitForTimeout(4500); const s = await state(page); expect(Math.hypot(s.at[0] - 4, s.at[1], s.at[2] + 26)).toBeLessThan(6); await expect(page.getByRole("navigation", { name: "Fly to" }).getByRole("button")).toHaveCount(6);
+});
+
+test("every place draws, and the ship wakes when you come near", async ({ page }) => {
+  await open(page); await page.waitForLoadState("networkidle"); await page.waitForTimeout(1500);
+  for (const [name, at, yaw, pitch] of [["ship", [-112, 30, -215], 0, 0], ["relay", [284, -24, -402], -0.5, -0.2], ["garden", [386, 132, -778], -1.1, -0.2], ["gate", [-905, 103, -1010], 0.85, 0.05], ["hole", [1180, 745, -1130], -1.05, 0.4]] as const) { await place(page, [...at], yaw, pitch); await page.waitForTimeout(900); expect(await picture(page), name).toBeGreaterThan(5); }
+  expect((await state(page)).awake).toContain("leviathan"); expect(errors).toEqual([]);
 });
 
 test("without 3D there is still a picture and every link", async ({ page }) => {
