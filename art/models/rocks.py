@@ -185,7 +185,7 @@ def rock(i, voxel=.0135):
 
 
 def main():
-    fresh(); out = []; quick = "quick" in sys.argv
+    fresh(); bpy.context.scene.cycles.device = "CPU"; out = []; quick = "quick" in sys.argv
     for i in range(5):
         full = rock(i, .024 if quick else .0135); print("rock", i, len(full.data.polygons), "faces")
         for k, count in enumerate((3650, 800, 180)):
@@ -199,7 +199,7 @@ def main():
     for i, o in enumerate(out): tone(o, lambda p, i=i // 3: .5 + .5 * noise3(p, 1.8, 3, 900 + i) + .25 * (beds(p @ (np.array(SHAPES[i][5][2], np.float32) / np.linalg.norm(SHAPES[i][5][2])), SHAPES[i][5][0], 500 + i) - .5)); o.location = (0, 0, 0); settle(o)
     bpy.context.view_layer.update(); export("rocks", out)
     for o in out: k = int(o.name[-1]); i = int(o.name[1]); o.location = (i * 2.15, 0, -2.2 * k); o.rotation_euler = (.2, .1, i * 1.3)
-    preview("rock", [((4.3, -14, -.6), (4.3, 0, -1.6), 28), ((1.2, -4.6, .8), (1.1, 0, 0), 28), ((7.5, -4.6, .8), (7.5, 0, 0), 28), ((4.3, -2.7, .5), (4.3, 0, 0), 38)], exposure=.8, samples=24)
+    bpy.context.scene.cycles.device = "GPU"; preview("rock", [((4.3, -14, -.6), (4.3, 0, -1.6), 28), ((1.2, -4.6, .8), (1.1, 0, 0), 28), ((7.5, -4.6, .8), (7.5, 0, 0), 28), ((4.3, -2.7, .5), (4.3, 0, 0), 38)], exposure=.8, samples=24)
 
 
 if __name__ == "__main__": main()

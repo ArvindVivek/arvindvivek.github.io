@@ -26,7 +26,7 @@ export class Site {
     this.root.add(scene); this.root.updateMatrixWorld(true); if (!this.lods.size) this.first.copy(this.root.matrixWorld);
     scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {
-        const slot = (o.material as THREE.Material).name; o.material = this.materials.get(this.id, slot, this.wake); o.castShadow = shadows && !["glass", "film", "water", "lampgold", "lampice", "void"].includes(slot); o.receiveShadow = true;
+        const slot = o.name.startsWith("litter") ? "litter" : (o.material as THREE.Material).name; o.material = this.materials.get(this.id, slot, this.wake); o.castShadow = shadows && !["glass", "film", "water", "lampgold", "lampice", "void"].includes(slot); o.receiveShadow = true;
         if (slot === "leaf") o.customDepthMaterial = undefined; if (slot === "glass" || slot === "film") o.renderOrder = 5;
       }
       const part = o.name.match(/^(.*)_LOD(\d)$/); if (part) { const l = this.lods.get(part[1]) ?? { levels: [], limits, middle: new THREE.Vector3(), radius: 0 }; l.levels[+part[2]] = o; const b = new THREE.Box3().setFromObject(o); if (l.radius === 0) { b.getCenter(l.middle); l.radius = b.getSize(this.v).length() / 2; } this.lods.set(part[1], l); }
@@ -82,11 +82,11 @@ export function plain(mesh: THREE.Mesh, into?: THREE.Object3D) {
 /** Thousands of small parts in one draw. Each is drawn only while it is big enough on screen to matter. */
 export class Swarm {
   readonly mesh: THREE.BatchedMesh; private at: Float32Array; private size: Float32Array; private cursor = 0; private seen: Uint8Array; private n: number; private m = new THREE.Matrix4();
-  constructor(kit: THREE.Object3D, data: Sets, parent: THREE.Object3D, material: THREE.Material, private small: number) {
+  constructor(kit: THREE.Object3D, data: Sets, parent: THREE.Object3D, material: THREE.Material, private small: number, pick: (size: number) => boolean, shadows: boolean) {
     kit.updateMatrixWorld(true); const shapes = new Map<string, { g: THREE.BufferGeometry; r: number }>(); let verts = 0, index = 0;
     kit.traverse((o) => { const n = o.name.match(/^(.*)_LOD0$/)?.[1]; if (!n) return; o.traverse((c) => { if (c instanceof THREE.Mesh) { const g = plain(c); g.computeBoundingSphere(); shapes.set(n, { g, r: g.boundingSphere!.radius }); verts += g.getAttribute("position").count; index += g.index!.count; } }); });
-    const used = data.sets.filter((s) => shapes.has(s.node)); this.n = used.reduce((a, s) => a + s.m.length / 10, 0); this.at = new Float32Array(this.n * 3); this.size = new Float32Array(this.n); this.seen = new Uint8Array(this.n).fill(1);
-    this.mesh = new THREE.BatchedMesh(Math.max(1, this.n), verts, index, material); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.sortObjects = false; const ids = new Map([...shapes].map(([k, s]) => [k, this.mesh.addGeometry(s.g)])); parent.updateMatrixWorld(true);
+    const used = data.sets.filter((s) => shapes.has(s.node)).map((s) => { const r = shapes.get(s.node)!.r * 2, m: number[] = []; for (let k = 0; k < s.m.length; k += 10) if (pick(r * Math.max(s.m[k + 7], s.m[k + 8], s.m[k + 9]))) m.push(...s.m.slice(k, k + 10)); return { ...s, m }; }); this.n = used.reduce((a, s) => a + s.m.length / 10, 0); this.at = new Float32Array(this.n * 3); this.size = new Float32Array(this.n); this.seen = new Uint8Array(this.n).fill(1);
+    this.mesh = new THREE.BatchedMesh(Math.max(1, this.n), verts, index, material); this.mesh.castShadow = shadows; this.mesh.receiveShadow = true; this.mesh.sortObjects = false; const ids = new Map([...shapes].map(([k, s]) => [k, this.mesh.addGeometry(s.g)])); parent.updateMatrixWorld(true);
     const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); let i = 0;
     for (const set of used) for (let k = 0; k < set.m.length; k += 10) { const id = this.mesh.addInstance(ids.get(set.node)!), a = set.m; p.set(a[k], a[k + 1], a[k + 2]); q.set(a[k + 3], a[k + 4], a[k + 5], a[k + 6]); s.set(a[k + 7], a[k + 8], a[k + 9]); this.mesh.setMatrixAt(id, this.m.compose(p, q, s)); p.applyMatrix4(parent.matrixWorld).toArray(this.at, i * 3); this.size[i++] = shapes.get(set.node)!.r * 2 * Math.max(s.x, s.y, s.z); }
     parent.add(this.mesh);

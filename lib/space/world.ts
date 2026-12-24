@@ -26,10 +26,12 @@ const FIRST_SETS = ["hull", "mech", "trim", "rock"] as const;
 
 /** How near the Needle you can climb in, in meters: anywhere along its 19 m length counts as beside it. */
 const REACH = 16;
+/** From this size in meters a part of the big ship casts its own shadow. */
+const BIG = 6;
 
 export class World {
   private renderer: THREE.WebGLRenderer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(45, 1, 0.3, 5500); private pipe!: Pipeline; private tier: Tier; private ratio: number;
-  private flight = new Flight(); private flyer!: Flyer; private sites = new Map<PlaceId, Site>(); private wakes = new Map<PlaceId, Wake>(); private materials!: Materials; private kit: Swarm | null = null; private belt: Belt | null = null; private film: THREE.ShaderMaterial | null = null; private lock: THREE.ShaderMaterial | null = null; private pool: ReturnType<typeof makePool> | null = null; private beam: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null; private side = 0; private glow = new THREE.PointLight(0x6fa8ff, 0, 420, 1.1); /* the film's light on the stones round it */ private dish = -1; private lamps = [0, 1, 2].map(() => new THREE.SpotLight(0xffb84a, 0, 60, 0.6, 0.7, 1.4)); private loader!: Loader; private seen = new Set<PlaceId>();
+  private flight = new Flight(); private flyer!: Flyer; private sites = new Map<PlaceId, Site>(); private wakes = new Map<PlaceId, Wake>(); private materials!: Materials; private kit: Swarm | null = null; private bits: Swarm | null = null; private belt: Belt | null = null; private film: THREE.ShaderMaterial | null = null; private lock: THREE.ShaderMaterial | null = null; private pool: ReturnType<typeof makePool> | null = null; private beam: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null; private side = 0; private glow = new THREE.PointLight(0x6fa8ff, 0, 420, 1.1); /* the film's light on the stones round it */ private dish = -1; private lamps = [0, 1, 2].map(() => new THREE.SpotLight(0xffb84a, 0, 60, 0.6, 0.7, 1.4)); private loader!: Loader; private seen = new Set<PlaceId>();
   private nebula = new Nebula(); private sky = makeSky(this.nebula.target.texture); private skyNow = 0; private hole!: ReturnType<typeof makeHole>; private dust!: ReturnType<typeof makeDust>; private sun = new SunLight(0xfff0dc, 3.2); private bounce = new THREE.DirectionalLight(0x2b5cc8, 0.5);
   private held = new Set<string>(); private steer: Steer = { x: 0, y: 0, z: 0, roll: 0, boost: false }; private aim = new THREE.Vector2(); private turning = new THREE.Vector2(); private stick = { id: -1, x: 0, y: 0, dx: 0, dy: 0 }; private drag = { id: -1, x: 0, y: 0, moved: 0 }; private touch = false;
   private eye = new THREE.Vector3(); private gaze = new THREE.Quaternion(); private arm = 8.5; private aside = 0; private fov = 45; private shake = 0; private flash = 0; private opening = 0; private auto: { from: THREE.Vector3; to: THREE.Vector3; turn: THREE.Quaternion; id: PlaceId; t: number; time: number } | null = null;
@@ -61,7 +63,10 @@ export class World {
     if (!site) { site = new Site(id, this.materials, this.wakes.get(id)!); setPlace(site.root, id); this.sites.set(id, site); this.scene.add(site.root); }
     const before = site.solids.length; for (const s of scenes) if (s) site.add(s, limits); this.flight.solids.push(...site.solids.slice(before)); return site;
   }
-  private async addKit() { const site = this.sites.get("leviathan"), [kit, data] = await Promise.all([this.optional(this.loader.scene("kit")), this.optional(this.loader.sets("leviathan"))]); if (site && kit && data) this.kit = new Swarm(kit, data, site.root, this.materials.get("leviathan", "mech", site.wake), this.tier.name === "low" ? 220 : 400); }
+  private async addKit() { const site = this.sites.get("leviathan"), [kit, data] = await Promise.all([this.optional(this.loader.scene("kit")), this.optional(this.loader.sets("leviathan"))]); if (!site || !kit || !data) return;
+    // Only big parts cast shadows: each caster is drawn twice more, and under a small part the ambient shading already does the work.
+    const make = (big: boolean) => new Swarm(kit, data, site.root, this.materials.get("leviathan", "mech", site.wake), this.tier.name === "low" ? 220 : 400, (size) => size >= BIG === big, big); this.kit = make(true); this.bits = make(false);
+  }
   /** The rest arrives while you are already flying. */
   private async later() { await this.bring("leviathan", ["leviathan"], [140, 700]); if (this.dead) return; this.addHaze(); await this.places2(); if (this.dead || this.tier.name === "low") return; for (const n of ["hull", "mech", "trim"] as const) { await this.optional(this.materials.load(n, "2k")); if (this.dead) return; } }
 
@@ -166,7 +171,7 @@ export class World {
   private cross() { this.flash = 1; this.paintSky(this.skyNow + 1); }
   private stir(id: PlaceId, from: THREE.Vector3) { const w = this.wakes.get(id)!; if (w.reach.value < 0) { w.from.value.copy(from); w.reach.value = 0; this.seen.add(id); } }
   private places(dt: number) {
-    const at = this.flight.at, eye = this.camera.position; for (const s of this.sites.values()) { s.detail(eye); s.move(dt); } if (this.kit) { this.kit.cull(eye); this.kit.mesh.castShadow = eye.distanceTo(this.w.set(...PLACES.leviathan.at)) < PLACES.leviathan.radius + 60; } // from further off their shadows are too small to see and would draw thousands of parts twice more
+    const at = this.flight.at, eye = this.camera.position; for (const s of this.sites.values()) { s.detail(eye); s.move(dt); } this.bits?.cull(eye); if (this.kit) { this.kit.cull(eye); this.kit.mesh.castShadow = eye.distanceTo(this.w.set(...PLACES.leviathan.at)) < PLACES.leviathan.radius + 60; } // from further off their shadows are too small to see and would draw thousands of parts twice more
     this.belt?.update(eye, this.time); this.gate(dt); this.relay(dt); this.garden(dt); this.light(dt);
     const ship = this.sites.get("leviathan"); if (ship?.inside("TR_wake", at)) this.stir("leviathan", ship.point("TR_wake")); const n = this.sites.get("needle"); if (n) { const near = !this.piloting && at.distanceTo(n.root.position) < REACH; this.offer(this.ride ? null : this.piloting ? "leave" : near ? "board" : null); if (near) this.stir("needle", n.root.position); for (const p of ["PV_canopy", "PV_radl", "PV_radr"]) n.open(p, near || this.ride ? 1 : 0); }
     for (const w of this.wakes.values()) if (w.reach.value >= 0 && w.reach.value < 900) w.reach.value += dt * 60;

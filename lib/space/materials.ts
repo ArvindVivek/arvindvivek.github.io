@@ -24,7 +24,7 @@ export class Materials {
     for (const [key, m] of this.made) if (m instanceof THREE.MeshStandardMaterial && this.source(key.split("/")[1]) === name) this.dress(m, name); if (old) for (const t of Object.values(old)) t?.dispose();
   }
   async loadDetail() { this.detail.value = await this.image("detail-normal-1k", false); }
-  private source(slot: string) { return slot === "hullblack" ? "hull" : slot; }
+  private source(slot: string) { return slot === "hullblack" ? "hull" : slot === "litter" ? "leaf" : slot; }
   private dress(m: THREE.MeshStandardMaterial, set: SetName) { const s = this.sets.get(set) ?? { ...PLAIN, glow: set === "trim" ? PLAIN.glow : undefined }; if (m.name !== "hullblack") m.map = s.color; m.normalMap = s.normal; m.aoMap = m.roughnessMap = m.metalnessMap = s.orm; if (s.glow) m.emissiveMap = s.glow; }
 
   /** The material for a slot at one place. Places have their own wake and, if given, their own reflections. */
@@ -43,7 +43,7 @@ export class Materials {
     if (black) m = new THREE.MeshPhysicalMaterial({ ...base, color: 0x0b0d12, clearcoat: 1, clearcoatRoughness: 0.06, roughness: 0.62, metalness: 0.4 });
     else if (slot === "foil") m = new THREE.MeshStandardMaterial({ ...base, color: 0xffb45a, roughness: 0.3 });
     else if (slot === "solar") m = new THREE.MeshPhysicalMaterial({ ...base, color: 0x0a1330, roughness: 0.24, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05 });
-    else if (slot === "leaf") m = new THREE.MeshStandardMaterial({ ...base, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.5 });
+    else if (slot === "leaf" || slot === "litter") m = new THREE.MeshStandardMaterial({ ...base, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.5 });
     else m = new THREE.MeshStandardMaterial(base);
     m.name = slot; if (tex) this.dress(m, set); if (slot === "trim") { m.emissive.copy(GOLD); m.emissiveIntensity = 5.5; }
     m.onBeforeCompile = (s) => {
@@ -63,7 +63,7 @@ export class Materials {
       const uv = (chunk: string) => { let c = THREE.ShaderChunk[chunk as keyof typeof THREE.ShaderChunk]; for (const n of ["vMapUv", "vNormalMapUv", "vRoughnessMapUv", "vMetalnessMapUv", "vAoMapUv", "vEmissiveMapUv"]) c = c.replaceAll(n, "pUv"); return c; };
       let f = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vAt; uniform vec3 wakeFrom; uniform float wakeReach, time; uniform sampler2D detailMap; ${NOISE}`);
       if (tex) f = f.replace("void main() {", /* glsl */ `void main() {
-        vec2 pUv = vNormalMapUv; float away = length(vViewPosition);
+        vec2 pUv = vNormalMapUv; float away = length(vViewPosition); ${slot === "leaf" ? "if (away < 2.2) discard; // a leaf against the lens would fill the picture" : ""}
         ${deep ? /* glsl */ `if (away < 14.) { // relief: walk the view ray into the height map
           vec3 dx = dFdx(vAt), dy = dFdy(vAt), n0 = normalize(cross(dx, dy)); vec2 ux = dFdx(pUv), uy = dFdy(pUv); float det = ux.x * uy.y - ux.y * uy.x;
           if (abs(det) > 1e-12) { vec3 T = (dx * uy.y - dy * ux.y) / det, B = (dy * ux.x - dx * uy.x) / det, e = normalize(cameraPosition - vAt); float up = max(abs(dot(n0, e)), .22); float depth = .05 * smoothstep(14., 8., away);
