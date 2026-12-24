@@ -1,527 +1,5 @@
 {
-  "wall": {
-    "desktop": [
-      {
-        "slug": "simplecell",
-        "name": "SimpleCell",
-        "accent": "#38A1DB",
-        "cell": 0
-      },
-      {
-        "slug": "valvision",
-        "name": "ValVision",
-        "accent": "#FF4655",
-        "cell": 1
-      },
-      {
-        "slug": "mango",
-        "name": "Mango",
-        "accent": "#F59E0B",
-        "cell": 2
-      },
-      {
-        "slug": "day1",
-        "name": "Day 1",
-        "accent": "#14A6A0",
-        "cell": 3
-      },
-      {
-        "slug": "e4",
-        "name": "E4",
-        "accent": "#D4F73F",
-        "cell": 4
-      },
-      {
-        "slug": "spark",
-        "name": "Spark",
-        "accent": "#8FEAFF",
-        "cell": 5
-      },
-      {
-        "slug": "autolabel",
-        "name": "AutoLabel",
-        "accent": "#32B34E",
-        "cell": 6
-      },
-      {
-        "slug": "ukiyoduels",
-        "name": "Ukiyo Duels",
-        "accent": "#D23A40",
-        "cell": 7
-      },
-      {
-        "slug": "synapse",
-        "name": "Synapse",
-        "accent": "#592673",
-        "cell": 8
-      },
-      {
-        "slug": "stilltrue",
-        "name": "StillTrue",
-        "accent": "#2563EB",
-        "cell": 9
-      },
-      {
-        "slug": "valkey-qnx",
-        "name": "Valkey for QNX",
-        "accent": "#0F172A",
-        "cell": 10
-      },
-      {
-        "slug": "ukiyo",
-        "name": "Ukiyo",
-        "accent": "#B8332A",
-        "cell": 11
-      },
-      {
-        "slug": "glint",
-        "name": "Glint",
-        "accent": "#8B7CFF",
-        "cell": 12
-      },
-      {
-        "slug": "playground",
-        "name": "Playground",
-        "accent": "#5B7CFF",
-        "cell": 13
-      },
-      {
-        "slug": "lumina",
-        "name": "Lumina",
-        "accent": "#E11D48",
-        "cell": 14
-      },
-      {
-        "slug": "mosaic",
-        "name": "Mosaic",
-        "accent": "#0F766E",
-        "cell": 15
-      },
-      {
-        "slug": "simpleflow",
-        "name": "SimpleFlow",
-        "accent": "#7C3AED",
-        "cell": 16
-      },
-      {
-        "slug": "bridgegood-careers",
-        "name": "BRIDGEGOOD Careers",
-        "accent": "#EA580C",
-        "cell": 17
-      },
-      {
-        "slug": "on-notice",
-        "name": "On Notice",
-        "accent": "#0F766E",
-        "cell": 18
-      },
-      {
-        "slug": "replug",
-        "name": "Replug",
-        "accent": "#16A34A",
-        "cell": 19
-      },
-      {
-        "slug": "rulesmith",
-        "name": "Rulesmith",
-        "accent": "#B45309",
-        "cell": 20
-      },
-      {
-        "slug": "platecard",
-        "name": "Platecard",
-        "accent": "#E11D48",
-        "cell": 21
-      },
-      {
-        "slug": "sayable",
-        "name": "Sayable",
-        "accent": "#0284C7",
-        "cell": 22
-      },
-      {
-        "slug": "budgetd",
-        "name": "Budgetd",
-        "accent": "#7C3AED",
-        "cell": 23
-      },
-      {
-        "slug": "ntoflame",
-        "name": "ntoflame",
-        "accent": "#EA580C",
-        "cell": 24
-      },
-      {
-        "slug": "thrifty",
-        "name": "Thrifty",
-        "accent": "#A3C614",
-        "cell": 25
-      },
-      {
-        "slug": "simplecell",
-        "name": "SimpleCell",
-        "accent": "#38A1DB",
-        "cell": 26
-      },
-      {
-        "slug": "valvision",
-        "name": "ValVision",
-        "accent": "#FF4655",
-        "cell": 27
-      },
-      {
-        "slug": "mango",
-        "name": "Mango",
-        "accent": "#F59E0B",
-        "cell": 28
-      },
-      {
-        "slug": "day1",
-        "name": "Day 1",
-        "accent": "#14A6A0",
-        "cell": 29
-      },
-      {
-        "slug": "e4",
-        "name": "E4",
-        "accent": "#D4F73F",
-        "cell": 30
-      },
-      {
-        "slug": "spark",
-        "name": "Spark",
-        "accent": "#8FEAFF",
-        "cell": 31
-      },
-      {
-        "slug": "autolabel",
-        "name": "AutoLabel",
-        "accent": "#32B34E",
-        "cell": 32
-      },
-      {
-        "slug": "ukiyoduels",
-        "name": "Ukiyo Duels",
-        "accent": "#D23A40",
-        "cell": 33
-      },
-      {
-        "slug": "synapse",
-        "name": "Synapse",
-        "accent": "#592673",
-        "cell": 34
-      },
-      {
-        "slug": "valkey-qnx",
-        "name": "Valkey for QNX",
-        "accent": "#0F172A",
-        "cell": 35
-      },
-      {
-        "slug": "ukiyo",
-        "name": "Ukiyo",
-        "accent": "#B8332A",
-        "cell": 36
-      },
-      {
-        "slug": "glint",
-        "name": "Glint",
-        "accent": "#8B7CFF",
-        "cell": 37
-      },
-      {
-        "slug": "playground",
-        "name": "Playground",
-        "accent": "#5B7CFF",
-        "cell": 38
-      },
-      {
-        "slug": "lumina",
-        "name": "Lumina",
-        "accent": "#E11D48",
-        "cell": 39
-      },
-      {
-        "slug": "mosaic",
-        "name": "Mosaic",
-        "accent": "#0F766E",
-        "cell": 40
-      },
-      {
-        "slug": "simpleflow",
-        "name": "SimpleFlow",
-        "accent": "#7C3AED",
-        "cell": 41
-      },
-      {
-        "slug": "bridgegood-careers",
-        "name": "BRIDGEGOOD Careers",
-        "accent": "#EA580C",
-        "cell": 42
-      },
-      {
-        "slug": "replug",
-        "name": "Replug",
-        "accent": "#16A34A",
-        "cell": 43
-      },
-      {
-        "slug": "rulesmith",
-        "name": "Rulesmith",
-        "accent": "#B45309",
-        "cell": 44
-      },
-      {
-        "slug": "platecard",
-        "name": "Platecard",
-        "accent": "#E11D48",
-        "cell": 45
-      },
-      {
-        "slug": "budgetd",
-        "name": "Budgetd",
-        "accent": "#7C3AED",
-        "cell": 46
-      },
-      {
-        "slug": "thrifty",
-        "name": "Thrifty",
-        "accent": "#A3C614",
-        "cell": 47
-      }
-    ],
-    "mobile": [
-      {
-        "slug": "simplecell",
-        "name": "SimpleCell",
-        "accent": "#38A1DB",
-        "cell": 0
-      },
-      {
-        "slug": "valvision",
-        "name": "ValVision",
-        "accent": "#FF4655",
-        "cell": 1
-      },
-      {
-        "slug": "mango",
-        "name": "Mango",
-        "accent": "#F59E0B",
-        "cell": 2
-      },
-      {
-        "slug": "day1",
-        "name": "Day 1",
-        "accent": "#14A6A0",
-        "cell": 3
-      },
-      {
-        "slug": "e4",
-        "name": "E4",
-        "accent": "#D4F73F",
-        "cell": 4
-      },
-      {
-        "slug": "spark",
-        "name": "Spark",
-        "accent": "#8FEAFF",
-        "cell": 5
-      },
-      {
-        "slug": "autolabel",
-        "name": "AutoLabel",
-        "accent": "#32B34E",
-        "cell": 6
-      },
-      {
-        "slug": "ukiyoduels",
-        "name": "Ukiyo Duels",
-        "accent": "#D23A40",
-        "cell": 7
-      },
-      {
-        "slug": "synapse",
-        "name": "Synapse",
-        "accent": "#592673",
-        "cell": 8
-      },
-      {
-        "slug": "stilltrue",
-        "name": "StillTrue",
-        "accent": "#2563EB",
-        "cell": 9
-      },
-      {
-        "slug": "valkey-qnx",
-        "name": "Valkey for QNX",
-        "accent": "#0F172A",
-        "cell": 10
-      },
-      {
-        "slug": "ukiyo",
-        "name": "Ukiyo",
-        "accent": "#B8332A",
-        "cell": 11
-      },
-      {
-        "slug": "glint",
-        "name": "Glint",
-        "accent": "#8B7CFF",
-        "cell": 12
-      },
-      {
-        "slug": "playground",
-        "name": "Playground",
-        "accent": "#5B7CFF",
-        "cell": 13
-      },
-      {
-        "slug": "lumina",
-        "name": "Lumina",
-        "accent": "#E11D48",
-        "cell": 14
-      },
-      {
-        "slug": "mosaic",
-        "name": "Mosaic",
-        "accent": "#0F766E",
-        "cell": 15
-      },
-      {
-        "slug": "simpleflow",
-        "name": "SimpleFlow",
-        "accent": "#7C3AED",
-        "cell": 16
-      },
-      {
-        "slug": "bridgegood-careers",
-        "name": "BRIDGEGOOD Careers",
-        "accent": "#EA580C",
-        "cell": 17
-      },
-      {
-        "slug": "on-notice",
-        "name": "On Notice",
-        "accent": "#0F766E",
-        "cell": 18
-      },
-      {
-        "slug": "replug",
-        "name": "Replug",
-        "accent": "#16A34A",
-        "cell": 19
-      },
-      {
-        "slug": "rulesmith",
-        "name": "Rulesmith",
-        "accent": "#B45309",
-        "cell": 20
-      },
-      {
-        "slug": "platecard",
-        "name": "Platecard",
-        "accent": "#E11D48",
-        "cell": 21
-      },
-      {
-        "slug": "sayable",
-        "name": "Sayable",
-        "accent": "#0284C7",
-        "cell": 22
-      },
-      {
-        "slug": "budgetd",
-        "name": "Budgetd",
-        "accent": "#7C3AED",
-        "cell": 23
-      },
-      {
-        "slug": "ntoflame",
-        "name": "ntoflame",
-        "accent": "#EA580C",
-        "cell": 24
-      },
-      {
-        "slug": "thrifty",
-        "name": "Thrifty",
-        "accent": "#A3C614",
-        "cell": 25
-      },
-      {
-        "slug": "simplecell",
-        "name": "SimpleCell",
-        "accent": "#38A1DB",
-        "cell": 26
-      },
-      {
-        "slug": "valvision",
-        "name": "ValVision",
-        "accent": "#FF4655",
-        "cell": 27
-      },
-      {
-        "slug": "mango",
-        "name": "Mango",
-        "accent": "#F59E0B",
-        "cell": 28
-      },
-      {
-        "slug": "day1",
-        "name": "Day 1",
-        "accent": "#14A6A0",
-        "cell": 29
-      },
-      {
-        "slug": "e4",
-        "name": "E4",
-        "accent": "#D4F73F",
-        "cell": 30
-      },
-      {
-        "slug": "spark",
-        "name": "Spark",
-        "accent": "#8FEAFF",
-        "cell": 31
-      }
-    ],
-    "atlas": {
-      "desktop": {
-        "src": "/wall/wall-48.webp",
-        "w": 2048,
-        "h": 1696,
-        "cellW": 340,
-        "cellH": 212,
-        "cols": 6
-      },
-      "mobile": {
-        "src": "/wall/wall-32.webp",
-        "w": 1024,
-        "h": 1280,
-        "cellW": 256,
-        "cellH": 160,
-        "cols": 4
-      }
-    }
-  },
   "thumbs": {
-    "diploy": {
-      "src": "/thumbs/diploy.webp",
-      "alt": "Diploy, AI hiring software for the skilled trades",
-      "w": 640,
-      "h": 427
-    },
-    "simplecell": {
-      "src": "/thumbs/simplecell.webp",
-      "alt": "SimpleCell chat beside a script editor and data chart",
-      "w": 600,
-      "h": 338
-    },
-    "valvision": {
-      "src": "/thumbs/valvision.webp",
-      "alt": "ValVision detecting players and map positions in a Valorant clip",
-      "w": 640,
-      "h": 360
-    },
     "mango": {
       "src": "/thumbs/mango.webp",
       "alt": "Mango clinical trial search for rare disease patients",
@@ -531,72 +9,6 @@
     "day1": {
       "src": "/thumbs/day1.webp",
       "alt": "The first slide of a deck",
-      "w": 640,
-      "h": 400
-    },
-    "e4": {
-      "src": "/thumbs/e4.webp",
-      "alt": "The Lab grades every move, says why and shows the better one; ask about any move",
-      "w": 640,
-      "h": 400
-    },
-    "spark": {
-      "src": "/thumbs/spark.webp",
-      "alt": "Locked on and firing, low over an avenue",
-      "w": 640,
-      "h": 400
-    },
-    "autolabel": {
-      "src": "/thumbs/autolabel.webp",
-      "alt": "Boxes drawn on a busy street, ready to check",
-      "w": 640,
-      "h": 400
-    },
-    "ukiyoduels": {
-      "src": "/thumbs/ukiyoduels.webp",
-      "alt": "Pick a card each turn; both of you see every hand",
-      "w": 640,
-      "h": 400
-    },
-    "synapse": {
-      "src": "/thumbs/synapse.webp",
-      "alt": "Pick suggestions with the reason for each",
-      "w": 640,
-      "h": 400
-    },
-    "hanoot": {
-      "src": "/thumbs/hanoot.webp",
-      "alt": "A day out planned stop by stop, with a photo of every place",
-      "w": 640,
-      "h": 1390
-    },
-    "stilltrue": {
-      "src": "/thumbs/stilltrue.webp",
-      "alt": "StillTrue app banner",
-      "w": 640,
-      "h": 313
-    },
-    "valkey-qnx": {
-      "src": "/thumbs/valkey-qnx.webp",
-      "alt": "Valkey running on QNX 8.0",
-      "w": 640,
-      "h": 360
-    },
-    "ukiyo": {
-      "src": "/thumbs/ukiyo.webp",
-      "alt": "The final fight: both fighters roll a critical hit",
-      "w": 640,
-      "h": 400
-    },
-    "glint": {
-      "src": "/thumbs/glint.webp",
-      "alt": "25 games in six groups, and the Daily Trio",
-      "w": 640,
-      "h": 400
-    },
-    "playground": {
-      "src": "/thumbs/playground.webp",
-      "alt": "Everyone's card on the big screen while they play",
       "w": 640,
       "h": 400
     },
@@ -612,6 +24,30 @@
       "w": 640,
       "h": 400
     },
+    "synapse": {
+      "src": "/thumbs/synapse.webp",
+      "alt": "Pick suggestions with the reason for each",
+      "w": 640,
+      "h": 400
+    },
+    "stilltrue": {
+      "src": "/thumbs/stilltrue.webp",
+      "alt": "StillTrue app banner",
+      "w": 640,
+      "h": 313
+    },
+    "valkey-qnx": {
+      "src": "/thumbs/valkey-qnx.webp",
+      "alt": "Valkey running on QNX 8.0",
+      "w": 640,
+      "h": 360
+    },
+    "hanoot": {
+      "src": "/thumbs/hanoot.webp",
+      "alt": "A day out planned stop by stop, with a photo of every place",
+      "w": 640,
+      "h": 1390
+    },
     "simpleflow": {
       "src": "/thumbs/simpleflow.webp",
       "alt": "SimpleFlow engagement readout from brain-wave data",
@@ -623,6 +59,24 @@
       "alt": "BRIDGEGOOD Careers role matches for a design student",
       "w": 512,
       "h": 320
+    },
+    "autolabel": {
+      "src": "/thumbs/autolabel.webp",
+      "alt": "Boxes drawn on a busy street, ready to check",
+      "w": 640,
+      "h": 400
+    },
+    "ukiyoduels": {
+      "src": "/thumbs/ukiyoduels.webp",
+      "alt": "Pick a card each turn; both of you see every hand",
+      "w": 640,
+      "h": 400
+    },
+    "ukiyo": {
+      "src": "/thumbs/ukiyo.webp",
+      "alt": "The final fight: both fighters roll a critical hit",
+      "w": 640,
+      "h": 400
     },
     "pass-muster": {
       "src": "/thumbs/pass-muster.webp",
@@ -684,6 +138,12 @@
       "w": 640,
       "h": 400
     },
+    "playground": {
+      "src": "/thumbs/playground.webp",
+      "alt": "Everyone's card on the big screen while they play",
+      "w": 640,
+      "h": 400
+    },
     "ketchup": {
       "src": "/thumbs/ketchup.webp",
       "alt": "Ketchup group chat summary cards",
@@ -695,6 +155,24 @@
       "alt": "StyleAI logo",
       "w": 640,
       "h": 480
+    },
+    "e4": {
+      "src": "/thumbs/e4.webp",
+      "alt": "The Lab grades every move, says why and shows the better one; ask about any move",
+      "w": 640,
+      "h": 400
+    },
+    "spark": {
+      "src": "/thumbs/spark.webp",
+      "alt": "Locked on and firing, low over an avenue",
+      "w": 640,
+      "h": 400
+    },
+    "glint": {
+      "src": "/thumbs/glint.webp",
+      "alt": "25 games in six groups, and the Daily Trio",
+      "w": 640,
+      "h": 400
     }
   }
 }
