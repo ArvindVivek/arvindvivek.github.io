@@ -12,3 +12,5 @@ test-results/
 
 # baked 3D sources, rebuilt by art/models/build.py
 /art/bake/
+
+__pycache__/

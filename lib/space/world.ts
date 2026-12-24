@@ -1,217 +1,147 @@
-import { type BloomEffect, ChromaticAberrationEffect, type EffectComposer } from "postprocessing";
 import * as THREE from "three";
-import { loadAssets, type Assets } from "./assets";
+import { SunLight } from "three/addons/lights/SunLight.js";
+import { loadAstronaut } from "./assets";
+import { FLIGHT, Flight, type Steer } from "./flight";
+import { Flyer } from "./flyer";
 import { makeHole } from "./hole";
 import { makeEnv } from "./light";
+import { EDGE, HOLE, PLACE_IDS, PLACES, setPlace, SUN, type PlaceId } from "./map";
+import { makeWake, Materials, type Wake } from "./materials";
+import { Loader, Site, Swarm } from "./models";
 import { installPcss } from "./render/pcss";
-import { Pipeline, TIERS } from "./render/pipeline";
-import { makeDust, makePlanet, makeSky, Nebula } from "./sky";
-import { PLACES, type PlaceId } from "./places";
+import { Pipeline, TIERS, type Tier } from "./render/pipeline";
+import { makeDust, makeSky, Nebula, SKIES } from "./sky";
 
-type Tell = { progress: (n: number) => void; ready: () => void; place: (id: PlaceId) => void; hover: (id: PlaceId | null) => void; charge: (n: number) => void; awake: (on: boolean) => void };
-type Thing = { id: PlaceId; group: THREE.Group; radius: number; spin: THREE.Vector3; drift: number };
+export type Hint = "fly" | "look" | "boost" | null;
+export type Mark = { id: PlaceId; x: number; y: number; far: number; seen: boolean } | null;
+/** What the page hears from the world. `mark` is called every frame it changes, so it must be cheap. */
+export type Tell = { progress: (n: number) => void; ready: () => void; hint: (h: Hint, touch: boolean) => void; mark: (m: Mark) => void; act: (text: string | null) => void };
 
-const clamp = THREE.MathUtils.clamp, damp = THREE.MathUtils.damp, lerp = THREE.MathUtils.lerp;
-const ease = (t: number) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2);
-const UP = new THREE.Vector3(0, 1, 0);
+const clamp = THREE.MathUtils.clamp, damp = THREE.MathUtils.damp, ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const KEYS: Record<string, [keyof Omit<Steer, "boost">, number]> = { KeyW: ["z", 1], KeyS: ["z", -1], KeyD: ["x", 1], KeyA: ["x", -1], Space: ["y", 1], KeyC: ["y", -1], KeyQ: ["roll", 1], KeyE: ["roll", -1] };
+const TURNS: Record<string, [number, number]> = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+const FIRST_SETS = ["hull", "mech", "trim", "rock"] as const;
 
 export class World {
-  private renderer: THREE.WebGLRenderer; private composer!: EffectComposer; private pipe!: Pipeline; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(32, 1, 0.1, 900);
-  private things = new Map<PlaceId, Thing>(); private assets!: Assets; private nebula = new Nebula(); private hole!: ReturnType<typeof makeHole>; private planet!: ReturnType<typeof makePlanet>; private dust!: ReturnType<typeof makeDust>;
-  private head = new THREE.Group(); private ring = new THREE.Group(); private bones: Record<string, { bone: THREE.Object3D; rest: THREE.Quaternion }> = {}; private rocks: { o: THREE.Object3D; axis: THREE.Vector3; speed: number }[] = [];
-  private torch = new THREE.SpotLight(0xdfeaff, 0, 0, 0.16, 0.9, 0); private key = new THREE.DirectionalLight(0xfff0dc, 1.9); private flame!: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>; private flameLight = new THREE.PointLight(0xffa040, 0, 14, 1.6);
-  private aberration = new ChromaticAberrationEffect({ offset: new THREE.Vector2(0.0004, 0.0004), radialModulation: true, modulationOffset: 0.25 }); private bloom!: BloomEffect;
-  private sparks!: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>; private sparkData: { v: THREE.Vector3; life: number }[] = []; private sparkNext = 0;
-
-  private at: PlaceId = "astronaut"; private pointer = new THREE.Vector2(0, 0); private smooth = new THREE.Vector2(0, 0); private seen = false; private down: { x: number; y: number; moved: number; thing: Thing | null; t: number } | null = null; private hovered: PlaceId | null = null;
-  private flight: { t: number; time: number; from: THREE.Vector3; look: THREE.Vector3; bend: THREE.Vector3 } | null = null; private eye = new THREE.Vector3(); private look = new THREE.Vector3(); private zoom = 1; private zoomTo = 1; private orbit = new THREE.Vector2(); private orbitTo = new THREE.Vector2();
-  private time = 0; private last = 0; private frame = 0; private charge = 0; private holding = false; private launch = -1; private awake = false; private wave = 0; private power = 0; private sky = 0; private flash = 0; private shake = 0; private slow = 0; private ratio: number; private dead = false; private started = false;
-  private ray = new THREE.Raycaster(); private v = new THREE.Vector3(); private w = new THREE.Vector3(); private q = new THREE.Quaternion(); private stop = new AbortController();
-  readonly small: boolean;
+  private renderer: THREE.WebGLRenderer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(45, 1, 0.3, 5500); private pipe!: Pipeline; private tier: Tier; private ratio: number;
+  private flight = new Flight(); private flyer!: Flyer; private sites = new Map<PlaceId, Site>(); private wakes = new Map<PlaceId, Wake>(); private materials!: Materials; private kit: Swarm | null = null; private loader!: Loader; private seen = new Set<PlaceId>();
+  private nebula = new Nebula(); private sky = makeSky(this.nebula.target.texture); private skyNow = 0; private hole!: ReturnType<typeof makeHole>; private dust!: ReturnType<typeof makeDust>; private sun = new SunLight(0xfff0dc, 3.2); private bounce = new THREE.DirectionalLight(0x2b5cc8, 0.5);
+  private held = new Set<string>(); private steer: Steer = { x: 0, y: 0, z: 0, roll: 0, boost: false }; private aim = new THREE.Vector2(); private turning = new THREE.Vector2(); private stick = { id: -1, x: 0, y: 0, dx: 0, dy: 0 }; private drag = { id: -1, x: 0, y: 0, moved: 0 }; private touch = false;
+  private eye = new THREE.Vector3(); private gaze = new THREE.Quaternion(); private arm = 8.5; private fov = 45; private shake = 0; private flash = 0; private opening = 0; private auto: { from: THREE.Vector3; to: THREE.Vector3; turn: THREE.Quaternion; id: PlaceId; t: number; time: number } | null = null;
+  private time = 0; private last = 0; private frame = 0; private slow = 0; private started = false; private dead = false; private hint: Hint = null; private taught = false; private onMark = 0; private markId: PlaceId | null = null; private stop = new AbortController();
+  private v = new THREE.Vector3(); private w = new THREE.Vector3(); private q = new THREE.Quaternion(); private e = new THREE.Euler(0, 0, 0, "YXZ");
 
   constructor(private canvas: HTMLCanvasElement, private tell: Tell, private calm: boolean) {
-    this.small = Math.min(innerWidth, innerHeight) < 600 || (navigator.hardwareConcurrency ?? 8) <= 4;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false, depth: false });
-    this.ratio = Math.min(devicePixelRatio, this.small ? 1.75 : 2); this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.BasicShadowMap; this.renderer.info.autoReset = false;
+    const small = Math.min(innerWidth, innerHeight) < 600, weak = (navigator.hardwareConcurrency ?? 8) <= 4; this.tier = TIERS[small ? "low" : weak ? "mid" : "high"];
+    installPcss(this.tier.pcss); this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance", stencil: false, depth: false }); this.ratio = Math.min(devicePixelRatio, this.tier.ratio);
+    this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.BasicShadowMap; this.renderer.info.autoReset = false;
   }
 
-  async start() { installPcss(20);
-    const { renderer, scene } = this;
-    this.nebula.paint(renderer, 0, 0); scene.add(makeSky(this.nebula.target.texture));
-    scene.environment = makeEnv(renderer, false); scene.environmentIntensity = 0.55;
-    const assets = (this.assets = await loadAssets(renderer.capabilities.getMaxAnisotropy(), makeEnv(renderer, true), this.tell.progress)); if (this.dead) return;
-
-    // light: one warm key, blue edges from behind, and the visitor's own light
-    this.key.position.set(5.5, 6.5, 6); this.key.castShadow = true; this.key.shadow.mapSize.setScalar(this.small ? 1024 : 2048); this.key.shadow.radius = 26; this.key.shadow.bias = -0.0004; this.key.shadow.normalBias = 0.03;
-    const rim = new THREE.DirectionalLight(0x3f7dff, 4.6), rim2 = new THREE.DirectionalLight(0x5a9bff, 2.2); rim.position.set(-6, 3.5, -5); rim2.position.set(5, -1.5, -6);
-    scene.add(this.key, this.key.target, rim, rim2, this.torch, this.torch.target);
-
-    this.addAstronaut(assets); this.addShip(assets); this.addRocket(assets); this.addRocks(assets);
-    this.hole = makeHole(this.nebula.target.texture, this.small ? 70 : 130); const h = this.thing("hole", 1); h.group.add(this.hole.mesh);
-    this.planet = makePlanet(90, new THREE.Vector3(0.45, 0.75, -0.75)); this.planet.group.position.set(-14, -108, -58); scene.add(this.planet.group);
-    this.dust = makeDust(this.small ? 260 : 700); scene.add(this.dust.dust);
-
-    this.pipe = new Pipeline(renderer, scene, this.camera, this.things.get("astronaut")!.group, TIERS.high); this.composer = this.pipe.composer; this.bloom = this.pipe.bloom;
-    this.resize(); this.listen(); await renderer.compileAsync(scene, this.camera); if (this.dead) return;
-
-    // Opening: a glint of gold, then the camera drifts back to show who it belongs to.
-    const home = this.view("astronaut"); this.look.copy(home.look);
-    if (this.calm) this.eye.copy(home.eye); else { this.eye.set(0.5, 0.95, 2.35); this.look.set(-0.05, 0.62, 0); this.flight = { t: 0, time: 5.6, from: this.eye.clone(), look: this.look.clone(), bend: new THREE.Vector3(1.6, 0.5, 0) }; }
-    this.started = true; this.last = performance.now(); this.tick(this.last); this.tell.ready();
+  async start() {
+    const { renderer, scene } = this, manager = new THREE.LoadingManager(); let most = 0; manager.onProgress = (_, n, total) => this.tell.progress((most = Math.max(most, n / Math.max(total, 24)))); this.paintSky(0); scene.add(this.sky.sky);
+    scene.environment = makeEnv(renderer, false); scene.environmentIntensity = 0.75; this.materials = new Materials(manager, Math.min(8, renderer.capabilities.getMaxAnisotropy()), this.tier.name === "high"); this.loader = new Loader(manager);
+    this.sun.position.copy(SUN); this.sun.castShadow = true; const s = this.sun.shadow; s.mapSize.setScalar(this.tier.shadow); s.camera.far = 380; s.radius = 18; s.bias = -0.0004; s.normalBias = 0.05; this.bounce.position.set(-0.17, -0.35, -0.9); scene.add(this.sun, this.bounce, new THREE.HemisphereLight(0x8fb0e8, 0x0a1020, 0.22));
+    for (const id of PLACE_IDS) this.wakes.set(id, makeWake());
+    const sets = Promise.all(FIRST_SETS.map((n) => this.optional(this.materials.load(n)))), body = loadAstronaut(manager, 8, makeEnv(renderer, true)); await sets; await this.optional(this.materials.loadDetail());
+    this.flyer = new Flyer(await body); scene.add(this.flyer.group); const suit = await this.optional(this.loader.scene("suitkit")); if (suit) { this.flyer.wear(suit, (o) => { o.material = this.materials.get("suit", (o.material as THREE.Material).name, this.wakes.get("needle")!); }, this.tier.name === "low" ? 900 : 2400); scene.add(this.flyer.jets!.group); }
+    await Promise.all([this.bring("leviathan", ["leviathan-far"], [140, 700]), this.bring("needle", ["needle"], [80, 400])]); if (this.dead) return; await this.addKit();
+    this.hole = makeHole(this.nebula.target.texture, this.tier.name === "low" ? 60 : this.tier.name === "mid" ? 90 : 130); this.hole.mesh.position.set(...PLACES.hole.at); scene.add(this.hole.mesh); this.dust = makeDust(this.tier.name === "low" ? 300 : 700); scene.add(this.dust.lines);
+    this.pipe = new Pipeline(renderer, scene, this.camera, this.flyer.group, this.tier); this.resize(); this.listen(); this.home(); await renderer.compileAsync(scene, this.camera); if (this.dead) return;
+    this.opening = this.calm ? 0 : 1; this.started = true; this.last = performance.now(); this.tick(this.last); this.tell.ready(); this.later();
   }
+  /** A file that is not there leaves its part of the world out instead of ending it. */
+  private async optional<T>(p: Promise<T>): Promise<T | null> { try { return await p; } catch (e) { console.warn(e); return null; } }
+  private async bring(id: PlaceId, files: string[], limits: number[]) {
+    const scenes = await Promise.all(files.map((f) => this.optional(this.loader.scene(f)))); if (this.dead) return null; let site = this.sites.get(id);
+    if (!site) { site = new Site(id, this.materials, this.wakes.get(id)!); setPlace(site.root, id); this.sites.set(id, site); this.scene.add(site.root); }
+    const before = site.solids.length; for (const s of scenes) if (s) site.add(s, limits); this.flight.solids.push(...site.solids.slice(before)); return site;
+  }
+  private async addKit() { const site = this.sites.get("leviathan"), [kit, data] = await Promise.all([this.optional(this.loader.scene("kit")), this.optional(this.loader.sets("leviathan"))]); if (site && kit && data) this.kit = new Swarm(kit, data, site.root, this.materials.get("leviathan", "mech", site.wake), this.tier.name === "low" ? 220 : 400); }
+  /** The rest arrives while you are already flying. */
+  private async later() { await this.bring("leviathan", ["leviathan"], [140, 700]); if (this.dead || this.tier.name === "low") return; for (const n of ["hull", "mech", "trim"] as const) { await this.optional(this.materials.load(n, "2k")); if (this.dead) return; } }
 
-  private thing(id: PlaceId, scale: number) { const p = PLACES[id], group = new THREE.Group(); group.position.set(...p.at); group.rotation.set(...p.turn); group.scale.setScalar(scale); this.scene.add(group); const t: Thing = { id, group, radius: p.radius, spin: new THREE.Vector3(), drift: 1 }; this.things.set(id, t); return t; }
-  private pivot(o: THREE.Object3D, at: THREE.Vector3, to: THREE.Group, parent: THREE.Object3D) { to.position.copy(at); parent.add(to); to.updateMatrixWorld(true); to.attach(o); return to; }
-
-  private addAstronaut({ astronaut: a }: Assets) {
-    const t = this.thing("astronaut", 1), inner = new THREE.Group(); inner.add(a.scene); inner.position.y = -0.42; t.group.add(inner); inner.updateMatrixWorld(true);
-    this.pivot(a.get("head"), new THREE.Vector3(0, 0.1, 0), this.head, inner);
-    a.scene.traverse((o) => { if (o instanceof THREE.Bone) this.bones[o.name] = { bone: o, rest: o.quaternion.clone() }; });
-  }
-  private addShip({ ship: s }: Assets) {
-    const t = this.thing("ship", 1); t.group.add(s.scene); t.group.updateMatrixWorld(true); this.pivot(s.get("ring"), new THREE.Vector3(), this.ring, t.group);
-    const shard = new THREE.Group(); this.pivot(s.get("shard"), new THREE.Vector3(), shard, t.group); shard.position.set(1.7, 1.1, 4.3); shard.rotation.set(0.9, 0.5, 0.35); this.rocks.push({ o: shard, axis: new THREE.Vector3(0.3, 1, 0.2).normalize(), speed: 0.05 });
-  }
-  private addRocket({ rocket: r }: Assets) {
-    const t = this.thing("rocket", 1); t.group.add(r.scene);
-    const g = new THREE.CylinderGeometry(0.30, 0.04, 2.6, 40, 40, true); g.translate(0, -1.3, 0);
-    this.flame = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { time: { value: 0 }, power: { value: 0 } },
-      vertexShader: "varying float y; varying vec3 n, e; uniform float time, power; void main() { y = -position.y / 2.6; vec3 p = position; p.xz *= 1. + .16 * sin(y * 26. - time * 46.) * y; p.y *= power; vec4 v = modelViewMatrix * vec4(p, 1.); n = normalize(normalMatrix * normal); e = normalize(-v.xyz); gl_Position = projectionMatrix * v; }",
-      fragmentShader: "varying float y; varying vec3 n, e; uniform float power; void main() { float up = max(1. - y, 0.); /* never negative: pow() would give NaN, and bloom spreads one NaN over the whole screen */ float core = pow(abs(dot(normalize(n), e)), 1.6), f = pow(up, 1.7) * core * min(power * 1.6, 1.); vec3 c = mix(vec3(1., .28, .03), vec3(.75, .85, 1.3), pow(up, 5.)); gl_FragColor = vec4(c * f * 5., 1.); }" }));
-    this.flame.position.y = -1.42; this.flame.visible = false; this.flameLight.position.y = -2; t.group.add(this.flame, this.flameLight);
-    const n = 1500, geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); geo.setAttribute("life", new THREE.BufferAttribute(new Float32Array(n), 1)); this.sparkData = Array.from({ length: n }, () => ({ v: new THREE.Vector3(), life: 0 }));
-    this.sparks = new THREE.Points(geo, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { scale: { value: 1 } }, vertexShader: "attribute float life; varying float l; uniform float scale; void main() { l = life; vec4 v = modelViewMatrix * vec4(position, 1.); gl_PointSize = scale * mix(120., 26., life) / -v.z * step(.001, life); gl_Position = projectionMatrix * v; }", fragmentShader: "varying float l; void main() { float d = length(gl_PointCoord - .5) * 2.; gl_FragColor = vec4(mix(vec3(.10, .16, .42), vec3(2.6, 1.1, .3), pow(max(l, 0.), 3.)) * l * pow(max(1. - d, 0.), 2.) * .16, 1.); }" }));
-    this.sparks.frustumCulled = false; this.scene.add(this.sparks);
-  }
-  private addRocks({ rock }: Assets) {
-    // A loose river of stones from behind the ship to the front, thicker far away.
-    let seed = 11; const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), n = this.small ? 18 : 32;
-    for (let i = 0; i < n; i++) {
-      const o = rock.get(`rock${i % 3}`).clone(), holder = new THREE.Group(); o.position.set(0, 0, 0); holder.add(o); const f = rand(), size = 0.10 + rand() ** 4 * 1.5, near = i < 5;
-      holder.position.set(lerp(-34, 30, f) + (rand() - 0.5) * 9, lerp(12, -9, f) + (rand() - 0.5) * 7, near ? -7 - rand() * 5 : -24 - rand() * 34); holder.scale.setScalar(near ? 0.12 + rand() * 0.2 : size); holder.rotation.set(rand() * 6, rand() * 6, rand() * 6); this.scene.add(holder);
-      this.rocks.push({ o: holder, axis: new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize(), speed: 0.03 + rand() * 0.14 });
-    }
-  }
-
-  /** Where the camera stands for a place. Narrow screens stand further back so the object still fits. */
-  private view(id: PlaceId) {
-    const p = PLACES[id], a = this.camera.aspect, back = a < 1 ? Math.min(1 / a, 2.1) ** 0.72 : 1, look = new THREE.Vector3(...p.at).add(new THREE.Vector3(...(a < 1 ? p.aimTall : p.aim)));
-    return { look, eye: new THREE.Vector3(...p.at).add(new THREE.Vector3(...p.from).multiplyScalar(back)) };
-  }
-  go(id: PlaceId) {
-    if (!this.started || (id === this.at && !this.flight)) return;
-    this.release(); this.at = id; this.zoomTo = 1; this.orbitTo.set(0, 0); const to = this.view(id), far = this.eye.distanceTo(to.eye);
-    const bend = this.v.copy(to.eye).sub(this.eye).cross(UP).normalize().multiplyScalar(-far * 0.16).clone().addScaledVector(UP, far * 0.05);
-    this.flight = { t: 0, time: this.calm ? 0.01 : clamp(1.7 + far * 0.022, 1.8, 3.4), from: this.eye.clone(), look: this.look.clone(), bend }; this.tell.place(id);
-  }
-
-  /** The one thing each place lets you do, from the button or by pressing the object. */
-  press() { const id = this.at; if (id === "ship") { this.awake = !this.awake; this.tell.awake(this.awake); } else if (id === "astronaut") this.wave = 1; else if (id === "rocket" && this.launch >= 0) return; else this.holding = true; }
-  release() { if (this.holding && this.at === "rocket" && this.charge > 0.25 && this.launch < 0) { this.launch = 0; this.shake = 1; } this.holding = false; }
+  private paintSky(n: number) { const s = SKIES[(this.skyNow = n % SKIES.length)], u = this.sky.uniforms; this.nebula.paint(this.renderer, s); u.sunColor.value.copy(s.sun); u.tint.value.copy(s.planet); u.rim.value.copy(s.rim); this.sun.color.copy(s.sun); this.bounce.color.setRGB(s.rim.x * 0.6 + 0.06, s.rim.y * 0.6 + 0.06, s.rim.z * 0.6 + 0.06); }
+  /** Back to where it all begins. */
+  home() { this.auto = null; const f = this.flight; f.at.set(0, 0, 0); f.velocity.set(0, 0, 0); f.yaw = 0.05; f.pitch = 0.02; f.roll = 0; f.look.setFromEuler(this.e.set(f.pitch, f.yaw, 0)); this.gaze.copy(f.look); this.eye.set(1e9, 0, 0); this.pipe?.taa.cut(); }
+  /** For people who cannot use the flight keys: the suit flies there by itself. */
+  goTo(id: PlaceId) { if (!this.started) return; const p = PLACES[id], to = new THREE.Vector3(...p.stand), m = new THREE.Matrix4().lookAt(to, this.v.set(...p.at), new THREE.Vector3(0, 1, 0)), far = to.distanceTo(this.flight.at); this.opening = 0; this.auto = { from: this.flight.at.clone(), to, turn: new THREE.Quaternion().setFromRotationMatrix(m), id, t: 0, time: this.calm ? 0.01 : clamp(2.5 + far / 190, 3, 11) }; }
 
   private listen() {
-    const on = { signal: this.stop.signal }, c = this.canvas;
-    addEventListener("resize", () => this.resize(), on); addEventListener("pointermove", (e) => this.move(e), on); addEventListener("pointerup", (e) => this.up(e), on); addEventListener("pointercancel", () => { this.down = null; this.release(); }, on);
-    c.addEventListener("pointerdown", (e) => { this.aim(e); if (!e.isPrimary) return; this.down = { x: e.clientX, y: e.clientY, moved: 0, thing: this.pick(), t: performance.now() }; if (this.down.thing?.id === "hole" && this.at === "hole") this.press(); c.setPointerCapture(e.pointerId); }, on);
-    c.addEventListener("wheel", (e) => { e.preventDefault(); this.zoomTo = clamp(this.zoomTo * Math.exp(e.deltaY * 0.0011), 0.55, 1.5); }, { ...on, passive: false });
-    let pinch = 0; c.addEventListener("touchmove", (e) => { e.preventDefault(); if (e.touches.length !== 2) { pinch = 0; return; } const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (pinch) this.zoomTo = clamp((this.zoomTo * pinch) / d, 0.55, 1.5); pinch = d; }, { ...on, passive: false });
-    c.addEventListener("webglcontextlost", (e) => e.preventDefault(), on);
-    document.addEventListener("visibilitychange", () => { cancelAnimationFrame(this.frame); if (!document.hidden) { this.last = performance.now(); this.tick(this.last); } }, on);
+    const on = { signal: this.stop.signal }, c = this.canvas, typing = (e: KeyboardEvent) => e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof HTMLElement && e.target.closest("a, button") !== null && (e.code === "Space" || e.code === "Enter"));
+    addEventListener("keydown", (e) => { if (typing(e)) return; if (e.code in KEYS || e.code in TURNS || e.code.startsWith("Shift")) { this.held.add(e.code); if (e.code === "Space" || e.code in TURNS) e.preventDefault(); this.touch = false; this.wakeUp(); } }, on); addEventListener("keyup", (e) => this.held.delete(e.code), on); addEventListener("blur", () => this.held.clear(), on);
+    addEventListener("resize", () => this.resize(), on); const look = (dx: number, dy: number, k: number) => { this.aim.x -= dx * k; this.aim.y -= dy * k; if (Math.abs(dx) + Math.abs(dy) > 2) this.learn("look"); };
+    c.addEventListener("pointerdown", (e) => {
+      this.wakeUp(); if (e.pointerType === "touch") { this.touch = true; c.setPointerCapture(e.pointerId); if (e.clientX < innerWidth / 2 && this.stick.id < 0) this.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; else if (this.drag.id < 0) this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 }; return; }
+      if (e.button) return; c.setPointerCapture(e.pointerId); this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 };
+    }, on);
+    addEventListener("pointermove", (e) => {
+      if (document.pointerLockElement === c) { look(e.movementX, e.movementY, 0.0022); return; } if (e.pointerId === this.stick.id) { this.stick.dx = (e.clientX - this.stick.x) / 56; this.stick.dy = (e.clientY - this.stick.y) / 56; return; }
+      if (e.pointerId === this.drag.id) { const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y; this.drag.x = e.clientX; this.drag.y = e.clientY; this.drag.moved += Math.abs(dx) + Math.abs(dy); look(dx, dy, e.pointerType === "touch" ? 0.0052 : 0.0034); }
+    }, on);
+    const up = (e: PointerEvent) => { if (e.pointerId === this.stick.id) this.stick = { id: -1, x: 0, y: 0, dx: 0, dy: 0 }; if (e.pointerId === this.drag.id) { if (e.type === "pointerup" && e.pointerType !== "touch" && this.drag.moved < 5 && !document.pointerLockElement) Promise.resolve(c.requestPointerLock()).catch(() => undefined); this.drag.id = -1; } }; addEventListener("pointerup", up, on); addEventListener("pointercancel", up, on);
+    c.addEventListener("contextmenu", (e) => e.preventDefault(), on); c.addEventListener("webglcontextlost", (e) => e.preventDefault(), on);
+    document.addEventListener("visibilitychange", () => { cancelAnimationFrame(this.frame); if (!document.hidden && this.started) { this.last = performance.now(); this.tick(this.last); } }, on);
   }
-  private aim(e: PointerEvent) { this.pointer.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2); if (!this.seen) { this.seen = true; this.smooth.copy(this.pointer); } }
-  private move(e: PointerEvent) {
-    this.aim(e); const d = this.down;
-    if (d && e.isPrimary) {
-      const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; d.moved += Math.abs(dx) + Math.abs(dy);
-      if (d.thing && d.thing.id === this.at && d.thing.id !== "hole") { d.thing.spin.set(dy * 0.0085, dx * 0.0085, 0).multiplyScalar(60); this.turn(d.thing, dx * 0.0085, dy * 0.0085); d.thing.drift = 0; }
-      else { this.orbitTo.x = clamp(this.orbitTo.x - dx * 0.0032, -0.9, 0.9); this.orbitTo.y = clamp(this.orbitTo.y + dy * 0.0026, -0.5, 0.5); }
-    } else { const h = e.target === this.canvas ? (this.pick()?.id ?? null) : null; if (h !== this.hovered) { this.hovered = h; this.tell.hover(h); } }
-  }
-  private up(e: PointerEvent) {
-    const d = this.down; if (!d || !e.isPrimary) return; this.down = null; this.release();
-    if (d.moved > 8 || performance.now() - d.t > 450) return;
-    if (d.thing && d.thing.id !== this.at) this.go(d.thing.id); else if (d.thing && (d.thing.id === "ship" || d.thing.id === "astronaut")) this.press(); else if (!d.thing && this.at !== "astronaut") this.go("astronaut");
-  }
-  private turn(t: Thing, yaw: number, pitch: number) { this.v.set(1, 0, 0).applyQuaternion(this.camera.quaternion); t.group.quaternion.premultiply(this.q.setFromAxisAngle(UP, yaw)).premultiply(this.q.setFromAxisAngle(this.v, pitch)); }
-  private pick() {
-    this.ray.setFromCamera(this.pointer, this.camera); let best: Thing | null = null, near = Infinity;
-    for (const t of this.things.values()) { const s = this.ray.ray.distanceToPoint(this.v.copy(t.group.position)), far = this.v.distanceTo(this.eye); if (s < Math.max(t.radius, far * 0.022) && far < near) { best = t; near = far; } }
-    return best;
-  }
+  /** Any input ends the opening at once. */
+  private wakeUp() { if (this.opening > 0.12) this.opening = 0.12; this.auto = null; }
+  private learn(did: Exclude<Hint, null>) { if (this.hint !== did) return; const next: Record<string, Hint> = { fly: "look", look: "boost", boost: null }; this.hint = next[did]; if (!this.hint) try { localStorage.setItem("flown", "1"); } catch { /* private window */ } setTimeout(() => { if (!this.dead) this.tell.hint(this.hint, this.touch); }, 700); }
+  private teach() { if (this.taught) return; this.taught = true; let flown = false; try { flown = localStorage.getItem("flown") === "1"; } catch { /* private window */ } if (!flown) { this.hint = "fly"; this.tell.hint("fly", this.touch || matchMedia("(pointer: coarse)").matches); } }
 
-  private resize() {
-    const w = innerWidth, h = innerHeight; this.camera.aspect = w / h; this.camera.fov = w < h ? 42 : 32; this.camera.updateProjectionMatrix(); this.renderer.setPixelRatio(this.ratio); this.composer.setSize(w, h);
-    const s = (h * this.ratio) / 900; this.dust.uniforms.scale.value = s; this.sparks.material.uniforms.scale.value = s * 14;
-    for (const id of ["ship", "rocket", "hole"] as const) { const p = PLACES[id], t = this.things.get(id)!, squeeze = clamp(this.camera.aspect / 1.6, 0.34, 1); if (this.at !== id) t.group.position.set(p.at[0] * squeeze, p.at[1] * (w < h ? p.lift : 1), p.at[2]); }
-  }
-
+  private resize() { const w = innerWidth, h = innerHeight; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.renderer.setPixelRatio(this.ratio); this.pipe.composer.setSize(w, h); this.flyer.jets?.resize((h * this.ratio) / (2 * Math.tan(THREE.MathUtils.degToRad(this.fov / 2)))); }
   private tick = (now: number) => {
-    if (this.dead) return; this.frame = requestAnimationFrame(this.tick);
-    const raw = (now - this.last) / 1000, dt = Math.min(raw, 0.05); this.last = now; this.time += dt; this.step(dt); this.renderer.info.reset(); this.pipe.render(dt);
-    // Too slow for two seconds: draw fewer pixels, never change how it plays.
-    this.slow = raw > 0.024 && raw < 0.5 ? this.slow + raw : Math.max(0, this.slow - raw * 2); if (this.slow > 2 && this.ratio > 1) { this.slow = 0; this.ratio = Math.max(1, this.ratio - 0.25); this.resize(); }
+    if (this.dead) return; this.frame = requestAnimationFrame(this.tick); const raw = (now - this.last) / 1000, dt = Math.min(raw, 0.05); this.last = now; this.time += dt; this.step(dt); this.renderer.info.reset(); this.pipe.render(dt);
+    // Too slow for two seconds: draw fewer pixels. It never changes how it flies.
+    this.slow = raw > 0.0195 && raw < 0.5 ? this.slow + raw : Math.max(0, this.slow - raw * 2); if (this.slow > 2 && this.ratio > 0.75) { this.slow = 0; this.ratio = Math.max(0.75, this.ratio - 0.15); this.resize(); }
   };
 
+  private readKeys() {
+    const s = this.steer; s.x = s.y = s.z = s.roll = 0; for (const k of this.held) { const a = KEYS[k]; if (a) s[a[0]] += a[1]; const t = TURNS[k]; if (t) { this.aim.x += t[0] * 0.022; this.aim.y += t[1] * 0.018; } } s.boost = this.held.has("ShiftLeft") || this.held.has("ShiftRight");
+    if (this.stick.id >= 0) { const r = Math.hypot(this.stick.dx, this.stick.dy); s.x = clamp(this.stick.dx, -1, 1); s.z = clamp(-this.stick.dy, -1, 1); if (Math.hypot(s.x, s.z) < 0.14) s.x = s.z = 0; s.boost = r > 1.7; } if (s.z || s.x || s.y) this.learn("fly"); if (s.boost && s.z) this.learn("boost");
+  }
   private step(dt: number) {
-    const t = this.time, cam = this.camera, m = this.calm ? 0.25 : 1; this.smooth.x = damp(this.smooth.x, this.pointer.x, 5, dt); this.smooth.y = damp(this.smooth.y, this.pointer.y, 5, dt);
-    // camera
-    const to = this.view(this.at); this.v.set(...PLACES[this.at].at); const moved = this.w.copy(this.things.get(this.at)!.group.position); if (this.at === "rocket") { const h = this.home("rocket"); moved.sub(h).multiplyScalar(0.4).clampLength(0, 3.2).add(h); } // follow a launch, but let it get away
-     if (this.at === "astronaut") moved.set(0, 0, 0); moved.sub(this.v); to.eye.add(moved); to.look.add(moved);
-    this.zoom = damp(this.zoom, this.zoomTo, 5, dt); this.orbit.x = damp(this.orbit.x, this.orbitTo.x + this.smooth.x * 0.06 * m, 3.2, dt); this.orbit.y = damp(this.orbit.y, this.orbitTo.y - this.smooth.y * 0.04 * m, 3.2, dt);
-    const arm = this.v.copy(to.eye).sub(to.look).multiplyScalar(this.zoom); arm.applyAxisAngle(UP, this.orbit.x).applyAxisAngle(this.w.copy(arm).cross(UP).normalize(), -this.orbit.y); to.eye.copy(to.look).add(arm);
-    if (this.flight) {
-      const f = this.flight; f.t = Math.min(1, f.t + dt / f.time); const e = ease(f.t), k = 4 * e * (1 - e); this.eye.lerpVectors(f.from, to.eye, e).addScaledVector(f.bend, k); this.look.lerpVectors(f.look, to.look, clamp(e * 1.35, 0, 1)); if (f.t >= 1) this.flight = null;
-    } else { this.eye.copy(to.eye); this.look.copy(to.look); }
-    this.shake = Math.max(0, this.shake - dt * 0.7); const j = (this.at === "rocket" ? this.charge * 0.35 + this.shake : this.at === "hole" ? this.charge * 0.5 : 0) * 0.035 * m * (this.eye.distanceTo(this.look) / 9);
-    cam.position.copy(this.eye).add(this.v.set(Math.sin(t * 61), Math.sin(t * 73 + 2), Math.sin(t * 53 + 4)).multiplyScalar(j)); cam.lookAt(this.look); cam.rotateZ(this.at === "astronaut" ? Math.sin(t * 0.13) * 0.012 * m : 0);
+    const f = this.flight, t = this.time, m = this.calm ? 0 : 1; this.readKeys(); if (this.opening > 0.12) { this.steer.x = this.steer.y = this.steer.z = 0; this.aim.set(0, 0); }
+    this.turning.x = damp(this.turning.x, this.aim.x / Math.max(dt, 1e-3), 14, dt); this.turning.y = damp(this.turning.y, this.aim.y / Math.max(dt, 1e-3), 14, dt); this.aim.set(0, 0); this.turning.clampLength(0, 3.4); f.turn(this.turning.x * dt, this.turning.y * dt);
+    if (this.auto) {
+      const a = this.auto; a.t = Math.min(1, a.t + dt / a.time); const k = ease(a.t); this.v.lerpVectors(a.from, a.to, k); this.v.y += Math.sin(Math.PI * k) * a.from.distanceTo(a.to) * 0.08; f.velocity.copy(this.v).sub(f.at).divideScalar(Math.max(dt, 1e-3)).clampLength(0, 260); f.at.copy(this.v);
+      this.q.copy(f.look).slerp(a.turn, 1 - Math.exp(-dt * 2.2)); this.e.setFromQuaternion(this.q); f.yaw = this.e.y; f.pitch = this.e.x; f.look.setFromEuler(this.e.set(f.pitch, f.yaw, 0)); this.steer.z = a.t < 0.7 ? 1 : 0; this.steer.boost = a.t > 0.1 && a.t < 0.6; if (a.t >= 1) { this.auto = null; f.velocity.set(0, 0, 0); }
+    } else { this.pull(dt); if (this.calm) this.steer.roll = 0; f.step(dt, this.steer); }
+    if (f.bump > 8) this.shake = Math.min(1, f.bump / 60); const boosting = this.steer.boost && this.steer.z > 0;
+    this.flyer.update(dt, t, f, this.steer, this.turning, this.calm); this.watch(dt, boosting, m); this.places(dt);
+    this.materials.time.value = t; this.sky.uniforms.time.value = t; const speed = f.speed; this.materials.wash.value.set(f.at.x, f.at.y, f.at.z, clamp(speed / 20, 0, 1)); this.dust.uniforms.middle.value.copy(this.camera.position); this.dust.uniforms.velocity.value.copy(f.velocity).multiplyScalar(m);
+    const h = this.hole; h.mesh.quaternion.copy(this.camera.quaternion); h.mesh.scale.setScalar(HOLE.radius); h.uniforms.center.value.copy(h.mesh.position); h.uniforms.unit.value = HOLE.radius; h.uniforms.time.value = t; h.uniforms.turn.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(this.e.set(0.42, 0, 0.24, "YXZ"))).transpose();
+    this.flash = Math.max(0, this.flash - dt * 1.6); this.pipe.bloom.intensity = 0.55 + this.flash * 12; this.pipe.split.offset.setScalar(0.00025 + (clamp(speed / 180, 0, 1) * 0.0009 + this.flash * 0.004) * m);
+  }
+  /** The chase camera: a soft spring behind him, further back when he hurries, closer when walls are near. */
+  private watch(dt: number, boost: boolean, m: number) {
+    const f = this.flight, c = this.camera, tall = c.aspect < 1; this.arm = damp(this.arm, (f.clear < 9 ? 5.5 : boost ? 10.5 : 8.5) * (tall ? 1.15 : 1), 2.4, dt); this.gaze.slerp(f.look, 1 - Math.exp(-dt * 11));
+    const want = this.v.set(0, 1.55, this.arm).applyQuaternion(this.gaze).add(f.at); if (this.eye.distanceTo(want) > 400) this.eye.copy(want); this.eye.add(this.w.copy(f.velocity).multiplyScalar(dt)); this.eye.lerp(want, 1 - Math.exp(-dt * 9)); this.w.copy(this.eye).sub(want).clampLength(0, 1.6); this.eye.copy(want).add(this.w);
+    this.q.copy(this.gaze).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), f.roll * 0.35 * m)); c.position.copy(this.eye); c.quaternion.copy(this.q);
+    if (this.opening > 0) { // a glint of gold, around his shoulder, then the ship
+      this.opening = Math.max(0, this.opening - dt / (this.opening > 0.12 ? 6.4 : 5)); const k = ease(clamp(1 - this.opening, 0, 1)), a = Math.PI * (1 - k) * 0.93, r = THREE.MathUtils.lerp(2.1, this.arm, k ** 1.6); this.w.set(Math.sin(a) * r, THREE.MathUtils.lerp(0.62, 1.55, k), Math.cos(a) * r).applyQuaternion(f.look).add(f.at);
+      const at = this.v.set(0, THREE.MathUtils.lerp(0.52, 0.6, k), 0).add(f.at).lerp(new THREE.Vector3(0, 1.55, -60).applyQuaternion(f.look).add(f.at), k ** 6), look = new THREE.Matrix4().lookAt(this.w, at, new THREE.Vector3(0, 1, 0)); c.position.copy(this.w); c.quaternion.setFromRotationMatrix(look).slerp(this.q, k ** 8); if (this.opening === 0) this.teach();
+    } else this.teach();
+    this.shake = Math.max(0, this.shake - dt * 2.5); if (this.shake) c.position.add(this.w.set(Math.sin(this.time * 71), Math.sin(this.time * 83 + 2), Math.sin(this.time * 63 + 4)).multiplyScalar(this.shake * 0.06 * m));
+    this.fov = damp(this.fov, (tall ? 62 : 45) + (boost ? 11 * m : 0), 3, dt); if (Math.abs(c.fov - this.fov) > 0.01) { c.fov = this.fov; c.updateProjectionMatrix(); }
+  }
+  /** The black hole's pull, and the soft edge of the world. */
+  private pull(dt: number) {
+    const f = this.flight; this.v.set(...PLACES.hole.at).sub(f.at); const d = this.v.length(); if (d < HOLE.feel) f.velocity.addScaledVector(this.v, (dt * Math.min(60, 2 * (HOLE.feel / d) ** 1.7)) / d);
+    if (d < HOLE.lost) { this.cross(); const g = this.sites.get("gate")?.root ?? setPlace(new THREE.Object3D(), "gate"); f.at.set(0, 0, 14).applyMatrix4(g.matrixWorld); this.w.set(...PLACES.leviathan.at).sub(f.at).normalize(); f.yaw = Math.atan2(-this.w.x, -this.w.z); f.pitch = Math.asin(this.w.y); f.velocity.copy(this.w).multiplyScalar(60); f.look.setFromEuler(this.e.set(f.pitch, f.yaw, 0)); this.gaze.copy(f.look); this.eye.set(1e9, 0, 0); this.pipe.taa.cut(); }
+    const out = f.at.distanceTo(EDGE.at) - EDGE.radius; if (out > 0) f.velocity.addScaledVector(this.v.copy(EDGE.at).sub(f.at).normalize(), dt * Math.min(140, out * 2.2));
+  }
+  private cross() { this.flash = 1; this.paintSky(this.skyNow + 1); }
+  private stir(id: PlaceId, from: THREE.Vector3) { const w = this.wakes.get(id)!; if (w.reach.value < 0) { w.from.value.copy(from); w.reach.value = 0; this.seen.add(id); } }
+  private places(dt: number) {
+    const at = this.flight.at, eye = this.camera.position; for (const s of this.sites.values()) { s.detail(eye); s.move(dt); } this.kit?.cull(eye);
+    const ship = this.sites.get("leviathan"); if (ship?.inside("TR_wake", at)) this.stir("leviathan", ship.point("TR_wake")); const n = this.sites.get("needle"); if (n) { const near = n.inside("TR_board", at); if (near) this.stir("needle", n.point("TR_board")); for (const p of ["PV_canopy", "PV_radl", "PV_radr"]) n.open(p, near ? 1 : 0); }
+    for (const w of this.wakes.values()) if (w.reach.value >= 0 && w.reach.value < 900) w.reach.value += dt * 60;
+    // A ring and a word on whatever you look at for a moment.
+    let best: PlaceId | null = null, least = Math.cos(THREE.MathUtils.degToRad(8)); this.v.set(0, 0, -1).applyQuaternion(this.camera.quaternion); for (const id of PLACE_IDS) { const p = PLACES[id], d = this.w.set(...p.at).sub(eye), far = d.length(); if (far < p.radius * 1.6) continue; const k = d.divideScalar(far).dot(this.v); if (k > least) { least = k; best = id; } }
+    this.onMark = best && best === this.markId ? this.onMark + dt : 0; this.markId = best; if (best && this.onMark > 0.4 && this.opening === 0) { this.w.set(...PLACES[best].at); const far = this.w.distanceTo(at); this.w.project(this.camera); this.tell.mark({ id: best, x: this.w.x * 0.5 + 0.5, y: 0.5 - this.w.y * 0.5, far, seen: this.seen.has(best) }); } else this.tell.mark(null);
+  }
+  /** For tests and tuning: where the flyer is, and how the world is doing. */
+  get state() { return { at: this.flight.at.toArray(), speed: this.flight.speed, look: [this.flight.yaw, this.flight.pitch], ratio: this.ratio, triangles: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls, top: FLIGHT.boost, awake: [...this.seen] }; }
+  place(at: [number, number, number], yaw: number, pitch: number) { this.opening = 0; this.auto = null; const f = this.flight; f.at.set(...at); f.velocity.set(0, 0, 0); f.yaw = yaw; f.pitch = pitch; f.look.setFromEuler(this.e.set(pitch, yaw, 0)); this.gaze.copy(f.look); this.eye.set(1e9, 0, 0); this.pipe.taa.cut(); }
 
-    // things turn on after a push, then settle back into a slow drift
-    for (const x of this.things.values()) {
-      if (x.id === "hole") continue; const held = this.down?.thing === x && this.down.moved > 0;
-      if (!held) { this.turn(x, x.spin.y * dt, x.spin.x * dt); x.spin.multiplyScalar(Math.exp(-dt * 0.9)); if (x.spin.lengthSq() < 0.02) x.drift = damp(x.drift, 1, 0.5, dt); } else x.spin.multiplyScalar(Math.exp(-dt * 6));
-      const p = PLACES[x.id], rest = this.q.setFromEuler(new THREE.Euler(p.turn[0] + Math.sin(t * 0.21 + p.at[0]) * 0.09 * m, p.turn[1] + Math.sin(t * 0.16 + p.at[2]) * 0.13 * m, p.turn[2] + Math.sin(t * 0.19) * 0.07 * m)); if (!held && x.spin.lengthSq() < 0.05) x.group.quaternion.slerp(rest, 1 - Math.exp(-dt * 0.55 * x.drift));
-    }
-    this.moveAstronaut(t, dt, m); this.moveShip(dt); this.moveRocket(dt); this.moveHole(dt);
-    for (const r of this.rocks) r.o.rotateOnAxis(r.axis, r.speed * dt * m);
-
-    // the visitor's light, and shadows that follow whatever is in front of the camera
-    this.ray.setFromCamera(this.smooth, cam); this.torch.position.copy(cam.position).addScaledVector(UP, 0.4); this.torch.target.position.copy(this.ray.ray.at(40, this.v)); this.torch.intensity = damp(this.torch.intensity, this.seen ? 1.3 : 0, 2, dt);
-    const focus = this.things.get(this.at)!.group.position, s = this.at === "ship" ? 8 : 3.2, sc = this.key.shadow.camera; this.key.target.position.copy(focus); this.key.position.copy(focus).add(this.v.set(9, 10.6, 9.8)); if (sc.right !== s) { sc.left = sc.bottom = -s; sc.right = sc.top = s; sc.near = 2; sc.far = 34; sc.updateProjectionMatrix(); }
-    this.dust.uniforms.time.value = t; this.planet.uniforms.time.value = t; this.planet.group.rotation.y = t * 0.0025;
-    this.flash = Math.max(0, this.flash - dt * 0.8); const pull = this.at === "hole" ? this.charge : 0, fast = this.flight ? Math.sin(Math.PI * this.flight.t) * (this.started && this.flight.time < 5 ? 1 : 0.2) : 0; this.aberration.offset.setScalar(0.0004 + (pull * 0.006 + fast * 0.0016 + this.flash * 0.006) * m); this.bloom.intensity = 0.5 + this.flash * 9 + pull * 0.8;
-    const fov = (cam.aspect < 1 ? 42 : 32) + (fast * 7 - pull * 7) * m; if (Math.abs(cam.fov - fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
-  }
-  private home(id: PlaceId) { const p = PLACES[id], a = this.camera.aspect; return new THREE.Vector3(p.at[0] * clamp(a / 1.6, 0.34, 1), p.at[1] * (a < 1 ? p.lift : 1), p.at[2]); }
-
-  private moveAstronaut(t: number, dt: number, m: number) {
-    const g = this.things.get("astronaut")!; g.group.position.set(Math.sin(t * 0.23) * 0.07 * m, Math.sin(t * 0.31) * 0.11 * m, 0);
-    // The head follows the light, as far as a neck allows.
-    const watch = this.at === "astronaut" && !this.flight ? 1 : 0.2, x = this.smooth.x * 0.55 * watch, y = -this.smooth.y * 0.34 * watch; this.head.rotation.set(damp(this.head.rotation.x, y + Math.sin(t * 0.4) * 0.03, 3, dt), damp(this.head.rotation.y, x, 3, dt), damp(this.head.rotation.z, -x * 0.22 + Math.sin(t * 0.27) * 0.04, 3, dt));
-    this.wave = Math.max(0, this.wave - dt / 2.6); const lift = Math.sin(Math.PI * this.wave) ** 0.6 || 0, bend = (n: string, a: number, b: number, c: number) => { const k = this.bones[n]; if (k) k.bone.quaternion.copy(k.rest).multiply(this.q.setFromEuler(new THREE.Euler(a, b, c))); };
-    bend("armL", Math.sin(t * 0.7) * 0.10, 0, Math.sin(t * 0.55) * 0.09 + lift * 0.55); bend("foreL", Math.sin(t * 0.62 + 1) * 0.12, 0, lift * (0.5 + Math.sin(t * 11) * 0.38)); bend("armR", Math.sin(t * 0.6 + 2) * 0.10, 0, Math.sin(t * 0.5 + 1) * 0.10); bend("foreR", Math.sin(t * 0.66 + 3) * 0.14, 0, Math.sin(t * 0.4) * 0.08);
-    bend("legL", Math.sin(t * 0.52) * 0.14, 0, Math.sin(t * 0.37) * 0.05); bend("shinL", Math.sin(t * 0.52 - 0.8) * 0.16, 0, 0); bend("legR", Math.sin(t * 0.48 + 2.4) * 0.14, 0, 0); bend("shinR", Math.sin(t * 0.48 + 1.6) * 0.16, 0, 0); bend("chest", Math.sin(t * 0.45) * 0.03, Math.sin(t * 0.3) * 0.05, 0);
-  }
-  private moveShip(dt: number) {
-    this.power = clamp(this.power + (this.awake ? dt / 3.6 : -dt / 1.4), 0, 1); this.assets.power.value = this.power; this.assets.time.value = this.time; const g = this.things.get("ship")!.group; g.updateMatrixWorld(true); this.assets.toShip.value.copy(g.matrixWorld).invert();
-    this.ring.rotation.x += dt * (0.015 + 0.34 * this.power * this.power);
-  }
-  private moveRocket(dt: number) {
-    const g = this.things.get("rocket")!, home = this.home("rocket"), u = this.flame.material.uniforms; let burn = 0;
-    if (this.launch >= 0) { // up and away, then back from below on a slow drift
-      this.launch += dt; const k = this.launch; if (k < 5) { this.v.set(0, 1, 0).applyQuaternion(g.group.quaternion); g.group.position.copy(home).addScaledVector(this.v, k * k * k * 1.3); burn = 1.25; } else if (k < 9.5) { const e = 1 - (k - 5) / 4.5; g.group.position.set(home.x, home.y - e * e * e * 16, home.z); burn = e * 0.5; g.spin.set(0, 0, 0); } else { this.launch = -1; g.group.position.copy(home); }
-      this.charge = Math.max(0, this.charge - dt * 1.5);
-    } else { this.charge = this.at === "rocket" ? clamp(this.charge + (this.holding ? dt / 1.8 : -dt * 1.2), 0, 1) : this.at === "hole" ? this.charge : 0; burn = this.at === "rocket" ? this.charge * 0.42 : 0; g.group.position.copy(home); g.group.position.y += Math.sin(this.time * 0.4 + 1) * 0.08; if (burn) g.group.position.x += Math.sin(this.time * 70) * 0.012 * this.charge; }
-    u.time.value = this.time; u.power.value = damp(u.power.value, burn, 9, dt); this.flame.visible = u.power.value > 0.01; this.flameLight.intensity = u.power.value * 60; if (this.at === "rocket") this.tell.charge(this.launch >= 0 ? 0 : this.charge);
-    const pos = this.sparks.geometry.attributes.position as THREE.BufferAttribute, life = this.sparks.geometry.attributes.life as THREE.BufferAttribute; this.v.set(0, -1, 0).applyQuaternion(g.group.quaternion);
-    for (let i = burn > 0.05 ? Math.ceil(burn * 20) : 0; i > 0; i--) { const k = this.sparkNext++ % this.sparkData.length, s = this.sparkData[k]; s.life = 1; s.v.copy(this.v).multiplyScalar(3 + burn * 5).add(this.w.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(1.1 + burn)); this.w.copy(g.group.position).addScaledVector(this.v, 1.7 + Math.random() * 0.9); pos.setXYZ(k, this.w.x, this.w.y, this.w.z); }
-    this.sparkData.forEach((s, i) => { if (s.life <= 0) return; s.life = Math.max(0, s.life - dt * 0.55); s.v.multiplyScalar(Math.exp(-dt * 1.4)); pos.setXYZ(i, pos.getX(i) + s.v.x * dt, pos.getY(i) + s.v.y * dt, pos.getZ(i) + s.v.z * dt); life.setX(i, s.life); }); pos.needsUpdate = life.needsUpdate = true;
-  }
-  private moveHole(dt: number) {
-    const g = this.things.get("hole")!.group, u = this.hole.uniforms, unit = PLACES.hole.unit!; g.position.copy(this.home("hole")); this.hole.mesh.quaternion.copy(g.quaternion).invert().multiply(this.camera.quaternion); this.hole.mesh.scale.setScalar(unit); u.center.value.copy(g.position); u.unit.value = unit; u.time.value = this.time; u.lit.value = damp(u.lit.value, this.hovered === "hole" ? 1 : 0, 4, dt);
-    u.turn.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...PLACES.hole.turn))).transpose();
-    if (this.at === "hole") { this.charge = clamp(this.charge + (this.holding ? dt / 3 : -dt * 0.9), 0, 1); this.tell.charge(this.charge); if (this.charge >= 1) { this.charge = 0; this.holding = false; this.flash = 1; this.sky = (this.sky + 1) % 2; this.nebula.paint(this.renderer, this.sky * 3 + Math.random() * 0.01, this.sky); this.go("astronaut"); this.things.get("astronaut")!.spin.set(2.4, 3.2, 0); } }
-    u.pull.value = this.at === "hole" ? this.charge : damp(u.pull.value, 0, 3, dt);
-  }
-
-  dispose() { this.dead = true; this.stop.abort(); cancelAnimationFrame(this.frame); this.composer?.dispose(); this.renderer.dispose(); }
+  dispose() { this.dead = true; this.stop.abort(); cancelAnimationFrame(this.frame); if (document.pointerLockElement === this.canvas) document.exitPointerLock(); this.flyer?.jets?.dispose(); this.pipe?.dispose(); this.renderer.dispose(); }
 }
