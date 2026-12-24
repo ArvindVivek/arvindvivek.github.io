@@ -152,7 +152,7 @@ def mech(n=SIZE, seed=23):
     """4 m of dark machinery: small milled plates, pockets, fins, bolt rings. Dark oxide with narrow bright edges."""
     r = np.random.RandomState(seed); k = n / 2048; s = Sheet(n)
     g, rects = layout(32, [(12, 6, 1), (8, 8, 1), (10, 4, 3), (5, 9, 2), (7, 5, 4), (6, 3, 6), (3, 7, 3), (4, 4, 6), (9, 2, 4), (3, 3, 8), (2, 5, 4), (4, 2, 8), (2, 2, 10)], r)
-    lab, lx, ly = plates(n, g, r, .5); count = len(rects); up = r.rand(count); tone = r.choice([.62, .8, 1, 1, 1.12, 1.35], count); shine = r.normal(0, .07, count); d = seam_distance(lab, 64)
+    lab, lx, ly = plates(n, g, r, .5); count = len(rects); up = r.rand(count); tone = r.choice([.84, .92, 1, 1, 1.05, 1.14], count); shine = r.normal(0, .07, count); d = seam_distance(lab, 64)
     s.h += .55 + .26 * (up[lab] - .5) - .42 * ss(4.5 * k, 2 * k, d) - .10 * ss(12 * k, 4 * k, d)
     for i in r.permutation(count):
         x, y, w, h = rects[i]; x0, w = span(lx, x, w, n); y0, h = span(ly, y, h, n); cx, cy, u = x0 + w / 2, y0 + h / 2, r.rand(); big = w * h / (512 * k) ** 2
@@ -167,7 +167,7 @@ def mech(n=SIZE, seed=23):
         elif u < .30: s.bolt(cx, cy, min(w, h) * .22, .30); s.bolt(cx, cy, min(w, h) * .11, .16)
         elif u < .55: [s.bolt(cx + a * (w / 2 - 17 * k), cy + b * (h / 2 - 17 * k), 6 * k, .14) for a in (-1, 1) for b in (-1, 1)]
     m = finish(s, n, lab, d, r, seed * 10, .85, 9); oil = ss(.52, .80, tile_noise(n, 7, 5, seed + 70, .55)); s.h -= .02 * m["chip"]
-    c = DARK[None, None] * (tone[lab] * (1 + .16 * (m["mid"] - .5) + .06 * (m["fine"] - .5)))[..., None]; c = c * (1 + (m["wide"] - .5)[..., None] * np.array([.12, .02, -.10])); c = mix3(c, [.10, .10, .115], .28 * oil); c = mix3(c, [.36, .355, .36], .22 * m["long"]); c = mix3(c, [.055, .06, .072], .80 * m["seam"])
+    c = DARK[None, None] * (tone[lab] * (1 + .16 * (m["mid"] - .5) + .06 * (m["fine"] - .5)))[..., None]; c = c * (1 + (m["wide"] - .5)[..., None] * np.array([.12, .02, -.10])); c = mix3(c, [.10, .10, .115], .28 * oil); c = mix3(c, [.36, .355, .36], .22 * m["long"]); c = mix3(c, [.075, .082, .098], .60 * m["seam"])
     c = mix3(c, [.34, .36, .40], .7 * m["halo"]); c = mix3(c, STEEL * 1.08, m["chip"]); ro = .40 + shine[lab] + .16 * (m["mid"] - .5) - .11 * oil + .22 * m["seam"] + .08 * m["long"]; ro = mix(ro, .27 + .1 * m["fine"], m["chip"])
     save_set("mech", s.h, c, np.clip(ro, .22, .72), np.clip(.66 - .4 * m["seam"] + .24 * m["chip"], 0, 1), depth=.05)
 

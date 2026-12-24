@@ -169,7 +169,7 @@ def belly(s):
             s.plate(m, under, z0 - .1, z1 + .1, .06, .50, .05, .25, wall=.4, slot="mech"); s.plate(m, under, z0 - .1, z1 + .1, .52, .985, .25, .05, wall=.4, slot="hull")
             if s.lod == 0:
                 for t in (.25, .75):
-                    lz = z0 + (z1 - z0) * t; s.new(m); m.box(A(x + side * .1, 4.0, lz), A(.16, .5, 1.5) if True else 0, .03, slot="mech", bottom=True, R=np.eye(3)); m.quad([A(x + side * .20, 3.88, lz - .6), A(x + side * .20, 3.88, lz + .6), A(x + side * .20, 4.12, lz + .6), A(x + side * .20, 4.12, lz - .6)], "lampice", n=(side, 0, 0))
+                    lz = z0 + (z1 - z0) * t; m.part(); m.box(A(x + side * .1, 4.0, lz), A(.16, .5, 1.5), .03, slot="mech", bottom=True); m.part(); m.quad([A(x + side * .20, 3.88, lz - .6), A(x + side * .20, 3.88, lz + .6), A(x + side * .20, 4.12, lz + .6), A(x + side * .20, 4.12, lz - .6)], "lampice", n=(side, 0, 0))
                 for i in range(6): t = s.D.rand(2); s.put(int(s.D.choice([0, 1, 2, 9, 10, 11, 13, 23, 24, 28, 3, 25, 18, 4])), A(x, 1.9 + 1.2 * t[0], z0 + (z1 - z0) * (i + .5) / 6), (side, 0, 0), scale=.85)
                 for i in range(4): t = s.D.rand(2); s.put(int(s.D.choice([0, 1, 3, 9, 15, 17, 19, 25, 28])), A(side * (15.5 + (abs(x) - 18) * t[0]), .78, z0 + (z1 - z0) * (i + .5) / 4), (0, -1, 0))
 
@@ -232,13 +232,13 @@ def prow(s):
             elif f in (0, 4): s.clad(sk, 126, 206, [(0, .46, "plate"), (.46, .60, "recess"), (.60, 1, "plate")], 7, 14, back=-.7, kits=.8)
             else: s.clad(sk, 126, 206, [(0, .27, "plate"), (.27, .37, "recess"), (.37, .74, "belt"), (.74, 1, "plate")], 6, 13, back=-.7, kits=.8)
         # The tip: a blunt machined snout with a socket, cut back at an angle.
-        z = 206.; p = P(A(z))[:, 0]; q = p.mean(0); s.new(m); m.prism(p - q, 0, 2.4, .25 if s.lod == 0 else 0, "mech", at=(*q, z - .6), inset=.7); s.new(m); m.prism((p - q) * .70, 0, 3.4, .2 if s.lod == 0 else 0, "hull", at=(*q, z + 1.0), inset=.8); s.new(m); m.prism((p - q) * .36, 0, 1.0, .1 if s.lod == 0 else 0, "mech", at=(*q, z + 4.2), inset=.2); s.new(m); [m.tube([(q[0] + side * a, q[1] + b, z - 1), (q[0] + side * a, q[1] + b, z + 4), (q[0] + side * a, q[1] + b, z + l)], [.24, .16, .05], 5, "mech", up=(0, 1, 0)) for a, b, l in ((-1.2, 3.1, 13), (1.4, 2.6, 8), (1.0, -3.2, 10))]
+        z = 206.; p = P(A(z))[:, 0]; q = p.mean(0); s.new(m); m.prism(p - q, 0, 3.6, .25 if s.lod == 0 else 0, "hull", at=(*q, z - .6), inset=.7); s.new(m); m.prism((p - q) * .66, 0, 2.6, .2 if s.lod == 0 else 0, "mech", at=(*q, z + 2.0), inset=.6); s.new(m); m.prism((p - q) * .36, 0, 1.0, .1 if s.lod == 0 else 0, "mech", at=(*q, z + 4.2), inset=.2); s.new(m); [m.tube([(q[0] + side * a, q[1] + b, z - 1), (q[0] + side * a, q[1] + b, z + 4), (q[0] + side * a, q[1] + b, z + l)], [.24, .16, .05], 5, "mech", up=(0, 1, 0)) for a, b, l in ((-1.2, 3.1, 13), (1.4, 2.6, 8), (1.0, -3.2, 10))]
         for i in range(7): s.put(int(s.D.choice([28, 9, 10, 2, 23, 29])), A(side * (3 + 2.0 * (i % 3)), 7 + 1.7 * i, 157.7), (0, 0, 1), scale=.7)
     # The lens: a braced ring, twelve closed shutter blades, a dead black eye.
     c = A(0, 12.3, 163.5); n = 32 if s.lod == 0 else 20; s.new(m, .5); m.lathe([(6.0, -1.2), (6.0, 1.0), (5.6, 1.4), (5.0, 1.4), (4.6, .7), (4.6, -1.2), (6.0, -1.2)], n, None, c, "hull", wear=.35); s.new(m); m.lathe([(4.62, .5), (4.2, .2), (4.0, -.5), (3.9, -.5)], n, None, c, "mech"); s.new(m, .1)
     for i in range(12):
         a = i * pi / 6; r = np.array(Matrix.Rotation(a, 3, "Z")); q = np.array([[3.95, -1.1, -.45], [3.95, 1.15, -.45], [1.0, .75, -1.15], [1.0, -.15, -.95]]) @ r.T + c; m.quad(q, "mech")
-    m.lathe([(1.35, -1.0), (.01, -1.3)], 12, None, c, "void")
+    m.part(); m.lathe([(1.35, -1.0), (.01, -1.3)], 12, None, c, "void")
     for a in (0, 1, 2, 3, 4, 5): t = a * pi / 3 + .52; d = A(np.cos(t), np.sin(t), 0); s.new(m); s.bar(m, c + d * 5.8, c + d * (8.0 if a % 3 else 9.5) + A(0, 0, -3), .38); s.slab(m, c + d * 6.0 - A(.7, .7, 1.0), c + d * 6.0 + A(.7, .7, 1.2), .12, closed=True)
 
 
@@ -254,16 +254,16 @@ def stern(s):
         if f in (2, 6): L = [(0, .2, "plate"), (.2, .32, "recess"), (.32, .72, "belt"), (.72, .82, "recess"), (.82, 1, "plate")]; L = L if f == 2 else [(1 - b, 1 - a, c) for a, b, c in L]
         elif f in (3, 5): L = [(0, .28, "plate"), (.28, .40, "recess"), (.40, .75, "belt"), (.75, 1, "plate")]; L = L if f == 3 else [(1 - b, 1 - a, c) for a, b, c in L]
         else: L = [(0, .3, "plate"), (.3, .4, "recess"), (.4, .6, "plate"), (.6, .7, "recess"), (.7, 1, "plate")]
-        s.clad(sk, -147, -197, L, 7, 13, back=-1.0)
+        s.clad(sk, -147, -197, L, 9, 16, back=-1.0)
     m = s.sec[6]; aft = np.array([[1, 0, 0], [0, -1, 0], [0, 0, -1]], dtype=float); p = P(A(-197.))[:, 0]; q = p.mean(0); s.new(m, .1); m.prism(((p - q) * [1, -1])[::-1], 0, 1.2, 0, "mech", aft, (*q, -196.)); s.new(m, .1); m.prism(((p - q) * [.94, -.90])[::-1], 0, 1.6, .2 if s.lod == 0 else 0, "mech", aft, (*q, -196.9))
-    n = 48 if s.lod == 0 else 14
+    n = 30 if s.lod == 0 else 14
     for x, y, r in ((-20.4, -5.6, 1), (0, -5.6, 1), (20.4, -5.6, 1), (-8.6, -23.6, .54), (8.6, -23.6, .54)):
         at = A(x, y, -210); nn = n if r == 1 else n * 2 // 3; j = lambda q: [(a * r, b * r + (0 if r == 1 else -.0)) for a, b in q]; deep = -12.8 / r if r < 1 else -12.8
         s.new(m, .35); m.lathe(j([(9.0, deep), (9.7, deep + 1), (9.7, -8.2), (9.25, -7.6), (9.25, -5.0), (9.8, -4.4)]), nn, aft, at, "hull", wear=.2); s.new(m, .1); m.lathe(j([(9.8, -4.4), (9.8, -1.6), (9.5, -.6)]), nn, aft, at, "mech", wear=.2); s.new(m, .1); m.lathe(j([(9.5, -.6), (9.2, 0), (8.6, 0), (8.35, -.7)]), nn, aft, at, "mech", wear=.12); [ring(s, m, aft, at, *j(q), nn, name, 8 * r, rows if s.lod == 0 else 1) for q, name, rows in ((((8.35, -.7), (7.95, -5.0)), "louvers", 3), (((7.95, -5.0), (8.2, -5.3)), "step", 1), (((8.2, -5.3), (7.5, -8.9)), "louvers", 3), (((7.5, -8.9), (7.0, -9.4)), "bolts", 1), (((7.0, -9.4), (5.6, -11.6)), "pipes", 2), (((5.6, -11.6), (2.4, -12.2)), "step", 1))]; s.new(m, .2); m.lathe(j([(2.9, -12.4), (2.7, -7.2), (2.2, -6.0), (1.3, -5.2), (.02, -4.9)]), nn // 2, aft, at, "mech", wear=.15); s.new(m); m.lathe(j([(6.4, -11.2), (2.6, -11.2)]), nn // 2, aft, at, "void")
         for i in range(18 if r == 1 else 12):
             a = i * 2 * pi / (18 if r == 1 else 12); R = aft @ np.array(Matrix.Rotation(a, 3, "Z")); s.new(m, .2 + .5 * s.T.rand()); short = s.T.rand() < .12
             # Vanes: outer petals, each a tapered blade; a few are burnt short.
-            m.box(at + R @ A(9.55 * r, 0, -3.4 * r), A(.8, 2.75 if r == 1 else 3.9, 5.6 if not short else 3.4) * r, .08 if s.lod == 0 else 0, (.45, .72), (-.35 * r, 0), "mech", False, R)
+            m.box(at + R @ A(9.55 * r, 0, -3.4 * r), A(.8, 2.75 if r == 1 else 3.9, 5.6 if not short else 3.4) * r, .08 if s.lod == 0 and r == 1 else 0, (.45, .72), (-.35 * r, 0), "mech", False, R)
             if s.lod == 0: m.quad((np.array([[2.6, -.15, -8.6], [6.9, -.5, -8.9], [6.9, .5, -7.6], [2.6, .25, -7.2]]) * r) @ R.T + at, "mech")
     # Between the bells: struts, tanks and pipes on the bulkhead.
     for i in range(46): t = s.D.rand(3); x, y = (t[0] - .5) * 54, 5 - 34 * t[1]; ok = all(np.hypot(x - a, y - b) > r for a, b, r in ((-20.4, -5.6, 10.6), (0, -5.6, 10.6), (20.4, -5.6, 10.6), (-8.6, -23.6, 6.4), (8.6, -23.6, 6.4))) and abs(x) < 28 - max(0, -13 - y) * .62; s.put(int(s.D.choice([9, 3, 10, 11, 16, 28, 29, 23, 15])), A(x, y, -198.5), (0, 0, -1), turn=float(int(t[2] * 4)) * pi / 2, scale=1.3) if ok else None
@@ -278,7 +278,7 @@ def trench(s):
     for i, (z0, z1) in enumerate(zip(zs[:-1], zs[1:])):
         z = (z0 + z1) / 2; m = s.m(z); top = float(shell(z, 0, 1, 9.2)[1]) - .4; t = s.T.rand(3)
         # Floor: two long plates and a sunk line of light.
-        for q in (-1, 1): s.slab(m, A(q * .55, 8.2, z1 + .04), A(q * 5.6, 9.0, z0 - .04), .05, "hull", tone=.1 + .3 * t[0]); s.slab(m, A(q * 5.68, 8.2, z1 + .04), A(q * 7.3, 9.12, z0 - .04), .05, "mech", tone=.2); s.trimq(m, *(A(x, 8.72, zz) for x, zz in ((q * 7.32, z0), (q * 7.32, z1), (q * 8.2, z1), (q * 8.2, z0))), "cables")
+        for q in (-1, 1): s.slab(m, A(q * .55, 8.2, z1 + .04), A(q * 5.6, 9.0, z0 - .04), .03, "hull", tone=.1 + .3 * t[0]); s.slab(m, A(q * 5.68, 8.2, z1 + .04), A(q * 7.3, 9.12, z0 - .04), 0, "mech", tone=.2); s.trimq(m, *(A(x, 8.72, zz) for x, zz in ((q * 7.32, z0), (q * 7.32, z1), (q * 8.2, z1), (q * 8.2, z0))), "cables")
         s.trimq(m, A(-.3, 8.9, z0), A(-.3, 8.9, z1), A(.3, 8.9, z1), A(.3, 8.9, z0), "light")
         for q in (-1, 1):
             out = A(-q, 0, 0); X = lambda d: q * (back - d); s.new(m); m.quad([A(X(0), 8, z0), A(X(0), 8, z1), A(X(0), top, z1), A(X(0), top, z0)], "mech", n=out)
@@ -286,14 +286,14 @@ def trench(s):
                 h = min(4., top - y)
                 if h < 1.2: continue
                 r = s.T.rand(6)
-                if lv: s.slab(m, A(X(0), y - .34, z1 + .02), A(q * 8.0, y, z0 - .02), .05, "hull" if lv % 2 else "mech", "-x" if q > 0 else "+x"); (lv == 2 or s.lod == 0) and s.trimq(m, A(q * 7.99, y - .30, z0), A(q * 7.99, y - .30, z1), A(q * 7.99, y - .05, z1), A(q * 7.99, y - .05, z0), "light" if lv == 2 else "step")
+                if lv: s.slab(m, A(X(0), y - .34, z1 + .02), A(q * 8.0, y, z0 - .02), 0, "hull" if lv % 2 else "mech", "-x" if q > 0 else "+x"); (lv == 2 or s.lod == 0) and s.trimq(m, A(q * 7.99, y - .30, z0), A(q * 7.99, y - .30, z1), A(q * 7.99, y - .05, z1), A(q * 7.99, y - .05, z0), "light" if lv == 2 else "step")
                 if h < 2.2: continue
                 kind = int(r[0] * 6)
                 if kind == 0: s.trimq(m, A(X(.25), y + 1.0, z0), A(X(.25), y + 1.0, z1), A(X(.25), y + 2.5, z1), A(X(.25), y + 2.5, z0), "windows"); s.slab(m, A(X(0), y, z1 + .1), A(X(.55), y + .95, z0 - .1), .08, "hull", "-x" if q > 0 else "+x"); s.slab(m, A(X(0), y + 2.55, z1 + .1), A(X(.6), min(y + 3.4, top), z0 - .1), .08, "hull", "-x" if q > 0 else "+x")
                 elif kind == 1: s.trimq(m, A(X(.2), y + .3, z0), A(X(.2), y + .3, z1), A(X(.2), y + 1.05, z1), A(X(.2), y + 1.05, z0), "louvers"); s.trimq(m, A(X(.2), y + 1.2, z0), A(X(.2), y + 1.2, z1), A(X(.2), y + 1.95, z1), A(X(.2), y + 1.95, z0), "louvers"); s.trimq(m, A(X(.35), y + 2.3, z0), A(X(.35), y + 2.3, z1), A(X(.35), y + 2.8, z1), A(X(.35), y + 2.8, z0), "pipes")
-                elif kind == 2: c = z0 + (z1 - z0) * (.3 + .4 * r[1]); s.slab(m, A(X(0), y + .1, c + .06), A(X(.7), y + min(3.3, h - .4), z0 - .2), .10, "hull", "-x" if q > 0 else "+x", top=(.94, .96)); s.slab(m, A(X(0), y + .1, z1 + .2), A(X(.4), y + min(2.6, h - .4), c - .06), .10, "mech", "-x" if q > 0 else "+x")
+                elif kind == 2: c = z0 + (z1 - z0) * (.3 + .4 * r[1]); s.slab(m, A(X(0), y + .1, c + .06), A(X(.7), y + min(3.3, h - .4), z0 - .2), .10, "hull", "-x" if q > 0 else "+x", top=(.94, .96)); s.slab(m, A(X(0), y + .1, z1 + .2), A(X(.4), y + min(2.6, h - .4), c - .06), 0, "mech", "-x" if q > 0 else "+x")
                 elif kind == 3: [s.trimq(m, A(X(.1), y + a, z0), A(X(.1), y + a, z1), A(X(.1), y + a + b, z1), A(X(.1), y + a + b, z0), n) for a, b, n in ((.2, .5, "cables"), (2.6, .5, "pipes"))]
-                elif kind == 4: s.slab(m, A(X(0), y + .2, z1 + .5), A(X(1.1), y + 1.5, z0 - .5), .12, "mech", "-x" if q > 0 else "+x", top=(.8, .94)); s.trimq(m, A(X(.12), y + 1.9, z0), A(X(.12), y + 1.9, z1), A(X(.12), y + 2.65, z1), A(X(.12), y + 2.65, z0), "louvers")
+                elif kind == 4: s.slab(m, A(X(0), y + .2, z1 + .5), A(X(1.1), y + 1.5, z0 - .5), 0, "mech", "-x" if q > 0 else "+x", top=(.8, .94)); s.trimq(m, A(X(.12), y + 1.9, z0), A(X(.12), y + 1.9, z1), A(X(.12), y + 2.65, z1), A(X(.12), y + 2.65, z0), "louvers")
                 if s.lod == 0:
                     for j in range({0: 1, 1: 1, 2: 0, 3: 4, 4: 2, 5: 5}[kind]):
                         u = s.D.rand(3); s.put(int(s.D.choice([0, 1, 2, 3, 9, 10, 11, 13, 16, 23, 24, 25, 28, 29, 4, 18] if kind != 0 else [6, 13, 21])), A(X(.02 if kind else .3), y + (1.7 if kind in (3, 5) else 2.2) + (u[0] - .5) * .9, z0 + (z1 - z0) * (j + .5) / max(1, {0: 1, 1: 1, 3: 4, 4: 2, 5: 5}.get(kind, 1))), out, scale=.85 + .3 * u[1])
@@ -309,8 +309,8 @@ def trench(s):
     m = s.sec[6]
     for q in (-1, 1):
         a = np.linspace(0, 1, 13); p = shell(np.full(13, -170.), a, q, 9.2); p2 = np.vstack([p, A(q * 9.2, 4.6, -170)[None]]); c = p2.mean(0); s.new(m, .1); s_in = c + (p2 - c) * .985; s_in[:, 2] = -168.6; m.add(s_in, (0, 0, -1), None, [(0, i, i + 1) for i in range(1, len(s_in) - 1)], "mech")
-        for y in (8.5, 12.5, 16.5, 20.5): x = float(half(-170)) * .93 if y < 18 else float(half(-170)) * .82; s.slab(m, A(q * 9.3, y, -170.4), A(q * x, y + .5, -168.4), .08, "hull", "-z"); [s.trimq(m, A(q * x0, y + .75, -168.75), A(q * x1, y + .75, -168.75), A(q * x1, y + 2.25, -168.75), A(q * x0, y + 2.25, -168.75), "windows") for x0, x1 in ((9.6, x - 1.2),) if y < 20]
-        for x in (9.8, 14.2, 18.4): s.slab(m, A(q * (x - .35), 5, -170.6), A(q * (x + .35), 25.5 - (x - 9.8) * .35, -168.5), .08, "mech", "-z")
+        for y in (8.5, 12.5, 16.5, 20.5): x = float(half(-170)) * .93 if y < 18 else float(half(-170)) * .82; s.slab(m, A(q * 9.3, y, -170.4), A(q * x, y + .5, -168.4), 0, "hull", "-z"); [s.trimq(m, A(q * x0, y + .75, -168.75), A(q * x1, y + .75, -168.75), A(q * x1, y + 2.25, -168.75), A(q * x0, y + 2.25, -168.75), "windows") for x0, x1 in ((9.6, x - 1.2),) if y < 20]
+        for x in (9.8, 14.2, 18.4): s.slab(m, A(q * (x - .35), 5, -170.6), A(q * (x + .35), 25.5 - (x - 9.8) * .35, -168.5), 0, "mech", "-z")
         for i in range(9): t = s.D.rand(2); s.put(int(s.D.choice([9, 11, 23, 28, 13, 2])), A(q * (10.5 + 8.5 * t[0]), 6.2 + 4 * (i % 4) + .8 + t[1], -168.8), (0, 0, -1), scale=.8)
 
 
@@ -322,11 +322,11 @@ def fin(s, m, base, height, lean, chord, thick, a0=0., a1=1., jag=0):
     up = unit(A(lean, np.cos(math.radians(20)), -np.sin(math.radians(20)))); c = lambda t: chord * (1 - .66 * np.maximum(t, 0) ** 1.15); th = lambda t: thick * (1 - .70 * t); sweep = lambda t: A(0, 0, -1) * (height * .16 * np.maximum(t, 0) ** 2.2)[..., None]; q = [(0, 0), (.20, .5), (.74, .5), (1, .16), (1, -.16), (.74, -.5), (.20, -.5)]
     def P(t, k): x, y = q[k % 7]; o = A(1, 0, 0); return base + sweep(t) + up * (t * height)[..., None] + (o * (y * th(t))[..., None]) + A(0, 0, 1) * (chord * .5 - x * c(t))[..., None]
     inn = lambda t: base + sweep(t) + up * (np.asarray(t) * height)[..., None] + A(0, 0, 1) * (chord * .5 - .5 * c(np.asarray(t)))[..., None]; H = height
-    s.cur = m; e = np.array([0, .13, .16, .42, .45, .66, .84, 1.] if s.lod == 0 else [0, .15, .45, .75, 1.]); e = np.unique(np.clip(e, a0, a1))
+    s.cur = m; e = np.array([0, .13, .155, .52, 1.] if s.lod == 0 else [0, .15, .45, .75, 1.]); e = np.unique(np.clip(e, a0, a1))
     for k in range(7):
         sk = Skin(lambda t, r, k=k: P(t / H, k) * (1 - r)[..., None] + P(t / H, k + 1) * r[..., None], lambda t: inn(t / H), turn=True)
         for t0, t1 in zip(e[:-1], e[1:]):
-            slim = t1 - t0 < .035; s.plate(m, sk, t0 * H + .03, t1 * H - .03, .004, .996, *((-.10, -.10) if slim else (.03, .03)), bev=.05, wall=.3 if s.lod == 0 else 0, slot="mech" if slim or k == 3 else "hull", tone=None if k not in (0, 6) else .8)
+            slim = t1 - t0 < .035; s.plate(m, sk, t0 * H + .05, t1 * H - .05, .004, .996, *((-.10, -.10) if slim else (.03, .03)), bev=.05 if k in (1, 2, 4, 5) else 0, wall=0, slot="mech" if slim or k == 3 else "hull", tone=None if k not in (0, 6) else .8)
     for t, sg in ((a0, -1), (a1, 1)):
         ring = np.stack([P(np.array(t), k) for k in range(7)]); s.new(m); cen = ring.mean(0); r = s.T.uniform(-1, 1, 7) * jag; m.add(np.vstack([ring + up * r[:, None] * .0, [cen + up * jag * sg * .4]]), up * sg, None, [(7, i, (i + 1) % 7) for i in range(7)], "mech")
         if jag and (sg > 0) == (a0 == 0): [m.box(cen + A(s.T.uniform(-.5, .5), 0, s.T.uniform(-.38, .38) * chord), A(.35, .35, s.T.uniform(1, 2.6)), 0, (.3, .3), (s.T.uniform(-.4, .4), s.T.uniform(-.4, .4)), "mech", R=np.stack([A(1, 0, 0), np.cross(up * sg, A(1, 0, 0)), up * sg], 1)) for _ in range(6)]
@@ -336,7 +336,7 @@ def fin(s, m, base, height, lean, chord, thick, a0=0., a1=1., jag=0):
 def fins(s):
     loose = None
     for i, (q, z, h) in enumerate(FINS):
-        m = s.m(z); x = 13.2; b = A(q * x, float(shell(z, .10, q, 9.2)[1]) - 1.4, z); gone = (q, i % 7) == BROKEN; chord = 9.4
+        s.T = np.random.RandomState(200 + i); m = s.m(z); x = 13.2; b = A(q * x, float(shell(z, .10, q, 9.2)[1]) - 1.4, z); gone = (q, i % 7) == BROKEN; chord = 9.4
         s.slab(m, b + A(-1.9, .6, -5.4), b + A(1.9, 2.4, 5.0), .22, "hull", top=(.8, .92), tone=.2); s.slab(m, b + A(-2.5, .4, -3.6), b + A(2.5, 1.7, 3.4), .15, "mech", top=(.8, .9))
         for e in (-1, 1): s.put(int(s.D.choice([10, 9, 23])), b + A(e * 3.1, 1.3, 0), (0, 1, 0), scale=.8); s.put(16, b + A(e * 1.75, 1.9, -1), (e, .25, 0), scale=.8)
         if gone:
@@ -357,6 +357,16 @@ def mouth(s):
         s.slab(m, A(-33, y0 - 1.7, z), A(-38.4, y1 + 2.1, z + d * 1.9), .25, "hull", "-x", tone=.75); s.slab(m, A(-33, y0 + 1, z + d * .5), A(-39.1, y1 - 1, z + d * 1.4), .15, "mech", "-x"); s.trimq(m, A(-38.42, y0, z + d * .2), A(-38.42, y1, z + d * .2), A(-38.42, y1, z + d * .45), A(-38.42, y0, z + d * .45), "light")
         for yy in (8.5, 12.2, 15.9, 19.6): s.put(int(s.D.choice([27, 26, 13, 2])), A(-38.4, yy + 1.2, z + d * 1.0), (-1, 0, 0), scale=.7)
     for i in range(11): s.put([26, 8, 14, 13, 21, 2][i % 6], A(-36.5, y1 + 2.1, z0 + 2 + i * 4.4), (0, 1, 0), scale=.8)
+    if s.lod == 0:
+        # Ribs inside the frame: without them its faces are flat walls, and nothing tells how big the opening is.
+        def rib(m, lo, hi, b, slot, away): m.part(); s.slab(m, lo, hi, b, slot, away, fresh_=False)
+        for z, d, m in ((z1, -1, m2), (z0, 1, m3)):
+            for y in (9.2, 13.2, 17.2, 21.2): rib(m, A(-37.6, y - .7, z), A(-33.6, y + .7, z + d * .34), .07, "hull", "+z" if d > 0 else "-z"); rib(m, A(-36.9, y - .4, z), A(-34.4, y + .4, z + d * .52), .05, "mech", "+z" if d > 0 else "-z")
+            for y in (11.2, 15.2, 19.2): s.put(int(s.D.choice([13, 21, 2, 17])), A(-35.5, y, z + d * .02), (0, 0, d), scale=.75)
+            for y in (6.2, 10.4, 14.6, 18.8, 23.6): rib(m, A(-38.3, y - .55, z - d * .15), A(-38.95, y + .55, z - d * 1.8), .08, "hull", "-x")
+        for i in range(8):
+            z = z0 + 3 + i * 6; m = s.m(z); rib(m, A(-37.4, y1, z - .8), A(-33.6, y1 - .30, z + .8), .07, "hull", "-y"); rib(m, A(-38.0, y1 + .1, z - .9), A(-38.95, y1 + 1.9, z + .9), .10, "hull", "-x"); rib(m, A(-38.5, y0 - 1.55, z - .9), A(-39.5, y0 - .15, z + .9), .10, "hull", "-x")
+            for q in (-1, 1): rib(m, A(-36.8, y0, z + q * 1.6 - .35), A(-33.4, y0 + .10, z + q * 1.6 + .35), .03, "mech", "+y")
     # Skirts: they close the space between the frame and the hull plates around it.
     for a, b, m in ((49.5, 30, m2), (30, 14, m3), (14, -4.4, m3)): s.slab(m, A(-20, y1 + 1.0, b), A(X(25.5) + .5, y1 + 2.6, a), 0, "mech", "+y"); s.slab(m, A(-20, y0 - 2.6, b), A(X(6.) + .4, y0 - 1.2, a), 0, "mech", "-y")
     for z, m in ((49.0, m2), (-4.0, m3)): s.slab(m, A(-24, 4.5, z - 1.0), A(-35.4, 25.0, z + 1.0), .1, "hull", "-x", tone=.4)
@@ -368,7 +378,7 @@ def mouth(s):
 
 def wound(s):
     """Something struck the port flank from inside: bare ribs, torn decks, plates peeled outward, shards that never left."""
-    sk = Skin(lambda z, q: shell(z, q, -1, 2.2), lambda a: np.stack([np.zeros_like(a), np.full_like(a, 11.), a], -1)); z0, z1 = 91.5, 58.5; D = np.random.RandomState(81)
+    sk = Skin(lambda z, q: shell(z, q, -1, 2.2), lambda a: np.stack([np.zeros_like(a), np.full_like(a, 11.), a], -1)); z0, z1 = 91.5, 58.5; D, E = np.random.RandomState(81), np.random.RandomState(82)
     for z in np.arange(60, 91, 3.):
         m = s.m(z); a, b = sk.find(z, 1, 24.5), sk.find(z, 1, 4.6); q = np.linspace(a, b, 9 if s.lod == 0 else 5); keep = D.rand() > .25; p, n = sk.at(np.full(len(q), z), q); p = p - n * 1.3; cut = len(q) if keep else max(2, int(len(q) * D.uniform(.35, .75))); s.new(m)
         for o in (-.28, .28): m.tube(p[:cut] + A(0, 0, o), .16, 4, "mech", up=(0, 0, 1), flat=True)
@@ -377,7 +387,7 @@ def wound(s):
         m = s.m((a + b) / 2); s.new(m, .1); m.quad([A(-21, 4.6, a), A(-21, 4.6, b), A(-21, 26, b), A(-21, 26, a)], "mech", n=(-1, 0, 0))
         for y in (8, 12, 16, 20):
             # Decks with torn outer edges: a jagged row of floor slabs.
-            for z in np.arange(b, a - .1, 1.9 if s.lod == 0 else 5.5): w = 1.8 if s.lod == 0 else 5.4; x = -23.5 - D.uniform(0, 1) ** .7 * (8.2 - abs(z - 75) * .05); s.slab(m, A(-21, y - .35, z + .05), A(x, y, min(z + w, a)), 0, "mech", "+x" if False else "-x", tone=.3)
+            for z in np.arange(b, a - .1, 1.9 if s.lod == 0 else 5.5): w = 1.8 if s.lod == 0 else 5.4; x = -23.5 - E.uniform(0, 1) ** .7 * (8.2 - abs(z - 75) * .05); s.slab(m, A(-21, y - .35, z + .05), A(x, y, min(z + w, a)), 0, "mech", "-x", tone=.3)
             s.trimq(m, A(-21.05, y + .8, a), A(-21.05, y + .8, b), A(-21.05, y + 2.3, b), A(-21.05, y + 2.3, a), "windows" if y in (12, 20) else "louvers")
             if s.lod == 0: [s.put(int(s.D.choice([9, 28, 11, 4, 23, 3])), A(-21.1, y + 1.4, b + (a - b) * (i + .5) / 5), (-1, 0, 0)) for i in range(5)]
     for z, m in ((z0, s.sec[1]), (z1, s.sec[2])): s.new(m, .1); pp, nn = sk.at(np.full(9, z), np.linspace(sk.find(z, 1, 26), .995, 9)); pp = np.vstack([[A(-21, 4.6, z), A(-21, 26, z)], pp - nn * 1.0]); pp[:, 2] = z; m.add(pp, (0, 0, -1 if z > 75 else 1), None, [(0, i, i + 1) for i in range(1, 10)], "mech")
@@ -413,19 +423,29 @@ def hangar(s):
         for a, b in ((x0 + 3, -9.4),): s.trimq(m, A(a, y + .7, z0 + .06), A(b, y + .7, z0 + .06), A(b, y + 1.45, z0 + .06), A(a, y + 1.45, z0 + .06), "louvers"); s.slab(m, A(a, y - .3, z0), A(b, y, z0 + 1.0), .06, "hull", "+z")
     for i in range(7): z = z0 + 3.4 + i * 6.9; s.slab(m, A(x1 - 1.9, y0, z - .5), A(x1, y1 - 2, z + .5), .12, "mech", "-x"); put([4, 3, 9, 4, 28, 11, 4][i], A(x1 - .02, y0 + (1.35 if i in (0, 3, 6) else 2), z + 3), (-1, 0, 0))
     for i in range(7): x = x0 + 3.5 + i * 6; s.slab(m, A(x - .5, y0, z1 - 1.6), A(x + .5, y1 - 2, z1), .12, "mech", "-z"); put([9, 4, 11, 28, 3, 4, 10][i], A(x + 3, y0 + (1.35 if i in (1, 5) else 2), z1 - .02), (0, 0, -1)); i < 4 and (s.slab(m, A(x - .5, y0, z0), A(x + .5, y1 - 2, z0 + 1.3), .12, "mech", "+z"), put([3, 9, 28, 4][i], A(x + 3, y0 + (1.35 if i == 3 else 2), z0 + .02), (0, 0, 1)))
+    # Panels between the columns, in three tiers, set at uneven depths so the walls never read as one flat sheet.
+    for y, tall in ((7.3, 3.3), (11.5, 3.1), (15.5, 3.1)):
+        for i in range(4):
+            x = x0 + 4.2 + i * 6; w = 4.5 if i < 3 else 1.6; c = D.uniform(.35, .65); k = D.rand(3)
+            if y > 8 or i in (1, 2): s.slab(m, A(x, y + .1, z0), A(x + w * c - .08, y + tall * (.55 + .4 * k[0]), z0 + .22 + .3 * k[1]), .07, "hull" if k[2] < .6 else "mech", "+z"); s.slab(m, A(x + w * c + .08, y + .1, z0), A(x + w, y + tall * .9, z0 + .16 + .2 * k[0]), .07, "mech" if k[2] < .6 else "hull", "+z")
+            put(int(D.choice([13, 21, 0, 23, 2])), A(x + w * .75, y + tall * .5, z0 + .3), (0, 0, 1), scale=.6)
+        for i in range(7):
+            x = x0 + 4.2 + i * 6; w = 4.5 if i < 6 else 2; c = D.uniform(.35, .65); k = D.rand(3)
+            if y > 12 or i in (0, 3, 6): s.slab(m, A(x, y - .1, z1), A(x + w * c - .08, y + .55, z1 - .5), .06, "hull", "-z"); s.slab(m, A(x + w * c + .08, y - .1, z1), A(x + w, y + .55, z1 - .3 - .3 * k[0]), .06, "mech", "-z")
+        for i in range(6): z = z0 + 4.2 + i * 6.9; s.slab(m, A(x1, y - .1, z), A(x1 - .35 - .3 * D.rand(), y + .5, z + 5.6), .06, "hull", "-x")
     # The portal to the trench: a deep eight-sided frame with a line of light.
-    for q in (-1, 1): s.slab(m, A(q * 7.0, y0, -4.6), A(q * 8.6, 22.6, z0 + .9), .2, "hull", "+z", tone=.7); s.slab(m, A(q * 7.0, y0 + .5, z0 + .5), A(q * 9.6, 21.8, z0 + 1.5), .15, "mech", "+z"); s.trimq(m, A(q * 6.99, y0 + 2.2, z0 + .2), A(q * 6.99, 21.4, z0 + .2), A(q * 6.99, 21.4, z0 + .45), A(q * 6.99, y0 + 2.2, z0 + .45), "light"); s.new(m, .7); m.prism([(0, 0), (2.6, 0), (0, 2.6)] if q < 0 else [(0, 0), (0, 2.6), (-2.6, 0)], -4.6, z0 + .9, .1, "hull", np.diag([1., -1., 1.]) @ np.eye(3), (q * 7.0, 22.6, 0)) if False else None
+    for q in (-1, 1): s.slab(m, A(q * 7.0, y0, -4.6), A(q * 8.6, 22.6, z0 + .9), .2, "hull", "+z", tone=.7); s.slab(m, A(q * 7.0, y0 + .5, z0 + .5), A(q * 9.6, 21.8, z0 + 1.5), .15, "mech", "+z"); s.trimq(m, A(q * 6.99, y0 + 2.2, z0 + .2), A(q * 6.99, 21.4, z0 + .2), A(q * 6.99, 21.4, z0 + .45), A(q * 6.99, y0 + 2.2, z0 + .45), "light")
     s.slab(m, A(-8.6, 22.6, -4.6), A(8.6, 24.2, z0 + .9), .2, "hull", "+z", tone=.7); s.trimq(m, A(-6.8, 22.59, z0 + .2), A(6.8, 22.59, z0 + .2), A(6.8, 22.59, z0 + .45), A(-6.8, 22.59, z0 + .45), "light"); s.slab(m, A(-7, y0 - .3, -4.6), A(7, 9., -3.4), .1, "mech", "+y"); s.new(m); m.quad([A(-7, y0, z0 + 4.4), A(7, y0, z0 + 4.4), A(7, 9., -3.4), A(-7, 9., -3.4)], "mech"); [m.quad([A(q * 7, y0, z0 + 4.4), A(q * 7, y0, -3.4), A(q * 7, 9., -3.4), A(q * 7, 9., -3.4)], "mech", n=(q, 0, 0)) for q in (-1, 1)]
     # Three cradles; the nearest to the mouth is empty.
     for i, (x, z) in enumerate(((-22., 21.), (-5., 21.), (-5., 39.))):
         s.slab(m, A(x - 5.5, y0, z - 2.6), A(x + 5.5, y0 + .5, z + 2.6), .12, "hull", tone=.3, top=(.96, .9)); s.trimq(m, A(x - 5, y0 + .1, z + 2.62), A(x + 5, y0 + .1, z + 2.62), A(x + 5, y0 + .35, z + 2.58), A(x - 5, y0 + .35, z + 2.58), "light")
         for a in (-3.8, 0, 3.8):
-            for q in (-1, 1): s.new(m); m.box(A(x + a, y0 + .5, z + q * 1.9), A(.7, .7, 1.7), .08, (.7, .5), (0, q * -.45) if False else (0, 0), "mech", R=np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], dtype=float))
+            for q in (-1, 1): s.new(m); m.box(A(x + a, y0 + .5, z + q * 1.9), A(.7, .7, 1.7), .08, (.7, .5), (0, 0), "mech", R=np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], dtype=float))
         put(27, A(x - 4.6, y0 + .5, z), (0, 1, 0), turn=pi / 2); put(13, A(x + 5.8, y0, z + 1.5), (0, 1, 0)); put(28, A(x + 7.4, y0, z), (0, 1, 0), scale=.8)
         if i:   # a shrouded lifter, asleep
             R = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]], dtype=float); s.new(m, .6); m.lathe([(.4, -5.2), (1.1, -4.6), (1.55, -2.6), (1.7, .4), (1.45, 3.0), (1.0, 4.4), (.9, 4.4), (.7, 3.4), (.02, 3.2)], 14, R, A(x, y0 + 2.7, z), "hull", soft=False, wear=.2); s.slab(m, A(x - 2.6, y0 + 3.9, z - .8), A(x + 1.6, y0 + 4.9, z + .8), .12, "mech", top=(.6, .7)); [s.slab(m, A(x - .6, y0 + 2.4, z + q * 1.4), A(x + 3.0, y0 + 2.9, z + q * 3.6), .08, "hull", "-z" if q < 0 else "+z", top=(.6, .6), closed=True) for q in (-1, 1)]
     for i in range(16): t = D.rand(3); x, z = -31 + 38 * t[0], (z1 - 3.2 if i % 2 else 2.6 + 0 * t[1]); put(int(D.choice([29, 28, 9, 11, 2])), A(x if i % 2 else -31 + 20 * t[0], y0, z), (0, 1, 0), scale=.8, turn=float(int(t[2] * 4)) * pi / 2)
-    for z in (4, 16, 28, 40): s.new(m); m.box(A(-26 + 0 * z, y1 - 2.35, z), A(1.2, 1.8, .25), .04, slot="mech", R=np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], dtype=float)); m.quad([A(-26.45, y1 - 2.61, z - .7), A(-25.55, y1 - 2.61, z - .7), A(-25.55, y1 - 2.61, z + .7), A(-26.45, y1 - 2.61, z + .7)], "lampgold", n=(0, -1, 0))
+    for z in (4, 16, 28, 40): s.new(m); m.box(A(-26 + 0 * z, y1 - 2.35, z), A(1.2, 1.8, .25), .04, slot="mech", R=np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], dtype=float)); m.part(); m.quad([A(-26.45, y1 - 2.61, z - .7), A(-25.55, y1 - 2.61, z - .7), A(-25.55, y1 - 2.61, z + .7), A(-26.45, y1 - 2.61, z + .7)], "lampgold", n=(0, -1, 0))
     return m
 
 
@@ -501,7 +521,17 @@ def fly(boxes, r=3.0):
 
 # ---------- all together
 def ship(lod):
-    s = Ship(lod); carapace(s); belly(s); keel(s); prow(s); stern(s); trench(s); loose = fins(s); mouth(s); wound(s); return s, loose
+    s, loose = Ship(lod), None
+    # Each part rolls its own dice, so a detail that only near views have cannot shift the layout of the next part.
+    for i, f in enumerate((carapace, belly, keel, prow, stern, trench, fins, mouth, wound)): s.T = np.random.RandomState(50 + i); loose = f(s) if f is fins else (f(s), loose)[1]
+    return s, loose
+
+
+def quiet(kit, parts):
+    """Share of the outer hull with no kit part on it. Every footprint counts in full, indoor ones too, so the real share is higher."""
+    hull = distant().build("measure"); area = sum(p.area for p in hull.data.polygons if hull.data.materials[p.material_index].name.startswith("hull")); bpy.data.objects.remove(hull, do_unlink=True)
+    foot = {o.name: o.dimensions.x * o.dimensions.y for o in parts}; used = sum(foot[n] * m[i + 7] * m[i + 9] for (n, _), m in kit.sets.items() for i in range(0, len(m), 10))
+    print(f"hull free of kit parts: {1 - used / area:.0%} of {area:.0f} m2"); assert used < .4 * area
 
 
 def B(p): return (float(p[0]), -float(p[2]), float(p[1]))
@@ -514,7 +544,7 @@ def spawn_view():
 
 if __name__ == "__main__":
     loc, sun = spawn_view(); sun = B(sun); path = fly(solids()); print("flight path: least free space around a 3 m sphere", round(path[0], 2), "m", path[1], "solids", len(solids())); assert path[0] > 0
-    VIEWS = {"spawn": (B(loc((0, 1.5, 8.5))), B(loc((0, 1.5, -100))), 45), "near": (B((-150, 34, 150)), B((-20, 8, 40)), 45), "m30": (B((-66, 24, 74)), B((-34, 14, 34)), 45, B((-46, 15, 50))), "m2": (B((-40.6, 17, -26)), B((-34, 17.5, -40)), 50, B((-39.6, 16.8, -31))), "stern": (B((-95, 50, -290)), B((0, 8, -170)), 45), "trench": (B((0, 15, -12)), B((0, 14.6, -200)), 50, B((0, 13.6, -26))), "hangar": (B((-62, 16, 30)), B((-10, 14, 18)), 50, B((-40, 14, 25))), "prow": (B((-60, 22, 235)), B((0, 10, 165)), 45), "wound": (B((-72, 20, 96)), B((-30, 14, 75)), 45), "room": (B((-31, 11, 42)), B((4, 13, 4)), 62, B((-20, 8, 30))), "side": (B((-420, 60, 0)), B((0, 8, 0)), 40), "under": (B((-90, -45, 90)), B((0, -8, 10)), 45), "fins": (B((-60, 62, -60)), B((0, 38, -125)), 50)}
+    VIEWS = {"spawn": (B(loc((0, 1.5, 8.5))), B(loc((0, 1.5, -100))), 45), "near": (B((-150, 34, 150)), B((-20, 8, 40)), 45), "m30": (B((-66, 24, 74)), B((-34, 14, 34)), 45, B((-46, 15, 50))), "m2": (B((-40.6, 17, -26)), B((-34, 17.5, -40)), 50, B((-39.6, 16.8, -31))), "stern": (B((-95, 50, -290)), B((0, 8, -170)), 45), "trench": (B((0, 15, -12)), B((0, 14.6, -200)), 50, B((0, 13.6, -26))), "hangar": (B((-62, 16, 30)), B((-10, 14, 18)), 50, B((-40, 14, 25))), "prow": (B((-60, 22, 235)), B((0, 10, 165)), 45), "wound": (B((-72, 20, 96)), B((-30, 14, 75)), 45), "room": (B((-26, 11, 26)), B((0, 13.5, 0)), 62, B((-14, 8, 12))), "side": (B((-420, 60, 0)), B((0, 8, 0)), 40), "under": (B((-90, -45, 90)), B((0, -8, 10)), 45), "fins": (B((-60, 62, -60)), B((0, 38, -125)), 50)}
     pick = next((a[6:].split(",") for a in ARGS if a.startswith("views=")), ["spawn", "near", "m30"]); fast = "fast" in ARGS
     if "far" in ARGS or not ARGS:
         fresh(); s, _ = ship(1); objs = [m.build(f"s{i}_LOD1") for i, m in enumerate(s.sec)]; full = distant().build("ship_LOD2"); print("LOD1", [tris(o) for o in objs], "LOD2", tris(full))
@@ -530,7 +560,8 @@ if __name__ == "__main__":
         if not fast: [shade([o], 6, 48, [p for p in objs if p is not o]) for o in objs]
         pv = empty("PV_fin", B(at), axis="z", open=8, time=60); hang(objs[-1], pv); ex = [pv, empty("TR_hangar", B((-14, 14, 22)), scale=26), empty("TR_trench", B((0, 15, -80)), scale=84), empty("VL_hangar", B((-13, 15, 22)), scale=(22, 24, 8), density=.02)] + [empty(f"LT_hangar{i + 1}", B((x, 20.4, z)), kind="spot", color="#FFB84A", power=900, range=40, angle=52) for i, (x, z) in enumerate(((-22, 21), (-5, 21), (-5, 39)))]
         export("leviathan", objs + ex)
+        kits = K_.make(False); quiet(s.kit, kits)
         if "preview" in ARGS:
-            kits = K_.make(False); [setattr(o, "hide_render", True) for o in kits]
+            [setattr(o, "hide_render", True) for o in kits]
             for x, z in ((-22, 21), (-5, 21), (-5, 39), (-16, 5)): l = bpy.data.lights.new("in", "SPOT"); l.energy = 9000; l.color = (1, .62, .25); l.spot_size = 1.9; l.shadow_soft_size = .6; o = bpy.data.objects.new("in", l); bpy.context.collection.objects.link(o); o.location = B((x, 20.4, z))
             preview("lev", [VIEWS[k] for k in pick], sun=sun, placements=s.kit, kit=kits)
