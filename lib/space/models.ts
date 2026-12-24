@@ -5,6 +5,7 @@ import type { Solid } from "./flight";
 import type { Materials, Wake } from "./materials";
 
 export type Pivot = { o: THREE.Object3D; rest: THREE.Vector3; turn: THREE.Quaternion; axis: THREE.Vector3; slides: boolean; open: number; time: number; now: number; to: number };
+const WHOLE = ["gate", "ship", "relay"];
 type Lod = { levels: THREE.Object3D[]; limits: number[]; middle: THREE.Vector3; radius: number };
 type Sets = { kit: string; sets: { node: string; group: string; m: number[] }[] };
 const AXES: Record<string, THREE.Vector3> = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
@@ -12,7 +13,7 @@ const AXES: Record<string, THREE.Vector3> = { x: new THREE.Vector3(1, 0, 0), y: 
 export class Loader {
   private gltf: GLTFLoader; constructor(manager: THREE.LoadingManager) { this.gltf = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder); }
   async scene(file: string) { return (await this.gltf.loadAsync(`/space/${file}.glb`)).scene; }
-  async sets(file: string): Promise<Sets> { const r = await fetch(`/space/${file}.json`); if (!r.ok) throw new Error(`${file}.json: ${r.status}`); return r.json(); }
+  async sets(file: string): Promise<Sets> { const r = await fetch(`/space/${file}.json`); if (!r.ok) throw new Error(`${file}.json: ${r.status}`); const data = (await r.json()) as Sets; for (const s of data.sets) s.node = s.node.replace(/_LOD\d$/, ""); return data; } // a part is named with or without its level
 }
 
 /** One place in the world: its meshes by level of detail, the points its files name (lights, jets, colliders, triggers), and its moving parts. */
@@ -47,7 +48,10 @@ export class Site {
   }
   /** Shows each part at the level its distance asks for. A finer level that has not arrived yet is stood in for by the next one down. */
   detail(eye: THREE.Vector3) {
-    for (const l of this.lods.values()) {
+    // Far off, one simple shape stands for the whole place, and the parts it is made of rest. The film has no far shape.
+    const whole = WHOLE.map((n) => this.lods.get(n)).find((l) => l), parts = [...this.lods].some(([n]) => !WHOLE.includes(n) && n !== "film"), simple = !!whole && (!parts || eye.distanceTo(whole.middle) - whole.radius > whole.limits[whole.limits.length - 1]);
+    for (const [name, l] of this.lods) {
+      if (whole && name !== "film" && simple !== (l === whole)) { for (const o of l.levels) if (o) o.visible = false; continue; }
       const far = Math.max(0, eye.distanceTo(l.middle) - l.radius); let want = 0; while (want < l.limits.length && far > l.limits[want]) want++;
       let show = -1; for (let i = want; i < 4 && show < 0; i++) if (l.levels[i]) show = i; for (let i = want; i >= 0 && show < 0; i--) if (l.levels[i]) show = i; l.levels.forEach((o, i) => { o.visible = i === show; });
     }
@@ -74,7 +78,7 @@ export class Swarm {
     kit.updateMatrixWorld(true); const shapes = new Map<string, { g: THREE.BufferGeometry; r: number }>(); let verts = 0, index = 0;
     kit.traverse((o) => { const n = o.name.match(/^(.*)_LOD0$/)?.[1]; if (!n) return; o.traverse((c) => { if (c instanceof THREE.Mesh) { const g = plain(c); g.computeBoundingSphere(); shapes.set(n, { g, r: g.boundingSphere!.radius }); verts += g.getAttribute("position").count; index += g.index!.count; } }); });
     const used = data.sets.filter((s) => shapes.has(s.node)); this.n = used.reduce((a, s) => a + s.m.length / 10, 0); this.at = new Float32Array(this.n * 3); this.size = new Float32Array(this.n); this.seen = new Uint8Array(this.n).fill(1);
-    this.mesh = new THREE.BatchedMesh(this.n, verts, index, material); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.sortObjects = false; const ids = new Map([...shapes].map(([k, s]) => [k, this.mesh.addGeometry(s.g)])); parent.updateMatrixWorld(true);
+    this.mesh = new THREE.BatchedMesh(Math.max(1, this.n), verts, index, material); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.sortObjects = false; const ids = new Map([...shapes].map(([k, s]) => [k, this.mesh.addGeometry(s.g)])); parent.updateMatrixWorld(true);
     const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); let i = 0;
     for (const set of used) for (let k = 0; k < set.m.length; k += 10) { const id = this.mesh.addInstance(ids.get(set.node)!), a = set.m; p.set(a[k], a[k + 1], a[k + 2]); q.set(a[k + 3], a[k + 4], a[k + 5], a[k + 6]); s.set(a[k + 7], a[k + 8], a[k + 9]); this.mesh.setMatrixAt(id, this.m.compose(p, q, s)); p.applyMatrix4(parent.matrixWorld).toArray(this.at, i * 3); this.size[i++] = shapes.get(set.node)!.r * 2 * Math.max(s.x, s.y, s.z); }
     parent.add(this.mesh);

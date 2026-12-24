@@ -8,6 +8,10 @@ const GOLD = new THREE.Color("#ffb040"), ICE = new THREE.Color("#8fbcff");
 const TEXTURED = ["hull", "mech", "trim", "stone", "rock", "floor", "bark", "leaf"] as const; type SetName = (typeof TEXTURED)[number];
 type Set4 = { color: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture; glow?: THREE.Texture };
 
+const dot = (r: number, g: number, b: number, color = false) => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); if (color) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
+/** Stand-ins until a set has loaded: the shader reads these maps, so a material without them would not compile and its part would vanish. */
+const PLAIN = { color: dot(96, 100, 108, true), normal: dot(128, 128, 255), orm: dot(255, 200, 0), glow: dot(0, 0, 0) };
+
 /** Every solid surface in the world is one of a few shared tiling materials, so detail stays sharp at arm's length however large the thing is. */
 export class Materials {
   readonly time = { value: 0 }; readonly wash = { value: new THREE.Vector4(0, -1e4, 0, 0) }; private detail = { value: null as THREE.Texture | null }; private sets = new Map<SetName, Set4>(); private made = new Map<string, THREE.Material>(); private images: THREE.TextureLoader; private parallax: boolean;
@@ -17,11 +21,11 @@ export class Materials {
   async load(name: SetName, size: "1k" | "2k" = "1k") {
     const [color, normal, orm, glow] = await Promise.all([this.image(`${name}-color-${size}`, true), this.image(`${name}-normal-${size}`, false), this.image(`${name}-orm-${size}`, false), name === "trim" ? this.image(`${name}-glow-${size}`, false) : undefined]);
     const old = this.sets.get(name); this.sets.set(name, { color, normal, orm, glow });
-    if (old) { for (const [key, m] of this.made) if (m instanceof THREE.MeshStandardMaterial && this.source(key.split("/")[1]) === name) { this.dress(m, name); } for (const t of Object.values(old)) t?.dispose(); }
+    for (const [key, m] of this.made) if (m instanceof THREE.MeshStandardMaterial && this.source(key.split("/")[1]) === name) this.dress(m, name); if (old) for (const t of Object.values(old)) t?.dispose();
   }
   async loadDetail() { this.detail.value = await this.image("detail-normal-1k", false); }
   private source(slot: string) { return slot === "hullblack" ? "hull" : slot; }
-  private dress(m: THREE.MeshStandardMaterial, set: SetName) { const s = this.sets.get(set); if (!s) return; if (m.name !== "hullblack") m.map = s.color; m.normalMap = s.normal; m.aoMap = m.roughnessMap = m.metalnessMap = s.orm; if (s.glow) m.emissiveMap = s.glow; }
+  private dress(m: THREE.MeshStandardMaterial, set: SetName) { const s = this.sets.get(set) ?? { ...PLAIN, glow: set === "trim" ? PLAIN.glow : undefined }; if (m.name !== "hullblack") m.map = s.color; m.normalMap = s.normal; m.aoMap = m.roughnessMap = m.metalnessMap = s.orm; if (s.glow) m.emissiveMap = s.glow; }
 
   /** The material for a slot at one place. Places have their own wake and, if given, their own reflections. */
   get(place: string, slot: string, wake: Wake, env?: THREE.Texture | null): THREE.Material {
@@ -47,7 +51,7 @@ export class Materials {
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAt; uniform float time; uniform vec4 wash;").replace("#include <project_vertex>", /* glsl */ `
         vec4 spot = vec4(transformed, 1.);
         #ifdef USE_BATCHING
-          spot = batchingMatrix * spot;
+          spot = batchingMatrix * spot; ${slot === "rock" ? "vMapUv *= length(batchingMatrix[0].xyz) * .1; vNormalMapUv *= length(batchingMatrix[0].xyz) * .1; vRoughnessMapUv *= length(batchingMatrix[0].xyz) * .1; vMetalnessMapUv *= length(batchingMatrix[0].xyz) * .1; vAoMapUv *= length(batchingMatrix[0].xyz) * .1;" : ""} // laid out for a rock 10 m in radius
         #endif
         #ifdef USE_INSTANCING
           spot = instanceMatrix * spot;
