@@ -101,3 +101,12 @@ test("without 3D there is still a picture and every link", async ({ page }) => {
 });
 
 test("an unknown page leads home", async ({ page }) => { await page.goto("/404.html"); await expect(page.getByRole("link", { name: "Drift back" })).toHaveAttribute("href", "/"); });
+
+test("sound starts with the first key, and the switch beside Graphics is remembered", async ({ page, isMobile }) => {
+  const heard = () => page.evaluate(() => (document.querySelector("canvas") as unknown as { sound: { state: { on: boolean; running: boolean; playing: string[]; played: string[] } } }).sound.state);
+  await open(page); const b = page.getByRole("button", { name: "Sound", exact: true }); await expect(b).toHaveAttribute("aria-pressed", "true"); expect((await heard()).running).toBe(false);
+  if (isMobile) await page.getByRole("button", { name: "Back to the start" }).tap(); else await page.keyboard.press("KeyC"); await expect.poll(async () => (await heard()).running, { timeout: 10_000 }).toBe(true); await expect.poll(async () => (await heard()).playing, { timeout: 20_000 }).toContain("air");
+  if (!isMobile) { await page.keyboard.down("KeyW"); await expect.poll(async () => (await heard()).playing, { timeout: 10_000 }).toContain("jet"); await page.keyboard.up("KeyW"); await expect.poll(async () => (await heard()).playing, { timeout: 10_000 }).not.toContain("jet"); }
+  await b.click(); await expect(b).toHaveAttribute("aria-pressed", "false"); await expect.poll(async () => (await heard()).running, { timeout: 5000 }).toBe(false);
+  await page.reload(); await expect(b).toHaveAttribute("aria-pressed", "false", { timeout: 30_000 }); await b.click(); await expect(b).toHaveAttribute("aria-pressed", "true"); await expect.poll(async () => (await heard()).running, { timeout: 5000 }).toBe(true); expect(errors).toEqual([]);
+});

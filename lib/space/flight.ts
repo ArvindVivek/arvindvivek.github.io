@@ -29,7 +29,7 @@ const clamp = THREE.MathUtils.clamp, damp = THREE.MathUtils.damp;
 /** The flyer: where it is, where it looks and how it moves. No drawing here, so it can be tested. */
 export class Flight {
   readonly at = new THREE.Vector3(); readonly velocity = new THREE.Vector3(); readonly look = new THREE.Quaternion();
-  yaw = 0; pitch = 0; roll = 0; /** which way the craft itself points, and where it wants to: a wall can hold a ship back while you look on */ readonly body = new THREE.Quaternion(); readonly heading = new THREE.Quaternion(); /** meters to the nearest solid */ clear = Infinity; /** how hard it was just hit, in m/s */ bump = 0; craft: Craft = SUIT;
+  yaw = 0; pitch = 0; roll = 0; /** which way the craft itself points, and where it wants to: a wall can hold a ship back while you look on */ readonly body = new THREE.Quaternion(); readonly heading = new THREE.Quaternion(); /** meters to the nearest solid */ clear = Infinity; /** how hard it was just hit, in m/s, and by what */ bump = 0; struck: Solid | null = null; craft: Craft = SUIT;
   private want = new THREE.Vector3(); private p = new THREE.Vector3(); private n = new THREE.Vector3(); private e = new THREE.Euler(0, 0, 0, "YXZ"); private b = new THREE.Vector3(); private was = new THREE.Vector3(); private turned = new THREE.Quaternion(); private close: Solid[] = []; private deep = 0; private last = new THREE.Vector3(1e9, 0, 0);
   constructor(public solids: Solid[] = []) {}
 
@@ -66,7 +66,7 @@ export class Flight {
       deep = 0;
       for (const [x, y, z, r] of this.craft.balls) for (const s of this.close) {
         this.b.set(x, y, z).applyQuaternion(this.body).add(this.at); const over = r - gap(s, this.b, r, this.n); if (!(over > 1e-4)) continue; const l = s.loose, mine = l ? l.mass / (l.mass + this.craft.mass) : 1; if (!l) deep = Math.max(deep, over);
-        this.at.addScaledVector(this.n, over * mine); const into = this.velocity.dot(this.n) - (l ? l.velocity.dot(this.n) : 0); if (into < 0) { this.velocity.addScaledVector(this.n, -into * 1.25 * mine); this.bump = Math.max(this.bump, -into * mine); }
+        this.at.addScaledVector(this.n, over * mine); const into = this.velocity.dot(this.n) - (l ? l.velocity.dot(this.n) : 0); if (into < 0) { this.velocity.addScaledVector(this.n, -into * 1.25 * mine); if (-into * mine > this.bump) { this.bump = -into * mine; this.struck = s; } }
         if (l) l.shove(this.p.copy(this.n).multiplyScalar(-over * (1 - mine)), this.want.copy(this.n).multiplyScalar(Math.min(into, 0) * 1.25 * (1 - mine)), this.b);
       }
       if (deep < 0.004) break;

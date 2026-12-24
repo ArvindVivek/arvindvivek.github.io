@@ -23,6 +23,8 @@ export class Drifting {
       }
     }
   }
+  /** Told when two things knock together, or one meets a wall: where, and how fast in m/s. */
+  heard: ((at: THREE.Vector3, hard: number) => void) | null = null;
   get solids(): Solid[] { return this.bodies.flatMap((b) => b.solids); }
   private show(b: Body) { b.matrix.compose(b.at, b.q, b.scale); for (const [m, i] of b.draw) { m.setMatrixAt(i, b.matrix); m.instanceMatrix.needsUpdate = true; } for (const s of b.solids) settle(s); }
 
@@ -35,11 +37,11 @@ export class Drifting {
       for (let h = 0; h < hops; h++) { b.at.addScaledVector(b.velocity, dt / hops); if (speed > 0.25 || (this.odd + i) % 4 === 0) this.bounce(b, him.solids); } // slow ones look round every fourth frame
       const w = b.spin.length(); if (w > 1e-4) b.q.premultiply(this.q.setFromAxisAngle(this.v.copy(b.spin).divideScalar(w), w * dt)).normalize();
       const calm = Math.exp(-dt * (speed > 0.2 ? 0.22 : 0)); b.velocity.multiplyScalar(calm); if (w > 0.25) b.spin.multiplyScalar(Math.exp(-dt * 0.15)); this.show(b);
-      for (let k = i + 1; k < this.bodies.length; k++) { const c = this.bodies[k], room = (b.r + c.r) * 0.75, d = this.n.subVectors(b.at, c.at).length(); if (d >= room || d < 1e-4) continue; this.n.divideScalar(d); const share = c.mass / (b.mass + c.mass); b.at.addScaledVector(this.n, (room - d) * share); c.at.addScaledVector(this.n, (d - room) * (1 - share)); const into = this.v.subVectors(b.velocity, c.velocity).dot(this.n); if (into < 0) { b.velocity.addScaledVector(this.n, -into * 1.5 * share); c.velocity.addScaledVector(this.n, into * 1.5 * (1 - share)); } }
+      for (let k = i + 1; k < this.bodies.length; k++) { const c = this.bodies[k], room = (b.r + c.r) * 0.75, d = this.n.subVectors(b.at, c.at).length(); if (d >= room || d < 1e-4) continue; this.n.divideScalar(d); const share = c.mass / (b.mass + c.mass); b.at.addScaledVector(this.n, (room - d) * share); c.at.addScaledVector(this.n, (d - room) * (1 - share)); const into = this.v.subVectors(b.velocity, c.velocity).dot(this.n); if (into < -0.3) this.heard?.(b.at, -into); if (into < 0) { b.velocity.addScaledVector(this.n, -into * 1.5 * share); c.velocity.addScaledVector(this.n, into * 1.5 * (1 - share)); } }
     });
   }
   private bounce(b: Body, all: Solid[]) {
     if (b.seen.distanceTo(b.at) > 1.5) { b.seen.copy(b.at); b.near = all.filter((s) => !s.loose && rough(s, b.at) < b.r + 2); } const r = b.r * 0.7; // a crate's corners reach further than its sides
-    for (const s of b.near) { const over = r - gap(s, b.at, r, this.n); if (!(over > 0)) continue; b.at.addScaledVector(this.n, over); const into = b.velocity.dot(this.n); if (into < 0) { b.velocity.addScaledVector(this.n, -into * 1.45); b.spin.add(this.v.copy(this.n).cross(b.velocity).multiplyScalar(0.4 / Math.max(b.r, 0.15))).clampLength(0, 5); } }
+    for (const s of b.near) { const over = r - gap(s, b.at, r, this.n); if (!(over > 0)) continue; b.at.addScaledVector(this.n, over); const into = b.velocity.dot(this.n); if (into < -0.3) this.heard?.(b.at, -into); if (into < 0) { b.velocity.addScaledVector(this.n, -into * 1.45); b.spin.add(this.v.copy(this.n).cross(b.velocity).multiplyScalar(0.4 / Math.max(b.r, 0.15))).clampLength(0, 5); } }
   }
 }

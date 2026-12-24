@@ -54,6 +54,8 @@ export class Water {
       fragmentShader: /* glsl */ `varying float dim; void main() { vec2 p = gl_PointCoord * 2. - 1.; float r = dot(p, p); if (r > 1.) discard; float z = sqrt(1. - r), rim = pow(1. - z, 2.), spot = pow(clamp(dot(vec3(p.x, -p.y, z), normalize(vec3(-.5, .75, .6))), 0., 1.), 40.); gl_FragColor = vec4(vec3(.30, .38, .44) * (.5 + .5 * -p.y) + vec3(.45, .58, .70) * rim + vec3(2.2, 2., 1.7) * spot, min(.62 + .3 * rim + spot, 1.) * smoothstep(1., .8, r) * dim); }` })); this.spray.frustumCulled = false; this.spray.renderOrder = 4; this.pool.add(this.spray);
   }
   within(x: number, y: number, grow = 0) { return Math.hypot(x / (this.rx + grow), y / (this.ry + grow)) < 1; }
+  /** Told when a drop lands: its size, 0 to 1. */
+  heard: ((size: number) => void) | null = null;
   /** A small push on the water: below 0 dents it. */
   drop(x: number, y: number, radius: number, high: number) { if (this.queue.length < 40 && this.within(x, y)) { this.queue.push(new THREE.Vector4(x, y, radius, high)); this.quiet = 0; } }
   /** Throws up water where something broke the surface. */
@@ -69,8 +71,8 @@ export class Water {
       while (this.due >= STEP) { this.due -= STEP; u.s.value = this.a.texture; u.time.value = this.uniforms.time.value; (u.was.value as THREE.Vector4).copy(this.body); this.body.set(him.x, him.y, inside ? him.z : 9, 1.05); (u.now.value as THREE.Vector4).copy(this.body); (u.wash.value as THREE.Vector4).set(him.x, him.y, wash, 0.7 + Math.max(him.z, 0) * 0.28); (u.drops.value as THREE.Vector4[]).forEach((d) => { const q = this.queue.shift(); if (q) d.copy(q); else d.set(0, 0, 1, 0); }); renderer.setRenderTarget(this.b); this.quad.render(renderer); [this.a, this.b] = [this.b, this.a]; }
       renderer.setRenderTarget(target); this.uniforms.waves.value = this.a.texture;
     }
-    for (const d of this.drops) { const was = d.z; d.z += dt; if (was < 0 && d.z >= 0) this.drop(d.x, d.y, 0.16, -0.05); }
-    if ((this.alive -= dt) > 0) { let back = 0; for (let i = 0; i < SPRAY; i++) { const k = i * 3; if (this.at[k + 2] < -9) continue; this.go[k + 2] -= FALL * dt; for (let j = 0; j < 3; j++) this.at[k + j] += this.go[k + j] * dt; if (this.at[k + 2] < 0) { if (back++ < 6 && this.size[i] > 0.02) this.drop(this.at[k], this.at[k + 1], 0.12, -this.size[i] * 0.5); this.at[k + 2] = -99; } } (this.spray.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true; }
+    for (const d of this.drops) { const was = d.z; d.z += dt; if (was < 0 && d.z >= 0) { this.drop(d.x, d.y, 0.16, -0.05); this.heard?.(1); } }
+    if ((this.alive -= dt) > 0) { let back = 0; for (let i = 0; i < SPRAY; i++) { const k = i * 3; if (this.at[k + 2] < -9) continue; this.go[k + 2] -= FALL * dt; for (let j = 0; j < 3; j++) this.at[k + j] += this.go[k + j] * dt; if (this.at[k + 2] < 0) { if (back++ < 6 && this.size[i] > 0.02) { this.drop(this.at[k], this.at[k + 1], 0.12, -this.size[i] * 0.5); this.heard?.(this.size[i] * 7); } this.at[k + 2] = -99; } } (this.spray.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true; }
   }
   /** For tests: the lowest and highest the water is now, in meters, and where the lowest is. */
   range(renderer: THREE.WebGLRenderer) { const { width: w, height: h } = this.a, d = new Uint16Array(w * h * 4); renderer.readRenderTargetPixels(this.a, 0, 0, w, h, d); let lo = 0, hi = 0, at = 0; for (let i = 0; i < d.length; i += 4) { const v = THREE.DataUtils.fromHalfFloat(d[i]); if (v < lo) { lo = v; at = i / 4; } hi = Math.max(hi, v); } return [lo, hi, ((at % w) / w - 0.5) * 2 * this.rx, (Math.floor(at / w) / h - 0.5) * 2 * this.ry]; }
