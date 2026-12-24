@@ -187,8 +187,8 @@ def k04(m):  # door, 2.2 m tall along X
     m.part().box((0, -.80, 0), (2.6, .26, .34), .04); m.box((0, .80, 0), (2.6, .26, .34), .04); m.box((1.34, 0, 0), (.30, 1.9, .46), .05, shift=(-.05, 0)); m.box((-1.30, 0, 0), (.16, 1.7, .62), .03)
     m.part().box((0, 0, 0), (2.36, 1.30, .10)); m.box((.45, 0, .1), (1.0, 1.0, .06), .03); m.box((-.55, 0, .1), (.8, 1.0, .06), .03); m.part().box((-.05, .42, .1), (.34, .10, .16))
 def k05(m):  # ladder, 6 m along X
-    m.part(); [m.tube([(-3, y, .22), (3, y, .22)], .045, 4, flat=True, up=(0, 0, 1)) for y in (-.25, .25)]; [m.box((x, y, 0), (.10, .07, .22)) for x in (-2.8, 0, 2.8) for y in (-.25, .25)]
-    m.part(); [m.tube([(x, -.25, .22), (x, .25, .22)], .03, 2) for x in np.arange(-2.85, 2.9, .30)]
+    m.part(); [m.tube([(-3, y, .22), (3, y, .22)], .045, 4, flat=True, up=(0, 0, 1), caps=True) for y in (-.25, .25)]; [m.box((x, y, 0), (.10, .07, .22)) for x in (-2.8, 0, 2.8) for y in (-.25, .25)]
+    m.part(); [m.tube([(x, -.25, .22), (x, .25, .22)], .03, 3, flat=True) for x in np.arange(-2.85, 2.9, .30)]
 def k06(m):  # handrail, 1.1 m tall, 4 m
     m.part(); [m.tube([(0, -2, z), (0, 2, z)], .032, 4, flat=True, up=(1, 0, 0)) for z in (1.08, .56)]; [m.box((0, y, 0), (.06, .06, 1.08)) for y in (-1.96, -.66, .66, 1.96)]; [m.box((0, y, 0), (.2, .2, .05)) for y in (-1.96, .66)]
 def k07(m):  # whip antennas
@@ -217,7 +217,7 @@ def k15(m):  # truss, 6 m
     c = [(-.42, .12), (.42, .12), (.42, .92), (-.42, .92)]; m.part(); [m.tube([(x, -3, z), (x, 3, z)], .062, 4, flat=True, up=(1, 0, 0)) for x, z in c]; ys = np.linspace(-3, 3, 6)
     m.part()
     for i in range(5):
-        a, b = ys[i], ys[i + 1]; f = i % 2; [m.tube([(x, a if f else b, .12), (x, b if f else a, .92)], .045, 2) for x in (-.42, .42)]; m.tube([(-.42, a, .92), (.42, b, .92)], .045, 2); m.box((0, a, .06), (.96, .09, .92), 0, bottom=True)
+        a, b = ys[i], ys[i + 1]; f = i % 2; [m.tube([(x, a if f else b, .12), (x, b if f else a, .92)], .045, 3, flat=True) for x in (-.42, .42)]; m.tube([(-.42, a, .92), (.42, b, .92)], .045, 3, flat=True); m.box((0, a, .06), (.96, .09, .92), 0, bottom=True)
 def k16(m):  # buttress of three ribs
     m.seal = True   # a rib stands on edge, so both its sides show
     for y in (-1.0, 0, 1.0): m.part().prism([(-1.3, 0), (1.3, 0), (1.3, .25), (.55, .62), (-.35, 1.25), (-1.3, 1.25)], -.11, .11, .03, R=np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], dtype=float), at=(0, y, 0))

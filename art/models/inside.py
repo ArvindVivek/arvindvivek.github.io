@@ -168,7 +168,7 @@ def nave(s):
             k = (i + (side < 0)) % 2; q = ([0, .07, .19, .30, .37, .52, .66, .73, .90, 1], [0, .07, .21, .28, .42, .50, .64, .80, .90, 1])[k]; kind = (["recess", "plate", "plate", "recess", "plate", "belt", "recess", "plate", "plate"], ["recess", "plate", "recess", "plate", "recess", "plate", "plate", "belt", "plate"])[k]
             s.clad(sk, b - .5, a + .5, lanes(q, kind), *((2.2, 5.4) if side > 0 else (1.6, 3.)), skip=skip, slot="hull", back=-.45, rise=.07, kits=.8, gap=.05)
         if side > 0: [s.sheet(sk, 96.4, 59.6, u, v, -.5) for u, v in ((0, .9), (.9, 1))]   # seen through the joints of the plates
-        for z in (60., 96.): s.sheet(sk, z + (.6 if z < 70 else 0), z - (0 if z < 70 else .6), 0, 1, -.2)
+        for z in (60., 96.): s.sheet(sk, z + (.6 if z < 70 else 0), z - (0 if z < 70 else .6), 0, 1, -.2); side < 0 and (dice := s.T.get_state(), s.sheet(Skin(sk.f, sk.inside), z + (.6 if z < 70 else 0), z - (0 if z < 70 else .6), 0, 1, .22), s.T.set_state(dice))   # the port ends show from outside, through the wound
     # Deep ribs. Where the shell was hit they end in the air, bent inward by the blast.
     for j, z in enumerate((60.35,) + RIBS + (95.65,)):
         big = 60.4 < z < 95.6; q = np.linspace(0, 1, 19); P, N = [], []
