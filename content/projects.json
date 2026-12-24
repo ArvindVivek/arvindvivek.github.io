@@ -2351,77 +2351,7 @@
     "featured": false,
     "rank": 53
   },
-  {
-    "id": "e4",
-    "slug": "e4",
-    "name": "E4",
-    "tagline": "Learn chess from the rules to a strong club player.",
-    "description": "A home page that shows what's next, one path of short ideas taught on the board, games against the engine at your level, and a Lab that explains every move of any game or position, with a chat about it. Bring in your games from Lichess or Chess.com, or set up a board from a picture.",
-    "year": 2026,
-    "start": "2026-12",
-    "end": null,
-    "kind": "kitchenlabs",
-    "status": "live",
-    "role": "Designer and developer",
-    "stack": [
-      "Next.js",
-      "React",
-      "TypeScript",
-      "Tailwind CSS",
-      "Supabase",
-      "Stockfish"
-    ],
-    "highlights": [],
-    "award": null,
-    "hackathon": null,
-    "links": [
-      {
-        "label": "Live app",
-        "href": "https://e4chess.vercel.app",
-        "kind": "live"
-      },
-      {
-        "label": "Kitchen Labs page",
-        "href": "https://kitchenlabs-one.vercel.app/apps/e4",
-        "kind": "other"
-      }
-    ],
-    "cover": {
-      "src": "/media/projects/e4/mac-09-review-moment-1440.webp",
-      "alt": "The Lab grades every move, says why and shows the better one; ask about any move",
-      "w": 1440,
-      "h": 900
-    },
-    "gallery": [
-      {
-        "src": "/media/projects/e4/mac-01-home-1440.webp",
-        "alt": "Home shows what's next on your path, your rating, your week and your next medal",
-        "w": 1440,
-        "h": 900
-      },
-      {
-        "src": "/media/projects/e4/mac-02-path-1440.webp",
-        "alt": "One path from the rules to a strong club player, as a map you can mark as you go",
-        "w": 1440,
-        "h": 900
-      },
-      {
-        "src": "/media/projects/e4/iphone-07-play-game-800.webp",
-        "alt": "Play the engine at your level, at any pace",
-        "w": 800,
-        "h": 1731
-      }
-    ],
-    "accent": "#D4F73F",
-    "featured": false,
-    "rank": 6,
-    "icon": {
-      "src": "/media/projects/e4/icon.png",
-      "alt": "E4 app icon",
-      "w": 256,
-      "h": 256
-    }
-  },
+  {"id": "e4", "slug": "e4", "name": "E4", "tagline": "Learn chess from the rules to a strong club player.", "description": "Play the engine at your level, learn short ideas on one path, and keep the openings you play in a Book that brings back the moves you miss. The Lab explains every move of any game, with a chat that sees the board. Bring in games from Lichess or Chess.com, or a photo of a board.", "year": 2026, "start": "2026-12", "end": null, "kind": "kitchenlabs", "status": "live", "role": "Designer and developer", "stack": ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase", "Stockfish"], "highlights": [], "award": null, "hackathon": null, "links": [{"label": "Live app", "href": "https://e4chess.vercel.app", "kind": "live"}, {"label": "Kitchen Labs page", "href": "https://kitchenlabs-one.vercel.app/apps/e4", "kind": "other"}], "cover": {"src": "/media/projects/e4/mac-18-lab-chat-1440.webp", "alt": "The Lab's chat answers a question about a move and draws the idea on the board", "w": 1440, "h": 900}, "gallery": [{"src": "/media/projects/e4/mac-01-play-1440.webp", "alt": "Play: a game at your level, your rating, your streak and what's next", "w": 1440, "h": 900}, {"src": "/media/projects/e4/mac-02-path-1440.webp", "alt": "The Path: short lessons from the rules to a strong club player", "w": 1440, "h": 900}, {"src": "/media/projects/e4/mac-15-book-1440.webp", "alt": "My Book: the openings you play, with moves to practice today", "w": 1440, "h": 900}], "accent": "#D4F73F", "featured": false, "rank": 6, "icon": {"src": "/media/projects/e4/icon.png", "alt": "E4 app icon", "w": 256, "h": 256}},
   {
     "id": "spark",
     "slug": "spark",
