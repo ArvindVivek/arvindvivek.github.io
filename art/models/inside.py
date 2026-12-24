@@ -30,7 +30,7 @@ class Rooms(Ship):
         """The room side of the shell: `q` runs from the crown down the flank, and on the last tenth slants in to the edge of the floor."""
         mid = lambda a: np.stack([np.zeros_like(a), np.full_like(a, 11.), a], -1); base = Skin(lambda z, q: shell(z, q, side, .02), mid)
         def f(z, q):
-            z, q = np.broadcast_arrays(np.asarray(z, dtype=float), np.asarray(q, dtype=float)); p, n = base.at(z, np.clip(q / .9, 0, 1) * .9); k = np.clip((q - .9) / .1, 0, 1)[..., None]; return (p - n * d) * (1 - k) + np.stack([side * (.8 * half(z) - 1.7 - 1.2 * np.clip((z - 100) / 15, 0, 1)), np.full_like(z, FLOOR), z], -1) * k
+            z, q = np.broadcast_arrays(np.asarray(z, dtype=float), np.asarray(q, dtype=float)); p, n = base.at(z, np.clip(q / .9, 0, 1) * .9); k = np.clip((q - .9) / .1, 0, 1)[..., None]; return (p - n * d) * (1 - k) + np.stack([side * (.8 * half(z) - 1.7 - 1.6 * np.clip((z - 100) / 15, 0, 1)), np.full_like(z, FLOOR), z], -1) * k
         return Lining(f, mid)
     def beam(s, m, P, N, T, prof, slot, ends=False, wear=.0):
         """A profile drawn along a path: `prof` is a closed outline of (toward the room, along T), counterclockwise."""
@@ -46,7 +46,7 @@ class Rooms(Ship):
             for x, g in ((a0, -1), (a1, 1)): m.add(np.stack([prof[:, 0] * np.cos(x), prof[:, 0] * np.sin(x), prof[:, 1]], 1) @ R.T + at, R @ A(-np.sin(x) * g, np.cos(x) * g, 0), None, [(0, j, j + 1) for j in range(1, len(prof) - 1)], slot, wear=wear)
     def lamp(s, name, at, to, hold, power, reach, angle, gold=True, kind="spot", r=.42):
         """A flood lamp on an arm, and the point the site lights it from, just in front of its glass."""
-        m = s.now; at, to, hold = (np.asarray(x, dtype=float) for x in (at, to, hold)); d = unit(to - at); x = unit(np.cross(d, (.1, .2, 1) if abs(d[2]) < .9 else (0, 1, 0))); R = np.stack([x, np.cross(d, x), d], 1); s.new(m, .3); m.lathe([(.01, -.75), (r * .55, -.72), (r * .8, -.4), (r, -.35), (r, .22), (r * .9, .22), (r * .84, .02), (r * .8, .02)], 14, R, at, "mech", wear=.3); s.new(m); m.lathe([(r * .84, .02), (.01, .02)], 14, R, at, "lampgold" if gold else "lampice"); [m.box(at + R @ A(0, q * (r + .05), -.1), (.10, .10, .5), .02, R=R, bottom=True) for q in (-1, 1)]
+        m = s.now; at, to, hold = (np.asarray(x, dtype=float) for x in (at, to, hold)); d = unit(to - at); x = unit(np.cross(d, (.1, .2, 1) if abs(d[2]) < .9 else (0, 1, 0))); R = np.stack([x, np.cross(d, x), d], 1); s.new(m, .3); m.lathe([(.01, -.75), (r * .55, -.72), (r * .8, -.4), (r, -.35), (r, .22), (r * .9, .22), (r * .84, .02), (r * .8, .02)], 10, R, at, "mech", wear=.3); s.new(m); m.lathe([(r * .84, .02), (.01, .02)], 10, R, at, "lampgold" if gold else "lampice"); [m.box(at + R @ A(0, q * (r + .05), -.1), (.10, .10, .5), .02, R=R, bottom=True) for q in (-1, 1)]
         s.new(m, .2); s.bar(m, at - d * .5, hold, .09); s.lamps.append((name, at + d * .3, d, dict(kind=kind, color="#FFB84A" if gold else "#A9C8FF", power=power, range=reach, angle=angle)))
     def gable(s, m, z, d, hole, sill=FLOOR, bare=()):
         """An end wall that fits under the shell's lining: `hole` (x0, x1, y0, y1) stays open; `d` is the way it faces. Panels at uneven depths, ledges, strips."""
@@ -105,7 +105,7 @@ def console(s, m, at, yaw, w=2.4, tall=True, seat=False, live=False):
     s.new(m); m.strip([P(w / 2 - .1, .16, -.56), P(-w / 2 + .1, .16, -.56), P(-w / 2 + .1, .86, -.56), P(w / 2 - .1, .86, -.56)], "louvers", n=f)
     if tall:
         for q in (-.27, .27) if w > 1.8 else (0,):
-            c, t = P(q * w * .98, 1.52, -.38), s.T.uniform(-.12, .12); Q = np.stack([rot(x, t + q * .5), unit(A(0, 1, 0) - f * .14), np.cross(rot(x, t + q * .5), unit(A(0, 1, 0) - f * .14))], 1); Q[:, 2] = np.cross(Q[:, 0], Q[:, 1]); s.new(m, .25); m.box(c - Q[:, 2] * .05, (w * .42, .62, .09), .02, R=Q, bottom=True); h = -1 if Q[:, 2] @ f > 0 else 1; e = c + Q[:, 2] * h * .055 - Q[:, 2] * .005; s.new(m); m.quad([e + Q @ A(a * w * .19, b * .26, 0) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], "hullblack", n=Q[:, 2] * h); s.bar(m, P(q * w * .98, 1.0, -.40), c, .05)
+            c, t = P(q * w * .98, 1.52, -.38), s.T.uniform(-.12, .12); Q = np.stack([rot(x, t + q * .5), unit(A(0, 1, 0) - f * .14), np.cross(rot(x, t + q * .5), unit(A(0, 1, 0) - f * .14))], 1); Q[:, 2] = np.cross(Q[:, 0], Q[:, 1]); s.new(m, .25); m.box(c - Q[:, 2] * .05, (w * .42, .62, .09), 0, R=Q, bottom=True); h = -1 if Q[:, 2] @ f > 0 else 1; e = c + Q[:, 2] * h * .055 - Q[:, 2] * .005; s.new(m); m.quad([e + Q @ A(a * w * .19, b * .26, 0) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], "hullblack", n=Q[:, 2] * h); s.bar(m, P(q * w * .98, 1.0, -.40), c, .05)
     if seat: chair(s, m, P(0, 0, 1.45), yaw + s.T.uniform(-.7, .7))
 
 
@@ -151,7 +151,7 @@ def hall(s):
             c = [A(e - q * .38, y1 - 1.05, 0), A(e - q * 1.35, y1 - .28, 0), A(e - q * .38, y1 - .28, 0)]; s.new(m, .6); [m.add([p + A(0, 0, zz) for p in c], (0, 0, d), None, [(0, 1, 2)], "hull") for zz, d in ((lo + .05, -1), (hi_ - .05, 1))]; m.quad([c[0] + A(0, 0, lo + .05), c[1] + A(0, 0, lo + .05), c[1] + A(0, 0, hi_ - .05), c[0] + A(0, 0, hi_ - .05)], "hull", n=unit(A(-q * .77, -.97, 0)), wear=.4)
         s.slab(m, A(x0 + .3, y1 - .32, lo), A(x1 - .3, y1, hi_), .06, "hull", "-y", tone=.62); s.slab(m, A(x0 + .3, y0 - .11, lo + .05), A(x1 - .3, y0 + .03, hi_ - .05), .02, "mech", "+y")
     for i, (z, gold) in enumerate(((zs[1], True), (zs[3], True), (zs[5], False))): s.lamp(f"hall{i + 1}", A(xm + (1.5, -1.4, 1.4)[i], y1 - .62, z), A(xm - (.6, -.9, .5)[i], y0, z + (1.2, -1.6, 1.8)[i]), A(xm + (1.5, -1.4, 1.4)[i], y1 - .1, z), (190, 160, 130)[i], 16, 95, gold, r=.24)
-    [hanging(s, m, A(x, y1 - .1, z), l, i, .03) for i, (x, z, l) in enumerate(((x0 + .75, zs[1] + .7, 1.5), (x1 - .7, zs[4] + .8, 1.9), (x1 - .95, zs[4] + 1.2, 1.2), (x0 + .8, zs[5] + .9, 1.0)))]; sag(m, A(x0 + .55, y1 - .5, zs[1]), A(x0 + .55, y1 - .4, zs[3]), .5, .045); sag(m, A(x1 - .55, y1 - .5, zs[3]), A(x1 - .5, y1 - .45, zs[5]), .7, .045)
+    [hanging(s, m, A(x, y1 - .1, z), l, i, .03) for i, (x, z, l) in enumerate(((x0 + .75, zs[1] + .7, 1.5), (x1 - .62, zs[4] + .8, 1.9), (x1 - .55, zs[4] + 1.2, 1.2), (x0 + .8, zs[5] + .9, 1.0)))]; sag(m, A(x0 + .55, y1 - .5, zs[1]), A(x0 + .55, y1 - .4, zs[3]), .5, .045); sag(m, A(x1 - .55, y1 - .5, zs[3]), A(x1 - .5, y1 - .45, zs[5]), .7, .045)
 
 
 # ---------- the core
@@ -255,7 +255,7 @@ def reactor(s):
         for q in (-1, 1): s.new(m, .4); m.cyl(mid + K @ A(0, q * r0, 0), .24, r1 - r0, 10, .03, R=K @ np.array([[1, 0, 0], [0, 0, q], [0, -q, 0]], dtype=float))
     for a in (1.25, 5.05, .02):   # three stands that carry the outer ring
         R = np.stack([A(np.cos(a), 0, -np.sin(a)), A(0, 1, 0), A(np.sin(a), 0, np.cos(a))], 1)
-        for o, t, slot in (([(11.7, 6.9), (13.7, 6.9), (13.0, 9.6), (12.2, 11.4), (10.6, 11.4), (11.3, 9.0)], .62, "hull"), ([(10.6, 11.35), (12.2, 11.35), (11.0, 14.4), (9.6, 15.2), (8.95, 14.6), (8.95, 12.9)], .5, "hull"), ([(12.0, 7.4), (13.95, 6.9), (13.3, 9.4), (12.5, 10.8)], .3, "mech")): o = np.array(o); s.new(m, .3); m.prism(o, -t, t, .07, "mech", R, c); back(m, o, -t, R, c, "mech"); k = o.mean(0); i_ = k + (o - k) * .80; slot == "hull" and [(s.new(m, .5), m.prism(i_ if q > 0 else i_[::-1] * [1, -1], 0, .07, .03, "hull", R if q > 0 else R @ np.diag([1., -1., -1.]), c + R[:, 2] * q * t)) for q in (-1, 1)]
+        for o, t, slot in (([(11.7, 6.9), (13.7, 6.9), (13.0, 9.6), (12.2, 11.4), (10.6, 11.4), (11.1, 9.0)], .62, "hull"), ([(10.6, 11.35), (12.2, 11.35), (11.0, 14.4), (9.6, 15.2), (8.95, 14.6), (8.95, 12.9)], .5, "hull"), ([(12.0, 7.4), (13.95, 6.9), (13.3, 9.4), (12.5, 10.8)], .3, "mech")): o = np.array(o); s.new(m, .3); m.prism(o, -t, t, .07, "mech", R, c); back(m, o, -t, R, c, "mech"); k = o.mean(0); i_ = k + (o - k) * .80; slot == "hull" and [(s.new(m, .5), m.prism(i_ if q > 0 else i_[::-1] * [1, -1], 0, .07, .03, "hull", R if q > 0 else R @ np.diag([1., -1., -1.]), c + R[:, 2] * q * t)) for q in (-1, 1)]
         for q in (-1, 1): s.trimq(m, *(c + R @ A(r, y, q * .70) for r, y in ((11.9, 7.5), (11.9 + .35, 10.6), (12.25 + .5, 10.6), (12.9, 7.5))), "louvers", R[:, 2] * q)
         s.new(m, .3); m.cyl(c + R @ A(9.0, 13.75, 0), .5, .75, 12, .06, R=np.stack([R[:, 1], R[:, 2], R[:, 0]], 1) @ np.diag([1., 1., -1.]) @ np.diag([1., -1., 1.]))
     # Catwalks. The blast took the side toward the wound; what is left there sags.
@@ -314,7 +314,7 @@ def crew(s):
                     x1 = q * 4.75; inner(s, m, q * w, x1, lo, hi, u, v, q, "hull"); s.slab(m, A(q * 2.72, lo, u + .08), A(q * 4.7, lo + .2, v - .08), .06, "hull", "+y", tone=.75); head = u + .12 if D.rand() < .5 else v - .72; s.slab(m, A(q * 2.95, lo + .2, head), A(q * 4.4, lo + .34, head + .6), .06, "hull", "+y", tone=.95)
                     if D.rand() < .75:   # a blanket, left as it was thrown off
                         g = np.linspace(0, 1, 7); X_, Z_ = np.meshgrid(g, g, indexing="ij"); f = D.uniform(0, 6, 4); zz = u + .5 + (v - u - 1.4) * Z_ + .15 * np.sin(5 * X_ + f[0]); H = lo + .24 + .12 * np.abs(np.sin(4 * X_ + 6 * Z_ + f[1])) + .16 * np.clip(np.sin(3 * Z_ + f[2]), 0, 1) * X_; pts = np.stack([q * (2.85 + 1.7 * X_), H, zz], -1).reshape(-1, 3); k = np.arange(49).reshape(7, 7); F = np.stack([k[:-1, :-1], k[1:, :-1], k[1:, 1:], k[:-1, 1:]], -1).reshape(-1, 4); s.new(m, .1 + .3 * D.rand())
-                        for f_ in F: e = pts[f_]; nn = unit(np.cross(e[1] - e[0], e[3] - e[0])); m.quad(e, "mech", n=nn * np.sign(nn[1]))
+                        for f_ in F: e = pts[f_]; nn = unit(np.cross(e[1] - e[0], e[3] - e[0])); nn = nn * np.sign(nn[1]); m.quad(e, "mech", n=nn); m.quad(e - UP * .012, "mech", n=-nn)
                     s.trimq(m, A(x1 - q * .012, hi - .30, u + .3), A(x1 - q * .012, hi - .30, u + 1.5), A(x1 - q * .012, hi - .18, u + 1.5), A(x1 - q * .012, hi - .18, u + .3), "light", n) if D.rand() < .6 else None; s.slab(m, A(x1, lo + .75, c + .1), A(x1 - q * .28, lo + .82, v - .15), .015, "hull", away); [s.slab(m, A(x1 - q * .02, lo + .82, z), A(x1 - q * .2, lo + .82 + h, z + .14), .01, "mech", "+y") for z, h in zip(np.arange(c + .2, v - .4, .24), D.uniform(.1, .34, 9))]
                     if D.rand() < .6:   # a curtain on its rail, half drawn
                         e = np.arange(0, D.uniform(.8, 2.0), .13); z = (u + e) if D.rand() < .5 else (v - e); x = q * (w + .10) + .05 * (-1) ** np.arange(len(e)); s.new(m, .5)
@@ -336,8 +336,8 @@ def crew(s):
         for q in (-1, 1):
             s.slab(m, A(q * w, y0 - .1, lo), A(q * (w - .42), y1, hi), .07, "hull", "+x" if q < 0 else "-x", tone=.62); c = [A(q * (w - .4), y1 - .85, 0), A(q * (w - 1.2), y1 - .22, 0), A(q * (w - .4), y1 - .22, 0)]; s.new(m, .6); [m.add([p + A(0, 0, zz) for p in c], (0, 0, d), None, [(0, 1, 2)], "hull") for zz, d in ((lo + .05, -1), (hi - .05, 1))]; m.quad([c[0] + A(0, 0, lo + .05), c[1] + A(0, 0, lo + .05), c[1] + A(0, 0, hi - .05), c[0] + A(0, 0, hi - .05)], "hull", n=unit(A(-q * .63, -.8, 0)), wear=.4)
         s.slab(m, A(-w + .3, y1 - .26, lo), A(w - .3, y1, hi), .06, "hull", "-y", tone=.62); s.slab(m, A(-w + .3, y0 - .11, lo + .04), A(w - .3, y0 + .03, hi - .04), .02, "mech", "+y")
-    [hanging(s, m, A(x, y1 - .1, z), l, 70 + k, .028) for k, (x, z, l) in enumerate(((-1.7, 103.6, 1.3), (1.8, 108.2, 1.6), (1.4, 114.6, 1.0)))]
-    for i, z in enumerate((zs[1], zs[3], zs[4])): s.lamp(f"crew{i + 1}", A((1.5, -1.5, 1.5)[i], y1 - .55, z), A((-.8, 1.2, -.6)[i], y0, z + (1.2, -1.5, 1.4)[i]), A((1.5, -1.5, 1.5)[i], y1 - .1, z), (44, 36, 40)[i], 11, 150, True, "point", r=.20)
+    [hanging(s, m, A(x, y1 - .1, z), l, 70 + k, .028) for k, (x, z, l) in enumerate(((-1.7, 103.6, 1.3), (1.8, 108.2, 1.6), (1.95, 114.6, 1.0)))]
+    for i, z in enumerate((zs[1], zs[3], zs[4])): s.lamp(f"crew{i + 1}", A((1.5, -1.5, 1.5)[i], y1 - .55, z), A((-.8, 1.2, -.6)[i], y0, z + (1.2, -1.5, 1.4)[i]), A((1.5, -1.5, 1.5)[i], y1 - .1, z), (34, 14, 30)[i], 11, 150, True, "point", r=.20)
 
 
 # ---------- the bridge
@@ -358,7 +358,7 @@ def deck(s):
                 y = level(sd * (u + 1), c); xa, xb = (v, v) if v else (X(a, y), X(b, y)); s.new(m, .1); m.quad([A(sd * u, y - .1, a), A(sd * xa, y - .1, a), A(sd * xb, y - .1, b), A(sd * u, y - .1, b)], "mech", n=UP); parts = [(0., .5), (.5, 1.)] if v is None and min(xa, xb) - u > 4.5 else [(0., 1.)]
                 for g, h in parts: P = [(u + (xa - u) * g, a), (u + (xa - u) * h, a), (u + (xb - u) * h, b), (u + (xb - u) * g, b)]; mid = np.mean(P, 0); o = np.array([mid + (np.array(p_) - mid) * (1 - .035 / max(1, abs(np.array(p_) - mid).min()) * 1.2) for p_ in P]) * [sd, -1]; o = o[::-1] if sd > 0 else o; s.new(m, .25 + .45 * s.T.rand()); m.prism(o, y - .1, y, .02, "hullblack" if s.T.rand() < .72 else "mech", UPR, wear=.6)
     def riser(a, b, y0, y1, n):
-        a, b = A(*a), A(*b); n = A(*n); s.new(m, .3); m.quad([a + UP * (y0 - .1), b + UP * (y0 - .1), b + UP * y1, a + UP * y1], "hull", n=n); e = n * .012; s.trimq(m, a + e + UP * (y0 + .25), b + e + UP * (y0 + .25), b + e + UP * (y1 - .4), a + e + UP * (y1 - .4), "louvers", n); s.trimq(m, a + e + UP * (y1 - .17), b + e + UP * (y1 - .17), b + e + UP * (y1 - .07), a + e + UP * (y1 - .07), "light", n)
+        a, b = A(*a), A(*b); n = A(*n); s.new(m, .3); m.quad([a + UP * (y0 - .1), b + UP * (y0 - .1), b + UP * y1, a + UP * y1], "hull", n=n); up = UP * (y1 + .004); m.quad([a + up, b + up, b + up - n * .16, a + up - n * .16], "hull", n=UP); e = n * .012; s.trimq(m, a + e + UP * (y0 + .25), b + e + UP * (y0 + .25), b + e + UP * (y1 - .4), a + e + UP * (y1 - .4), "louvers", n); s.trimq(m, a + e + UP * (y1 - .17), b + e + UP * (y1 - .17), b + e + UP * (y1 - .07), a + e + UP * (y1 - .07), "light", n)
     riser((-9, 0, 129), (9, 0, 129), WELL, FLOOR, (0, 0, 1)); riser((-9, 0, 147), (9, 0, 147), WELL, FLOOR, (0, 0, -1))
     for sd in (-1, 1):
         riser((sd * 9, 0, 129), (sd * 9, 0, 147), WELL, FLOOR, (-sd, 0, 0)); riser((sd * 9, 0, 118), (sd * 9, 0, 129), FLOOR, WING, (-sd, 0, 0)); riser((sd * 9, 0, 129), (sd * X(129, WING), 0, 129), FLOOR, WING, (0, 0, 1))
@@ -399,7 +399,7 @@ def bridge(s):
     s.slab(m, A(-w - .05, 13.6, 149.2), A(w + .05, 13.9, 150.2), .05, "hull", "-z", closed=True, tone=.55); s.new(m); [m.quad([A(a, y0, 150.05), A(b, y0, 150.05), A(b, y1, 150.05), A(a, y1, 150.05)], "glass", n=(0, 0, -1)) for a, b in ((-w, -3.2), (-3.2, 0), (0, 3.2), (3.2, w))]
     # The captain: a round stand between door and window, the seat, two arm desks.
     c = A(0, FLOOR, 124.4); s.new(m, .4); m.lathe([(3.0, 0), (3.0, .3), (2.5, .34), (2.5, .68), (2.05, .72), (2.05, 1.0)], 28, UPR, c, "hull", wear=.35); s.new(m, .2); m.lathe([(2.05, 1.0), (.02, 1.0)], 28, UPR, c, "hullblack"); wrap(s, m, UPR, c, (3.012, .10), (3.012, .20), 28, "light", 3); wrap(s, m, UPR, c, (2.512, .40), (2.512, .64), 28, "louvers", 2.5); chair(s, m, c + UP * 1.0, 0, 1.55)
-    for sd in (-1, 1): d = A(sd * 1.32, 1.0, .75); s.new(m, .3); m.box(c + d + UP * .35, (.34, .7, .8), .05, R=np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]], dtype=float), bottom=True); R = np.array(Euler((-.45, sd * -.35, 0)).to_matrix()); s.new(m, .5); m.box(c + d + UP * .82, (.62, .08, .72), .02, slot="hull", R=R, bottom=True); s.new(m); m.quad([c + d + UP * .82 + R @ A(a * .26, .046, b * .30) for a, b in ((-1, 1), (1, 1), (1, -1), (-1, -1))], "hullblack", n=R @ UP); m.quad([c + d + UP * .82 + R @ A(a, .052, b) for a, b in ((-.2, -.1), (.02, -.1), (.02, -.14), (-.2, -.14))], "lampgold", n=R @ UP)
+    for sd in (-1, 1): d = A(sd * 1.32, 1.0, .75); s.new(m, .3); m.box(c + d + UP * .40, (.34, .84, .8), .05, R=np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1]], dtype=float), bottom=True); R = np.array(Euler((-.45, sd * -.35, 0)).to_matrix()); s.new(m, .5); m.box(c + d + UP * .82, (.62, .08, .72), .02, slot="hull", R=R, bottom=True); s.new(m); m.quad([c + d + UP * .82 + R @ A(a * .26, .046, b * .30) for a, b in ((-1, 1), (1, 1), (1, -1), (-1, -1))], "hullblack", n=R @ UP); m.quad([c + d + UP * .82 + R @ A(a, .052, b) for a, b in ((-.2, -.1), (.02, -.1), (.02, -.14), (-.2, -.14))], "lampgold", n=R @ UP)
     # The chart table: a dead glass disk, its rings and marks raised on it, a cracked rim.
     c = A(0, WELL, 135.6); s.new(m, .3); m.lathe([(1.5, 0), (1.5, .12), (1.05, .2), (.8, .62), (1.5, .80), (2.35, .86), (2.45, .92), (2.45, 1.08), (2.3, 1.12), (2.22, 1.06)], 32, UPR, c, "hull", wear=.35); s.new(m, .05); m.lathe([(2.22, 1.06), (.02, 1.06)], 32, UPR, c, "hullblack"); wrap(s, m, UPR, c, (2.462, .95), (2.462, 1.05), 32, "light", 2.4)
     for r_ in (.55, 1.0, 1.45, 1.9): s.arc(m, [(r_ - .012, 1.06), (r_ + .012, 1.06), (r_ + .012, 1.075), (r_ - .012, 1.075)][:4], r_, r_ + 4.6, 10, "hull", at=c)
@@ -420,9 +420,74 @@ def bridge(s):
     s.lamp("bridge1", A(-3.6, 16.6, 120.6), A(.3, 8.2, 125.4), A(-3.8, 19.6, 120.2), 950, 28, 78); s.lamp("bridge2", A(4.3, 16.2, 138.6), A(-.6, 6.6, 135.2), A(4.5, 18.6, 138.9), 950, 28, 80); s.lamp("bridge3", A(-8.6, 15.8, 146.2), A(-1.5, 6.5, 140.4), A(-9.0, 17.6, 146.4), 900, 34, 88, gold=False)
 
 
+# ---------- loose things
+def things():
+    """Twelve small things people left, each around its own middle. They drift, so every side is closed."""
+    out = []
+    def new(tone=.5): m = Shape(400 + len(out), True, 4.3); m.steps, m.grain, m.seal = 256, 64, True; m.part(tone); out.append(m); return m
+    X_, I = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]], dtype=float), np.eye(3); box = lambda m, c, d, b=.02, slot="hull", R=I: m.box(np.asarray(c, dtype=float) - R[:, 2] * d[2] / 2, d, b, slot=slot, bottom=True, R=R)
+    m = new(.6); box(m, (0, 0, 0), (1.04, .74, .74), .03); [(m.part(.3), box(m, (x, 0, 0), (.09, .80, .80), .015, "mech")) for x in (-.46, .46)]; m.part(.3); box(m, (0, .39, 0), (.3, .04, .12), 0, "mech"); m.part(); box(m, (0, 0, .375), (.5, .28, .02), 0, "hullblack")   # crate
+    m = new(.8); box(m, (0, 0, 0), (.50, .30, .36), .02); m.part(.4); L_ = np.array(Matrix.Rotation(.5, 3, "X")); box(m, (0, .235, .02), (.52, .05, .38), .012, "mech", L_); [(m.part(.2), box(m, (x, .02, 0), (.03, .05, .16), 0, "mech")) for x in (-.265, .265)]   # small crate, its lid sprung
+    m = new(.7); m.lathe([(.01, 0), (.13, 0), (.18, .05), (.18, .62), (.12, .72), (.05, .75), (.05, .80), (.01, .80)], 12, UPR, (0, 0, 0), "hull", wear=.4); m.part(.2); m.lathe([(.18, .14), (.195, .14), (.195, .20), (.18, .20)], 12, UPR, (0, 0, 0), "mech"); m.lathe([(.18, .48), (.195, .48), (.195, .54), (.18, .54)], 12, UPR, (0, 0, 0), "mech"); m.part(.2); box(m, (0, .83, 0), (.16, .04, .05), 0, "mech")   # canister
+    m = new(.35)   # wrench
+    for o in ([(-.13, -.016), (.13, -.016), (.13, .016), (-.13, .016)], [(.12, -.026), (.19, -.045), (.24, -.040), (.20, -.012), (.12, .012)], [(.12, -.012), (.20, .012), (.24, .040), (.19, .045), (.12, .026)]): m.prism(o, -.010, .010, 0, "mech", I, (0, 0, 0), wear=.7); back(m, np.array(o), -.010, I, np.zeros(3), "mech")
+    m.part(.35); m.lathe([(.024, -.014), (.044, -.014), (.044, .014), (.024, .014), (.024, -.014)], 10, I, (-.165, 0, 0), "mech", wear=.8)
+    m = new(.75); m.lathe([(.01, -.13), (.045, -.13), (.05, -.10), (.05, .07), (.032, .11), (.026, .16), (.01, .16)], 10, I, (0, 0, 0), "hull", wear=.5); m.part(.2); m.lathe([(.009, .15), (.009, .30), (.001, .32)], 6, I, (0, 0, 0), "mech"); m.part(.2); box(m, (0, -.11, -.05), (.045, .15, .06), .008, "mech"); m.part(.6); box(m, (0, -.20, -.04), (.075, .06, .12), .01)   # drill
+    m = new(.75); box(m, (0, 0, 0), (.52, .11, .50), .035); m.part(.3); box(m, (0, -.055, 0), (.44, .03, .42), 0, "mech"); [(m.part(.5), box(m, (0, .055, z), (.44, .02, .10), 0)) for z in (-.14, 0, .14)]; [(m.part(.2), box(m, (x, -.075, 0), (.05, .012, .46), 0, "mech")) for x in (-.15, .15)]   # seat cushion, its straps torn off the seat
+    m = new(.2); box(m, (0, 0, 0), (.27, .018, .19), .004, "mech"); m.part(); m.quad([(-.12, .0105, -.08), (.12, .0105, -.08), (.12, .0105, .08), (-.12, .0105, .08)], "hullblack", n=UP); m.part(); m.quad([(-.10, .012, .05), (-.03, .012, .05), (-.03, .012, .056), (-.10, .012, .056)], "lampgold", n=UP); [(m.part(.6), box(m, (x, 0, 0), (.02, .028, .20), 0)) for x in (-.14, .14)]; [(m.part(.3), box(m, (x, .012, -.088), (.03, .008, .010), 0, "hull")) for x in (-.06, 0, .06)]   # tablet
+    m = new(.45); D = np.random.RandomState(77); a = np.linspace(0, 2 * pi, 13); a0, a1 = np.append(D.uniform(-.62, -.50, 12), 0), np.append(D.uniform(.48, .66, 12), 0); a0[12], a1[12] = a0[0], a1[0]; ring_ = lambda r, i, z: (r * np.cos(a[i]), r * np.sin(a[i]), z)   # cut pipe
+    for i in range(12):
+        n = np.array([np.cos((a[i] + a[i + 1]) / 2), np.sin((a[i] + a[i + 1]) / 2), 0]); m.quad([ring_(.11, i, a0[i]), ring_(.11, i + 1, a0[i + 1]), ring_(.11, i + 1, a1[i + 1]), ring_(.11, i, a1[i])], "mech", n=n); m.quad([ring_(.095, i, a0[i]), ring_(.095, i + 1, a0[i + 1]), ring_(.095, i + 1, a1[i + 1]), ring_(.095, i, a1[i])], "hullblack", n=-n)
+        for e, d in ((a0, -1), (a1, 1)): m.quad([ring_(.11, i, e[i]), ring_(.11, i + 1, e[i + 1]), ring_(.095, i + 1, e[i + 1]), ring_(.095, i, e[i])], "mech", n=(0, 0, d), wear=.9)
+    m.lathe([(.11, -.06), (.15, -.06), (.15, .0), (.11, .0)], 12, I, (0, 0, .1), "mech", wear=.5)
+    m = new(.7); u = np.linspace(0, 1, 7); f = lambda a, b, h: np.array([(a - .5) * 1.5, .34 * a ** 2 - .16 * a * b + h, (b - .5) * (.95 - .25 * a)])   # bent plate
+    for i in range(6):
+        for j in range(3):
+            c = [(u[i], j / 3), (u[i + 1], j / 3), (u[i + 1], (j + 1) / 3), (u[i], (j + 1) / 3)]
+            for h, g, slot in ((.022, 1, "hull"), (-.022, -1, "mech")): q = np.array([f(*x, h) for x in c]); n = unit(np.cross(q[2] - q[0], q[3] - q[1])); n = n * np.sign(n[1]) * g; m.add(q, n, None, [(0, 1, 2)[::-g], (0, 2, 3)[::-g]], slot, wear=.3)
+    rim_ = [(x, 0.) for x in u] + [(1., k / 3) for k in (1, 2, 3)] + [(x, 1.) for x in u[::-1][1:]] + [(0., k / 3) for k in (2, 1, 0)]
+    for p, q in zip(rim_[:-1], rim_[1:]): e = f(*p, 0) + f(*q, 0); m.quad([f(*p, -.022), f(*q, -.022), f(*q, .022), f(*p, .022)], "mech", n=unit(e / 2 - f(.5, .5, 0) * [1, 0, 1] - [0, e[1] / 2, 0]), wear=.9)
+    m = new(.4); m.lathe([(.125, -.13), (.150, -.13), (.165, -.10), (.150, -.08), (.172, -.02), (.175, .05), (.150, .12), (.095, .165), (.01, .18)], 14, UPR, (0, 0, 0), "mech", wear=.5); m.part(.1); m.lathe([(.01, .14), (.10, .11), (.135, .03), (.125, -.13)], 12, UPR, (0, 0, 0), "hullblack"); m.part(.05)   # an empty helmet, dark, its visor scratched
+    for i in range(6):
+        p = lambda t, y, r: np.array([r * np.sin(t), y, r * np.cos(t)]); t0, t1 = -1.05 + i * .35, -.70 + i * .35; q = [p(t0, -.05, .180), p(t1, -.05, .180), p(t1, .035, .186), p(t0, .035, .186)]; w = [p(t0, .035, .186), p(t1, .035, .186), p(t1, .095, .170), p(t0, .095, .170)]; n = p((t0 + t1) / 2, 0, 1); m.quad(q, "hullblack", n=n); m.quad(w, "hullblack", n=unit(n + A(0, .4, 0)))
+    [(m.part(.6), box(m, (x, -.01, 0), (.03, .10, .09), .008)) for x in (-.178, .178)]
+    m = new(.25); a = np.linspace(0, 6 * pi, 34); m.tube(np.stack([(.27 + .02 * np.sin(a * 2.3)) * np.cos(a), .022 * a / pi - .06 + .012 * np.sin(a * 1.7), (.27 + .02 * np.sin(a * 2.3)) * np.sin(a)], 1), .02, 5, up=(0, 1, 0), caps=True); m.part(.7); box(m, (.27, 0, 0), (.09, .15, .06), .008)   # cable coil
+    m = new(.55); a = np.linspace(0, 2 * pi, 17); m.tube(np.stack([.23 * np.cos(a), .23 * np.sin(a), a * 0], 1), .022, 6, up=(0, 0, 1)); m.part(.3); m.lathe([(.01, -.05), (.045, -.05), (.05, -.03), (.05, .03), (.04, .045), (.01, .045)], 10, I, (0, 0, 0), "mech", wear=.5); [m.tube([A(.04 * np.cos(x), .04 * np.sin(x), 0), A(.22 * np.cos(x), .22 * np.sin(x), 0)], .013, 5, up=(0, 0, 1)) for x in np.arange(5) * 2 * pi / 5]   # valve wheel
+    objs = []
+    for i, m in enumerate(out):
+        o = m.build(f"f{i:02d}_LOD0"); w = np.array([p.area for p in o.data.polygons]); c = np.array([p.center for p in o.data.polygons]); o.data.transform(Matrix.Translation(-V((c * w[:, None]).sum(0) / w.sum()))); o.data.update(); objs.append(o)
+    return objs
+
+
+DRIFT = {  # where they float: box, how many, and which (more of what belongs there)
+    "hangar": ((-28, 9, 3), (5, 19, 43), 18, (0, 0, 0, 1, 2, 2, 3, 4, 7, 8, 10, 11)), "hall": ((-14, 7.6, 48), (-10, 11.4, 59), 7, (1, 3, 4, 6, 7, 10, 11)), "core": ((-22, 7.8, 62), (19, 20.5, 94), 26, (0, 1, 2, 3, 4, 7, 7, 8, 8, 8, 10, 11)), "crew": ((-2.3, 7.6, 98), (2.3, 11, 117.5), 9, (1, 2, 5, 5, 6, 6, 9)), "bridge": ((-14, 7.4, 119.5), (14, 17, 148), 14, (3, 5, 5, 6, 6, 6, 9, 9, 10, 1, 2))}
+
+
+def scatter(s, objs, around_):
+    """About 70 copies in the free air of the rooms: a good hand's width from walls, from kit parts and from each other."""
+    from mathutils.bvhtree import BVHTree
+    size = [max(v.co.length for v in o.data.vertices) for o in objs]; kits = K_.make(False); parts = {o.name.split("_")[0]: (np.array([v.co[:] for v in o.data.vertices]), [tuple(p.vertices) for p in o.data.polygons]) for o in kits}; vs, fs, c = [], [], 0
+    for o in around_: M = np.array(o.matrix_world); v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get("co", v); v = v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; vs.append(v); fs += [tuple(c + i for i in p.vertices) for p in o.data.polygons]; c += len(v)
+    old = json.load(open(os.path.join(OUT, "leviathan.json")))["sets"]
+    for node, k in [(x["node"], x["m"]) for x in old] + [(n, v) for (n, _), v in s.kit.sets.items()]:
+        for i in range(0, len(k), 10):
+            x, y, z = k[i:i + 3]
+            if not (-32 < x < 28 and 4 < y < 27 and -3 < z < 152) or node not in parts: continue
+            T = Placements.TURN.inverted() @ Matrix.LocRotScale(V((x, y, z)), Quaternion((k[i + 6], *k[i + 3:i + 6])), V(k[i + 7:i + 10])) @ Placements.TURN; T = np.array(T); v, f = parts[node]; vs.append(v @ T[:3, :3].T + T[:3, 3]); fs += [tuple(c + j for j in q) for q in f]; c += len(v)
+    [bpy.data.objects.remove(o, do_unlink=True) for o in kits]
+    tree = BVHTree.FromPolygons(np.concatenate(vs).tolist(), fs); D, put, axes = np.random.RandomState(909), [], [V(a) for a in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    for room, (lo, hi, count, kinds) in DRIFT.items():
+        n = tries = 0
+        while n < count and tries < 4000:
+            tries += 1; p = D.uniform(lo, hi); k = int(kinds[(n + D.randint(3)) % len(kinds)]); big = D.uniform(.92, 1.12); r_ = size[k] * big; e = V(B(p)); q = Quaternion(V(unit(D.normal(size=3))), D.uniform(0, 2 * pi)); near = tree.find_nearest(e)
+            if near[3] < r_ + .15 or any(np.linalg.norm(p - a) < r_ + b + .25 for a, b in put) or any((h := tree.ray_cast(e, a))[0] is None and room != "core" and room != "hangar" or h[0] is not None and h[1].dot(a) > 1e-4 for a in axes) or room == "core" and torn(p) < 1.2 and p[0] < -20: continue
+            s.kit.place(f"f{k:02d}", "loose", Matrix.LocRotScale(e, q, V((big,) * 3))); put.append((p, r_)); n += 1
+        print("loose", room, n)
+
+
 # ---------- all together
 VIEWS = {  # eye, target, vertical field of view; three.js axes
-    "door": ((-14, 11, 33), (-11.8, 9.6, 50), 58), "hall": ((-12.6, 9.4, 47.6), (-11.7, 9.4, 60), 66), "core": ((-13, 9.6, 61.6), (2, 13.5, 82), 70), "core2": ((17, 16, 92), (-6, 12, 74), 66), "wound": ((10.5, 16.2, 94), (-24, 14, 74), 66), "pit": ((-9, 15.5, 90), (0, 7, 77), 62), "in": ((-46, 20, 66), (-10, 14, 78), 50), "crew": ((-.4, 9.3, 98.2), (.1, 9.0, 118), 66), "bunk": ((1.2, 9.4, 103), (-3.4, 8.8, 107), 66), "bridge": ((-1.6, 10.6, 119.6), (.4, 9.6, 149), 72), "bridge2": ((7.5, 10.5, 146), (-3, 9.5, 126), 74), "chair": ((3.4, 9.6, 129.5), (-.4, 8.8, 123), 60), "front": ((0, 12.6, 172), (0, 12.2, 150), 50), "bow": ((5, 16, 160.5), (0, 11.5, 148), 66), "up": ((-6.5, 8.2, 66.5), (0, 19, 79), 78)}
+    "door": ((-14, 11, 33), (-11.8, 9.6, 50), 58), "hall": ((-12.6, 9.4, 47.6), (-11.7, 9.4, 60), 66), "core": ((-13, 9.6, 61.6), (2, 13.5, 82), 70), "core2": ((17, 16, 92), (-6, 12, 74), 66), "wound": ((10.5, 16.2, 94), (-24, 14, 74), 66), "pit": ((-9, 15.5, 90), (0, 7, 77), 62), "in": ((-46, 20, 66), (-10, 14, 78), 50), "crew": ((-.4, 9.3, 98.2), (.1, 9.0, 118), 66), "bunk": ((1.2, 9.4, 103), (-3.4, 8.8, 107), 66), "bridge": ((-1.6, 10.6, 119.6), (.4, 9.6, 149), 72), "bridge2": ((7.5, 10.5, 146), (-3, 9.5, 126), 74), "chair": ((3.4, 9.6, 129.5), (-.4, 8.8, 123), 60), "front": ((0, 12.6, 172), (0, 12.2, 150), 50), "bow": ((5, 16, 160.5), (0, 11.5, 148), 66), "loose": ((-1.2, 9.0, 0), (0, 9.0, 0), 60), "up": ((-6.5, 8.2, 66.5), (0, 19, 79), 78)}
 ROOMS = {"hall": ((-13.6, 7.6, 47.4), (-10.4, 11.3, 59.8)), "core": ((-20, 7.6, 62), (20, 21, 94)), "crew": ((-2, 7.6, 98), (2, 10.9, 117)), "bridge": ((-9, 7.6, 120), (9, 17.5, 147.5))}
 def by_wound(e, d):
     """Whether a ray leaves the hull through the torn hole: the point where it passes the skin is within the hole's ragged edge."""
@@ -484,12 +549,13 @@ if __name__ == "__main__":
         ex.append(empty(f"TR_door{i}", B(((x0 + x1) / 2, (y0 + y1) / 2, z + .8)), scale=14))
     for name, at, d, extra in s.lamps: ex.append(empty(f"LT_{name}", B(at), V(B(d)).to_track_quat("-Z", "Y"), **extra))
     ex += [empty("TR_hall", B((-12, 9.5, 53)), scale=8.5), empty("TR_core", B((0, 14, 78)), scale=27), empty("VL_core", B((0, 13.5, 78)), scale=(24, 18, 11.5), density=.02), empty("TR_bridge", B((0, 12, 134)), scale=20), empty("VL_bridge", B((0, 12.5, 134)), scale=(17, 15.5, 7.5), density=.02)]
+    small = things(); scatter(s, small, ship_ + list(objs.values())); print("things", [tris(o) for o in small]); [setattr(o, "hide_render", True) for o in small]
     print("rooms", {k: tris(o) for k, o in objs.items()}, sum(tris(o) for o in objs.values())); s.kit.save("leviathan-in")
     if "leaks" in ARGS: still = [o for k, o in objs.items()]; look(ship_ + still, show); L.leaks(ship_ + still, "ship with rooms", show=show); free(ship_ + still); sys.exit()
-    if "fast" not in ARGS: every = list(objs.values()); [shade([o], 6, 48, [p for p in every if p is not o] + ship_) for o in every]
-    export("leviathan-in", list(objs.values()) + ex)
+    if "fast" not in ARGS: every = list(objs.values()); [shade([o], 6, 48, [p for p in every if p is not o] + ship_) for o in every]; [shade([o], .5, 48) for o in small]
+    export("leviathan-in", list(objs.values()) + small + ex)
     if "preview" in ARGS:
         kits = K_.make(False); [setattr(o, "hide_render", True) for o in kits]; pick = next((a[6:].split(",") for a in ARGS if a.startswith("views=")), ["core"]); old = json.load(open(os.path.join(OUT, "leviathan.json"))); [s.kit.sets.setdefault((x["node"], "old" + x["group"]), x["m"]) for x in old["sets"]]
         for name, at, d, e in s.lamps: l = bpy.data.lights.new("in", "SPOT" if e["kind"] == "spot" else "POINT"); l.energy = e["power"] * 11; l.color = (1, .62, .25) if e["color"] == "#FFB84A" else (.5, .7, 1); l.shadow_soft_size = .2; o = bpy.data.objects.new("in", l); bpy.context.collection.objects.link(o); o.location = B(at); o.rotation_euler = V(B(d)).to_track_quat("-Z", "Y").to_euler(); setattr(l, "spot_size", math.radians(e["angle"])) if e["kind"] == "spot" else None
         if "open" in ARGS: [setattr(o, "location", o.location + V(((1 if k[-1] == "r" else -1) * 2.48, 0, 0))) for k, o in objs.items() if k.startswith("door")]
-        preview("in", [(B(e), B(t), f) for e, t, f in (VIEWS[k] for k in pick)], size=(1200, 700), samples=40, sun=B(spawn_view()[1]), placements=s.kit, kit=kits, exposure=next((float(a[4:]) for a in ARGS if a.startswith("exp=")), .6)); [print(f"in-{i}.png is {k}") for i, k in enumerate(pick)]
+        preview("in", [(B(e), B(t), f) for e, t, f in (VIEWS[k] for k in pick)], size=(1200, 700), samples=40, sun=B(spawn_view()[1]), placements=s.kit, kit=kits + small, exposure=next((float(a[4:]) for a in ARGS if a.startswith("exp=")), .6)); [print(f"in-{i}.png is {k}") for i, k in enumerate(pick)]

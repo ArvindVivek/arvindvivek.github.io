@@ -273,7 +273,7 @@ def clip(o, ax, sg, at):
 
 def prow(s):
     """Two armored tines around a dark throat, with a dead lens hung between their roots."""
-    buried = lambda p: ((p[:, 2] < 151.2) & np.where(p[:, 1] < MID, (np.abs(p[:, 0]) < .8 * half(p[:, 2]) + .4) & (p[:, 1] > 2), False) | (p[:, 2] < 151.2) & ((np.abs(p[:, 0]) / (half(p[:, 2]) - .3)) ** POWER + (np.abs(p[:, 1] - MID) / (np.where(p[:, 1] > MID, crown(p[:, 2]) - MID, low(p[:, 2])) - .3)) ** POWER < 1)).all()   # roots of the tines deep in the hull, or over its closed belly: the rooms are there
+    buried = lambda p: p[:, 2].max() < 139.5 or ((p[:, 2] < 151.2) & np.where(p[:, 1] < MID, (np.abs(p[:, 0]) < .8 * half(p[:, 2]) + .4) & (p[:, 1] > 2), False) | (p[:, 2] < 151.2) & ((np.abs(p[:, 0]) / (half(p[:, 2]) - .3)) ** POWER + (np.abs(p[:, 1] - MID) / (np.where(p[:, 1] > MID, crown(p[:, 2]) - MID, low(p[:, 2])) - .3)) ** POWER < 1)).all()   # roots of the tines deep in the hull, or over its closed belly: the rooms are there
     # The hull ends in a stepped bulkhead that the tines grow out of.
     m = s.sec[0]; k = 33
     for z, f, d, slot in ((150.2, .985, 1.6, "hull"), (151.9, .90, 2.4, "mech"), (154.3, .78, 2.0, "hull"), (156.3, .62, 1.6, "mech")):
@@ -325,7 +325,7 @@ def stern(s):
             a = i * 2 * pi / (18 if r == 1 else 12); R = aft @ np.array(Matrix.Rotation(a, 3, "Z")); s.new(m, .2 + .5 * s.T.rand()); short = s.T.rand() < .12
             # Vanes: outer petals, each a tapered blade; a few are burnt short.
             m.box(at + R @ A(9.55 * r, 0, -3.4 * r), A(.8, 2.75 if r == 1 else 3.9, 5.6 if not short else 3.4) * r, .08 if s.lod == 0 and r == 1 else 0, (.45, .72), (-.35 * r, 0), "mech", False, R)
-            if s.lod == 0: blade = (np.array([[2.6, -.15, -8.6], [6.9, -.5, -8.9], [6.9, .5, -7.6], [2.6, .25, -7.2]]) * r) @ R.T + at; m.quad(blade, "mech"); m.quad(blade[[0, 3, 2, 1]], "mech")   # both sides split along the same corner line
+            if s.lod == 0: blade = (np.array([[2.6, -.15, -8.6], [6.9, -.5, -8.9], [6.9, .5, -7.6], [2.6, .25, -7.2]]) * r) @ R.T + at; n_ = unit(np.cross(blade[2] - blade[0], blade[3] - blade[1])); [m.add(blade, n_ * g, None, [(0, 1, 2)[::g], (0, 2, 3)[::g]], "mech") for g in (1, -1)]   # both sides split along the same corner line
     # Between the bells: struts, tanks and pipes on the bulkhead.
     for i in range(46): t = s.D.rand(3); x, y = (t[0] - .5) * 54, 5 - 34 * t[1]; ok = all(np.hypot(x - a, y - b) > r for a, b, r in ((-20.4, -5.6, 10.6), (0, -5.6, 10.6), (20.4, -5.6, 10.6), (-8.6, -23.6, 6.4), (8.6, -23.6, 6.4))) and abs(x) < 28 - max(0, -13 - y) * .62; s.put(int(s.D.choice([9, 3, 10, 11, 16, 28, 29, 23, 15])), A(x, y, -198.5), (0, 0, -1), turn=float(int(t[2] * 4)) * pi / 2, scale=1.3) if ok else None
     for x, y, w, h in ((-10.2, 4.2, 5, 5), (10.2, 4.2, 5, 5), (-22, -21, 7, 9), (22, -21, 7, 9), (0, -20.5, 7, 6), (0, -30, 8, 5), (-28.3, -8, 3, 16), (28.3, -8, 3, 16), (0, 6.4, 14, 1.6)): s.slab(m, A(x - w / 2, y - h / 2, -199.8), A(x + w / 2, y + h / 2, -198), .15, "hull", "-z", top=(.92, .92), tone=.15)

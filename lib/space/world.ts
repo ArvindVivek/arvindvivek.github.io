@@ -41,9 +41,9 @@ const NEAREST = 0.4, FURTHEST = 4;
 /** Where a flight by keyboard goes on to once it stands before a place, in the place's own space: through the Garden's iris, through the Gate. */
 const INTO: Partial<Record<PlaceId, THREE.Vector3[]>> = { garden: [new THREE.Vector3(0, 4, 38), new THREE.Vector3(0, 4.5, 14)], gate: [new THREE.Vector3(0, 0, -90)] };
 /** Rooms with three lamps of their own. The three real lights go to the one he is in. */
-const ROOMS = ["hangar", "hall", "core", "bridge", "pool"] as const;
-/** Haze that stands in full sun has to be far thinner than in a dark room, or it hides what is behind it: the dome, and the reactor room behind the breach. */
-const SUNLIT: Record<string, number> = { VL_dome: 0.0006, VL_core: 0.0022 };
+const ROOMS = ["hangar", "hall", "core", "crew", "bridge", "pool"] as const;
+/** Haze that stands in full sun has to be far thinner than in a dark room, or it hides what is behind it: the dome, the reactor room behind the breach, the bridge behind its window. */
+const SUNLIT: Record<string, number> = { VL_dome: 0.0006, VL_core: 0.0022, VL_bridge: 0.0018 };
 /** From this far, in meters, the breach shows the rooms behind it: a little further than its part of the ship stays in its near shape. */
 const ROOMS_SHOW = 200;
 /** From this size in meters a part of the big ship casts its own shadow. */
