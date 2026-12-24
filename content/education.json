@@ -14,27 +14,6 @@
       "Activities: Berkeley Venture Capital, AI Entrepreneurs at Berkeley, NewSpace @ Berkeley, SkyDeck Pad-13, Berkeley Formula Racing, Berkeley IEEE, CSUA."
     ],
     "coursework": [
-      "Operating Systems",
-      "Computer Security",
-      "Efficient Algorithms",
-      "Database Systems",
-      "Machine Learning",
-      "Data Structures",
-      "Computer Architecture",
-      "Discrete Math and Probability"
-    ]
-  },
-  {
-    "id": "uc-berkeley-engineering",
-    "school": "UC Berkeley College of Engineering",
-    "logo": "/media/logos/berkeley-eecs.png",
-    "degree": "Bachelor of Science",
-    "field": "Electrical Engineering & Computer Sciences (EECS)",
-    "start": "2021-08",
-    "end": "2024-05",
-    "gpa": null,
-    "highlights": [],
-    "coursework": [
       "CS 61A: Structure and Interpretation of Computer Programs",
       "CS 61B: Data Structures",
       "CS 61C: Great Ideas in Computer Architecture",
@@ -45,20 +24,7 @@
       "CS 186: Introduction to Database Systems",
       "CS 189: Introduction to Machine Learning",
       "EECS 16A: Designing Information Systems and Devices I",
-      "EECS 16B: Designing Information Systems and Devices II"
-    ]
-  },
-  {
-    "id": "uc-berkeley-data-science",
-    "school": "UC Berkeley College of Computing, Data Science, and Society",
-    "logo": "/media/logos/uc-berkeley.png",
-    "degree": "Minor",
-    "field": "Data Science",
-    "start": "2021-08",
-    "end": "2024-05",
-    "gpa": null,
-    "highlights": [],
-    "coursework": [
+      "EECS 16B: Designing Information Systems and Devices II",
       "DATA 8: Foundations of Data Science",
       "DATA 88E: Economic Models",
       "DATA 100: Principles and Techniques of Data Science",

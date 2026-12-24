@@ -24,9 +24,6 @@ export interface Profile {
   email: string;
   links: { github: string; linkedin: string; devpost?: string; kitchenlabs?: string; hackathons: string };
   photo: string;
-  shortBio: string;
-  longBio: string;
-  stats: { value: string; label: string }[];
   languages: { name: string; level: string }[];
 }
 
@@ -35,7 +32,7 @@ export interface Role {
   title: string;
   start: YearMonth | null;
   end: YearMonth | null; // null = present
-  summary: string;
+  summary: string; // empty when the highlights say it all
   highlights: string[];
 }
 export interface Experience {
@@ -107,7 +104,7 @@ export interface SkillGroup {
   items: { name: string; icon: string | null }[]; // icon = simple-icons slug
 }
 
-export type ProjectKind = "company" | "product" | "hackathon" | "kitchenlabs" | "research" | "oss" | "school" | "early";
+export type ProjectKind = "hackathon" | "kitchenlabs";
 export type ProjectStatus = "live" | "shipped" | "archived" | "in-progress" | "coming-soon";
 export interface Project {
   id: string;
@@ -128,26 +125,14 @@ export interface Project {
   links: Link[];
   cover: Media | null;
   gallery: Media[];
-  icon?: string | null; // app icon path, when the project has one
+  icon?: Media | null; // app icon, when the project has one
   accent: string;
   featured: boolean;
   rank: number; // 1 = most impressive
-}
-
-export interface Hackathon {
-  id: string;
-  name: string;
-  date: YearMonth;
-  location: string | null;
-  result: string | null;
-  projectIds: string[];
-  logo: string | null;
-  devpostUrl: string | null;
 }
 
 export interface Studio {
   name: string;
   tagline: string;
   url: string;
-  blurb: string;
 }
