@@ -5,16 +5,27 @@ which modifiers cannot do at this triangle budget.
 Run: Blender -b --python-exit-code 1 -P art/models/kit.py -- [preview]"""
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import *
 
+TRACE = {}   # set TRACE["on"] and every part remembers the line that made it: `leaks` in leviathan.py names the culprit with it
+
+
+def _who():
+    f = sys._getframe(2); skip = ("part", "new", "slab", "trimq", "plate", "sheet", "band", "<lambda>", "<listcomp>", "rib", "box", "put")
+    while f.f_back and f.f_code.co_name in skip: f = f.f_back
+    return f"{f.f_code.co_name}:{f.f_lineno}"
+
+
 unit = lambda a: a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-9)
 
 
 class Shape:
     """Collects points with normals. `three=True` means the caller works in three.js axes (x, y up, z to the bow)."""
     def __init__(s, seed=1, three=False, longest=0):
-        s.r = np.random.RandomState(seed); s.three, s.longest = three, longest; s.v, s.n, s.uv, s.w, s.p, s.quads, s.tris, s.qs, s.ts = ([] for _ in range(9)); s.count = 0; s.slots = []; s.tone = []; s.shift = []; s.at = None; s.steps, s.grain = 512, 256; s.part()
+        s.r = np.random.RandomState(seed); s.three, s.longest = three, longest; s.v, s.n, s.uv, s.w, s.p, s.quads, s.tris, s.qs, s.ts = ([] for _ in range(9)); s.count = 0; s.slots = []; s.tone = []; s.shift = []; s.at = None; s.seal = False; s.steps, s.grain = 512, 256; s.part()   # `seal`: blocks and prisms get a plain back, for parts whose back can be seen
     def part(s, tone=None):
         """Starts a new loose part: its own random tone and its own place on the texture, so no two plates look alike."""
-        s.tone.append(s.r.rand() if tone is None else tone); s.shift.append(s.r.randint(0, 64, 2) / 16); return s
+        s.tone.append(s.r.rand() if tone is None else tone); s.shift.append(s.r.randint(0, 64, 2) / 16)
+        if TRACE: s.src = getattr(s, "src", []) + [_who()] if len(s.tone) < 2 else (s.src.append(_who()) or s.src)
+        return s
     def _slot(s, name):
         if name not in s.slots: s.slots.append(name)
         return s.slots.index(name)
@@ -46,9 +57,10 @@ class Shape:
             for c in range(8):
                 o = [own[c, i] for i in range(len(F)) if (c, i) in own]
                 if len(o) == 3: a = np.cross(np.array(v[o[1]]) - v[o[0]], np.array(v[o[2]]) - v[o[0]]); t.append(o if a @ (n[o[0]] + n[o[1]] + n[o[2]]) > 0 else o[::-1])
+        if s.seal and not bottom: q.append([len(v) + j for j in range(4)]); v.extend(P[[2, 3, 1, 0]]); n.extend([np.array([0, 0, -1.])] * 4)
         v = np.array(v); n = np.array(n)
         if s.longest > 10 and not b and np.sort(size)[1] < 2.6:   # small far blocks: eight shared corners do
-            v, n, q = P, unit(C + [0, 0, .3]), [list(f) for f in F]
+            v, n, q = P, unit(C + [0, 0, .3]), [list(f) for f in F] + ([[2, 3, 1, 0]] if s.seal and not bottom else [])
         if R is not None: v, n = v @ np.asarray(R).T, n @ np.asarray(R).T
         s.add(v + base, n, q, t, slot, wear=wear if b else .15); return s
 
@@ -61,6 +73,7 @@ class Shape:
         if smooth: v += [lo, hi]; n += [sn, sn]; w += [np.zeros(k), np.full(k, wear)]; q += list(np.column_stack([c + i, c + j, c + k + j, c + k + i])); rim = (c + k + i, c + k + j)
         else: v += [lo, lo[j], hi[j], hi]; n += [on] * 4; w += [np.zeros(2 * k), np.full(2 * k, wear)]; q += list(np.column_stack([c + i, c + k + i, c + 2 * k + i, c + 3 * k + i])); rim = (c + 3 * k + i, c + 2 * k + i)
         if b and cap: q += list(np.column_stack([rim[0], rim[1], j, i]))
+        if s.seal: c = sum(map(len, v)); v.append(lo); n.append(np.tile([0, 0, -1.], (k, 1))); w.append(np.zeros(k)); t += [(c, c + i + 1, c + i) for i in range(1, k - 1)]
         v, n = np.concatenate(v), np.concatenate(n)
         if R is not None: v, n = v @ np.asarray(R).T, n @ np.asarray(R).T
         s.add(v + np.asarray(at), n, q, t, slot, wear=np.concatenate(w)); return s
@@ -100,14 +113,14 @@ class Shape:
         return s
 
     def quad(s, p, slot="mech", uv=None, wear=0, n=None): p = np.asarray(p, dtype=float); s.add(p, unit(np.cross(p[1] - p[0], p[2] - p[0])) if n is None else n, [(0, 1, 2, 3)], None, slot, uv=uv, wear=wear); return s
-    def strip(s, p, name, slot="trim", wear=0):
+    def strip(s, p, name, slot="trim", wear=0, n=None):
         """A quad (a, b, c, d) wearing one strip of the trim sheet: the strip runs a to b, its lower edge on a-b."""
-        p = np.asarray(p, dtype=float); lo, hi = STRIPS[name]; lo, hi = lo + 8 / 2048, hi - 8 / 2048; run = np.linalg.norm(p[1] - p[0]) / 4; x = s.r.randint(0, 8) / 8; return s.quad(p, slot, [(x, lo), (x + run, lo), (x + run, hi), (x, hi)], wear)
+        p = np.asarray(p, dtype=float); lo, hi = STRIPS[name]; lo, hi = lo + 8 / 2048, hi - 8 / 2048; run = np.linalg.norm(p[1] - p[0]) / 4; x = s.r.randint(0, 8) / 8; return s.quad(p, slot, [(x, lo), (x + run, lo), (x + run, hi), (x, hi)], wear, n)
 
     # ---------- output
     def _split(s, V_, N_, U, W, P, Q, QS):
         """Cuts quads until no edge passes `longest`, or the baked shade has no points to live on."""
-        L = s.longest; e = lambda a, b: np.linalg.norm(V_[Q[:, a]] - V_[Q[:, b]], axis=1); nu, nv = np.ceil(np.maximum(e(0, 1), e(3, 2)) / L - .02).astype(int).clip(1), np.ceil(np.maximum(e(1, 2), e(0, 3)) / L - .02).astype(int).clip(1); keep = nu * nv == 1; out, oq, os_ = [(V_, N_, U, W, P)], [Q[keep]], [QS[keep]]; c = len(V_)
+        L = s.longest; e = lambda a, b: np.linalg.norm(V_[Q[:, a]] - V_[Q[:, b]], axis=1); flat = QS == (s.slots.index("void") if "void" in s.slots else -1); nu, nv = np.ceil(np.maximum(e(0, 1), e(3, 2)) / L - .02).astype(int).clip(1), np.ceil(np.maximum(e(1, 2), e(0, 3)) / L - .02).astype(int).clip(1); nu[flat] = nv[flat] = 1; keep = nu * nv == 1; out, oq, os_ = [(V_, N_, U, W, P)], [Q[keep]], [QS[keep]]; c = len(V_)
         for a, b in set(zip(nu[~keep], nv[~keep])):
             f = np.where((nu == a) & (nv == b))[0]; x, y = np.meshgrid(np.linspace(0, 1, a + 1), np.linspace(0, 1, b + 1)); k = np.stack([(1 - x) * (1 - y), x * (1 - y), x * y, (1 - x) * y], -1).reshape(-1, 4); m = len(k); g = lambda A: np.einsum("mk,fk...->fm...", k, A[Q[f]]).reshape((-1,) + A.shape[1:]); out.append((g(V_), unit(g(N_)), g(U), g(W), np.repeat(P[Q[f, 0]], m)))
             i, j = np.meshgrid(np.arange(a), np.arange(b)); i, j = i.ravel(), j.ravel(); t = np.stack([j * (a + 1) + i, j * (a + 1) + i + 1, (j + 1) * (a + 1) + i + 1, (j + 1) * (a + 1) + i], 1); oq.append((t[None] + (c + np.arange(len(f)) * m)[:, None, None]).reshape(-1, 4)); os_.append(np.repeat(QS[f], len(t))); c += len(f) * m
@@ -128,7 +141,7 @@ class Shape:
         # Fewer different numbers pack smaller: 1/256 of a tile is 3 cm on a plate, and only trim needs better.
         U[~trimv] = np.round(U[~trimv] * s.grain) / s.grain
         me.uv_layers.new(name="UVMap").data.foreach_set("uv", U[lv].astype(np.float32).ravel()); me.normals_split_custom_set_from_vertices([tuple(x) for x in N_.astype(float)]); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); o["_"] = 0; del o["_"]
-        rough = np.sin(V_ @ [1.3, .7, 2.1]) * np.sin(V_ @ [-.4, 1.9, .8] + 1) * .5 + .5; KEEP[name] = (np.clip(W * (.35 + .65 * rough), 0, 1)[lv], np.array(s.tone)[P][lv]); return o
+        rough = np.sin(V_ @ [1.3, .7, 2.1]) * np.sin(V_ @ [-.4, 1.9, .8] + 1) * .5 + .5; TRACE and TRACE.__setitem__(name, (P, s.src)); KEEP[name] = (np.clip(W * (.35 + .65 * rough), 0, 1)[lv], np.array(s.tone)[P][lv]); return o
 
 
 def F_open(f, j, bottom):

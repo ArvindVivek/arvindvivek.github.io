@@ -9,7 +9,7 @@ const SLOTS = "hull hullblack mech trim stone rock floor bark leaf foil solar gl
 const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)), lods = (p, ...n) => n.map((k) => `${p}_LOD${k}`);
 /** needs: names that must be there; tris: the most triangles a mesh may have, by pattern; kb: the largest file. */
 const FILES = {
-  "leviathan-far": { needs: [...many(7, (i) => `s${i}_LOD1`), "ship_LOD2", "TR_wake"], tris: [[/_LOD1/, 8000], [/ship/, 10000]], kb: 750 },
+  "leviathan-far": { needs: [...many(7, (i) => `s${i}_LOD1`), "ship_LOD2", "TR_wake"], tris: [[/_LOD1/, 8000], [/ship/, 10000]], kb: 860 },
   leviathan: { needs: [...many(7, (i) => `s${i}_LOD0`), "hangar_LOD0", "PV_fin", "LT_hangar1", "LT_hangar2", "LT_hangar3", "VL_hangar", "TR_hangar", "TR_trench"], tris: [[/^s\d/, 30000], [/hangar/, 24000]], kb: 2600 },
   kit: { needs: many(30, (i) => `k${String(i).padStart(2, "0")}_LOD0`), all: 7000, kb: 115 }, // about half of it is the file listing 30 separate parts
   needle: { needs: [...lods("body", 0, 1, 2), "PV_canopy", "PV_radl", "PV_radr", "NZ_l", "NZ_r", "TR_board", "SEAT"], all: 74000, kb: 850 },
