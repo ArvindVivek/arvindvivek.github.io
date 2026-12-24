@@ -45,7 +45,7 @@ function Shot({ p, size }: { p: ProjectView; size: string }) {
 function Preview({ p, beside = false }: { p: ProjectView; beside?: boolean }) {
   return (
     <div className={beside ? "lg:grid lg:grid-cols-[minmax(0,1.9fr)_1fr] lg:items-center lg:gap-10" : ""}>
-      <Shot p={p} size={beside ? "lg:max-w-[calc((100svh-17rem)*1.6)]" : "lg:max-w-[calc((100svh-24rem)*1.6)]"} />
+      <Shot p={p} size={beside ? "lg:max-w-[calc((100svh-19rem)*1.6)]" : "lg:max-w-[calc((100svh-26rem)*1.6)]"} />
       <div className={beside ? "mt-2 lg:space-y-3" : "mt-2 lg:grid lg:grid-cols-[1fr_1.4fr] lg:gap-8"}>
         <div>
           <h3 className="display text-[32px]">{p.name}</h3>
@@ -96,7 +96,7 @@ export function HackathonPicker({ groups }: { groups: ProjectGroup[] }) {
     <div>
       <Tabs name="Hackathon projects" labels={groups.map((x) => x.label)} value={g} onChange={(i) => { setG(i); setSlug(groups[i].items[0].slug); }} />
       <div className="mt-5 lg:grid lg:grid-cols-[17rem_1fr] short:mt-3 lg:gap-8">
-        <ul className="lg:max-h-[calc(100svh-13rem)] lg:overflow-y-auto">
+        <ul className="lg:max-h-[calc(100svh-15rem)] lg:overflow-y-auto">
           {items.map((x) => {
             const on = x.slug === p.slug;
             return (

@@ -11,13 +11,16 @@ import Education from "@/components/Education";
 import Honors from "@/components/Honors";
 import { AppPicker, HackathonPicker } from "@/components/Projects";
 
-function Panel({ id, more, children }: { id: SectionId; more?: { label: string; href: string }; children: ReactNode }) {
+function Panel({ id, intro, more, children }: { id: SectionId; intro?: string; more?: { label: string; href: string }; children: ReactNode }) {
   const { label } = SECTIONS.find((s) => s.id === id)!;
   return (
     <section id={id} aria-labelledby={`${id}-title`} style={{ "--c": colorOf(id) } as CSSProperties} className="panel px-5 py-9 lg:px-12 lg:pt-[4vh] lg:pb-4 short:pt-4">
       <div className="mx-auto w-full max-w-[1240px]">
         <div className="mb-4 flex short:mb-3 flex-wrap items-end justify-between gap-x-6 gap-y-1">
-          <h2 id={`${id}-title`} className="display text-[44px] text-c lg:text-[56px] short:text-[42px]">{label}</h2>
+          <div>
+            <h2 id={`${id}-title`} className="display text-[44px] text-c lg:text-[56px] short:text-[42px]">{label}</h2>
+            {intro && <p className="mt-2 max-w-[46rem] text-[17px] text-ink-2 short:mt-1 short:text-[15px]">{intro}</p>}
+          </div>
           {more && (
             <a href={more.href} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-1 font-semibold text-c hover:underline">
               {more.label} <ArrowUpRight size={17} aria-hidden /><span className="sr-only">(opens in a new tab)</span>
@@ -63,8 +66,7 @@ export default function Home() {
           <div className="mx-auto grid w-full max-w-[1240px] items-center gap-8 lg:grid-cols-[1fr_minmax(0,24rem)] lg:gap-12">
             <div>
               <h1 className="display text-[clamp(56px,16.5vw,92px)] text-c lg:text-[clamp(84px,9.2vw,148px)]">{first}<br />{last}</h1>
-              <p className="mt-5 text-[21px] font-semibold lg:text-[26px]">{profile.headline}</p>
-              <p className="text-[17px] text-ink-2">{profile.location}</p>
+              <p className="mt-5 text-[19px] text-ink-2">{profile.location}</p>
               <ul className="mt-7 flex flex-wrap gap-2.5">
                 {[...main.map((m) => ({ ...m, to: "#experience" })), { ...school, to: "#education" }].map((m) => (
                   <li key={m.id}>
@@ -81,8 +83,8 @@ export default function Home() {
           </div>
         </section>
         <Panel id="experience"><Timeline groups={jobs} name="Experience" /></Panel>
-        <Panel id="kitchen-labs" more={{ label: "All apps", href: getStudio().url }}><AppPicker apps={getStudioApps()} /></Panel>
-        <Panel id="hackathons" more={{ label: "Full gallery", href: profile.links.hackathons }}><HackathonPicker groups={getHackathonGroups()} /></Panel>
+        <Panel id="kitchen-labs" intro="Arvind's app development studio. It builds games, a chess coach, an image labeler and a trip planner." more={{ label: "All apps", href: getStudio().url }}><AppPicker apps={getStudioApps()} /></Panel>
+        <Panel id="hackathons" intro="Built at hackathons, solo or with a team: AI apps, health tools and developer tools." more={{ label: "Full gallery", href: profile.links.hackathons }}><HackathonPicker groups={getHackathonGroups()} /></Panel>
         <Panel id="awards"><Honors groups={getHonors()} /></Panel>
         <Panel id="education"><Education schools={getEducation()} skills={getSkills()} languages={profile.languages} /></Panel>
         <Panel id="volunteering"><Timeline groups={[{ label: "Volunteering", items: getVolunteer() }]} name="Volunteering" /></Panel>

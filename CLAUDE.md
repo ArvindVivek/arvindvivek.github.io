@@ -20,6 +20,9 @@ https://arvindvivek.vercel.app (`SITE_URL` in `lib/site.ts`). Also read AGENTS.m
 - Day 1, Lumina, Mosaic, Synapse, Thrifty and Strawberry are hackathon builds, not studio apps.
 - Hackathon facts follow https://overnight-arvind.vercel.app, the full gallery. Order on the page: Kitchen Labs,
   then hackathons; there is no "selected work" section, and other projects are not shown.
+- Home shows no job title. Kitchen Labs and Hackathons each open with one line saying what they are (owner, 2026-12-23).
+- Award logos in `public/media/awards/` are cut to fill a medal's round face; an award with none gets an icon in
+  `components/Honors.tsx`. Card names must fit four lines: keep `name` short.
 - Text is facts only: job titles, dates, resume bullets. No taglines about Arvind, nothing in the first person.
 - Diploy's logo is the black arrow and its link is https://diploy.io; SimpleCell's is the blue microscope.
   Both came from the owner.
