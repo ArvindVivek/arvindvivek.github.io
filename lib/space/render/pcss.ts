@@ -4,9 +4,10 @@ import { ShaderChunk } from "three";
  * PCSS: shadows are sharp where things touch and soften with distance, as under a real sun. Replaces three's hard ("basic")
  * shadow lookup, so the renderer must use BasicShadowMap. A light's `shadow.radius` is the widest blur, in shadow map pixels.
  */
+const ORIGINAL = ShaderChunk.shadowmap_pars_fragment;
 export function installPcss(samples: number) {
-  const chunk = ShaderChunk.shadowmap_pars_fragment, hard = /float depth = texture2D\( shadowMap, shadowCoord\.xy \)\.r;[\s\S]*?shadow = step\( shadowCoord\.z, depth \);\s*#endif/;
-  if (chunk.includes("pcssDisk")) return;
+  const chunk = ORIGINAL, // always from three's own text, so another quality can be chosen later
+    hard = /float depth = texture2D\( shadowMap, shadowCoord\.xy \)\.r;[\s\S]*?shadow = step\( shadowCoord\.z, depth \);\s*#endif/;
   if (!hard.test(chunk)) throw new Error("three changed its shadow shader; update pcss.ts");
   ShaderChunk.shadowmap_pars_fragment = chunk
     .replace("#ifdef USE_SHADOWMAP", /* glsl */ `#ifdef USE_SHADOWMAP

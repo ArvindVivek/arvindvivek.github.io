@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-type State = { at: number[]; speed: number; piloting: boolean; awake: string[]; top: number };
+type State = { middle: number[]; arm: number; tier: string; at: number[]; speed: number; piloting: boolean; awake: string[]; top: number };
 type Stage = HTMLCanvasElement & { world: { state: State; place: (at: number[], yaw: number, pitch: number) => void } };
 const errors: string[] = [];
 const open = async (page: Page, flown = true) => {
@@ -42,6 +42,19 @@ test("the keyboard flight goes into the Garden and through the Gate", async ({ p
   test.skip(!!isMobile, "the same code on both"); test.setTimeout(90_000); await open(page); await page.waitForTimeout(3000);
   for (const [name, id] of [["Garden", "garden"], ["Gate", "gate"]]) { const b = page.getByRole("button", { name: `Fly to ${name}` }); await b.focus(); await page.keyboard.press("Enter"); await expect.poll(async () => (await state(page)).awake, { timeout: 30_000 }).toContain(id); }
   expect(errors).toEqual([]);
+});
+
+test("he stays in the middle of the picture at any zoom", async ({ page, isMobile }) => {
+  test.skip(!!isMobile, "phones pinch"); await open(page); await page.waitForTimeout(6500); await page.mouse.move(700, 400); const middle = async () => { const m = (await state(page)).middle; return Math.hypot(m[0], m[1]); };
+  for (const way of [400, -900]) { const from = (await state(page)).arm; await page.mouse.wheel(0, way); for (let i = 0; i < 6; i++) await page.mouse.wheel(0, way); await expect.poll(async () => Math.sign((await state(page)).arm - from)).toBe(Math.sign(way)); await page.waitForTimeout(600); expect(await middle()).toBeLessThan(0.02); }
+  await page.keyboard.down("KeyW"); await page.keyboard.down("KeyA"); await page.waitForTimeout(800); expect(await middle()).toBeLessThan(0.02); expect(errors).toEqual([]);
+});
+
+test("the graphics can be chosen, are remembered, and keep your place", async ({ page }) => {
+  await open(page); await page.waitForTimeout(1000); await place(page, [20, 2, -36]); const canvas = page.locator("canvas");
+  await page.getByRole("button", { name: /^Graphics/ }).click(); await page.getByRole("button", { name: /^Performance/ }).click(); await expect(canvas).toHaveClass(/opacity-0/); await expect(canvas).toHaveClass(/opacity-100/, { timeout: 45_000 });
+  const s = await state(page); expect(s.tier).toBe("low"); expect(Math.hypot(s.at[0] - 20, s.at[1] - 2, s.at[2] + 36)).toBeLessThan(3); await page.waitForTimeout(1500); expect(await picture(page)).toBeGreaterThan(5);
+  await page.reload(); await expect(page.getByRole("button", { name: "Graphics: Performance" })).toBeVisible(); expect(errors).toEqual([]);
 });
 
 test("a reset graphics chip starts the scene again", async ({ page, isMobile }) => {

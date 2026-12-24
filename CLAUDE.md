@@ -9,8 +9,9 @@ reached and does something. Near-black blue, white, gold as the only warm color.
 right, UTC clock and small name at the bottom. No Earth in the visor. `DESIGN.md` is the spec.
 
 ## Status (2026-12-23)
-- Branch `space` is what is public (V1). **`space-next` is the open world, not public yet: publish only when the owner says so**, by bringing
-  `space` up to it. Pushing `space` deploys through `.github/workflows/deploy.yml`. Vercel is switched off in `vercel.json`.
+- The open world is public since 2026-12-24. Work on `space-next`, publish by pushing it to `space` (`git push origin space-next:space`)
+  when the owner says so: that deploys through `.github/workflows/deploy.yml`. Vercel is switched off in `vercel.json`.
+- Not there yet: usage numbers (this site has no server), a check on a real phone, Safari and Firefox.
 - All places are in: Needle (F to climb in and fly), Leviathan, Relay, Garden, Gate, black hole, rock belt. No sound.
 
 ## Map
@@ -26,6 +27,10 @@ right, UTC clock and small name at the bottom. No Earth in the visor. `DESIGN.md
   then `node scripts/pack.mjs <model>` or `tex:<set>` writes `public/space/`. `node scripts/check-models.mjs` holds names and size limits.
   `build.py` makes the astronaut; `bash art/models/bake-all.sh [names]` runs any of them.
 - `art/avatar.png` profile picture, `scripts/icon.mjs` cuts the favicon, `scripts/logo.mjs` the round logo.
+
+## Controls that must stay (owner, 2026-12-24)
+He is always in the exact middle of the picture; the wheel, a pinch on the right side, and - and = zoom. `Graphics` on screen: Auto,
+Quality, Performance; a change builds the world again (`round` in `Space.tsx`) and goes on from the same spot. Icon: small astronaut, deep blue.
 
 ## Gate
 `npm run gate`. Playwright needs a real graphics chip (see its config), so CI runs everything except e2e. The canvas element carries `.world`
