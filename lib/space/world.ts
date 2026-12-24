@@ -184,8 +184,12 @@ export class World {
   private relay(dt: number) {
     const s = this.sites.get("relay"), p = s?.pivots.get("PV_dish"), nose = s?.points.get("NZ_beam"); if (!s || !p || !nose) return; if (this.dish < 0) { if (s.inside("TR_wake", this.flight.at)) { this.stir("relay", s.point("TR_wake")); this.dish = 0; } else return; } this.dish += dt; let goal = this.w.copy(this.flight.at);
     if (this.dish > 3.2) { let best = Infinity; for (const id of PLACE_IDS) if (!this.seen.has(id)) { const d = this.v.set(...PLACES[id].at).distanceTo(this.flight.at); if (d < best) { best = d; goal = this.w.copy(this.v); } } }
-    const from = this.v.setFromMatrixPosition(nose.matrixWorld), now = new THREE.Vector3(0, -1, 0).transformDirection(nose.matrixWorld), want = goal.sub(from).normalize(), step = this.q.setFromUnitVectors(now, want), slow = new THREE.Quaternion().slerp(step, 1 - Math.exp(-dt * 1.4)), parent = p.o.parent!.getWorldQuaternion(new THREE.Quaternion()); p.o.quaternion.premultiply(parent.clone().invert().multiply(slow).multiply(parent)); p.o.updateMatrixWorld(true);
+    const from = this.v.setFromMatrixPosition(nose.matrixWorld), now = new THREE.Vector3(0, -1, 0).transformDirection(nose.matrixWorld), want = this.level(goal.sub(from).normalize(), s.root, (p.o.userData.lowest as number | undefined) ?? -18), step = this.q.setFromUnitVectors(now, want), slow = new THREE.Quaternion().slerp(step, 1 - Math.exp(-dt * 1.4)), parent = p.o.parent!.getWorldQuaternion(new THREE.Quaternion()); p.o.quaternion.premultiply(parent.clone().invert().multiply(slow).multiply(parent)); p.o.updateMatrixWorld(true);
     if (this.beam) { nose.getWorldPosition(this.beam.position); this.beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), now); const u = this.beam.material.uniforms.on; u.value = this.dish > 5 ? damp(u.value, 1.02, 2.5, dt) : 0; }
+  }
+  /** Keeps a direction from pointing more than `lowest` degrees below a place's own level: any lower and the dish would cut its mast. */
+  private level(way: THREE.Vector3, root: THREE.Object3D, lowest: number) {
+    const turn = root.getWorldQuaternion(new THREE.Quaternion()), low = Math.sin(THREE.MathUtils.degToRad(lowest)); way.applyQuaternion(turn.clone().invert()); if (way.y < low) { const flat = Math.hypot(way.x, way.z) || 1, k = Math.sqrt(1 - low * low) / flat; way.set(way.x * k, low, way.z * k); } return way.applyQuaternion(turn);
   }
   private garden(dt: number) {
     const g = this.sites.get("garden"), p = this.pool; if (!g || !p) return; const inside = g.inside("TR_inside", this.flight.at), speed = this.flight.speed; if (inside) this.stir("garden", g.point("TR_inside")); p.pool.visible = g.root.position.distanceTo(this.camera.position) < 200;
