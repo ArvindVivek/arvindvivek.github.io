@@ -186,7 +186,7 @@ if __name__ == "__main__":
     a = np.arange(72) * 2 * pi / 72; film = obj("film_LOD0", [(0, 0, 0)] + [(r * math.sin(t), 0, r * math.cos(t)) for r in (40, 80) for t in a], [(0, 1 + (i + 1) % 72, 1 + i) for i in range(72)] + [(1 + i, 1 + (i + 1) % 72, 73 + (i + 1) % 72, 73 + i) for i in range(72)], "film", None, True); uv = film.data.uv_layers.new(name="UVMap").data
     for l in film.data.loops: c = film.data.vertices[l.vertex_index].co; uv[l.index].uv = (.5 + c.x / 160, .5 + c.z / 160)
     print({o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in near + mid + steel + [st, far, film]}, "film faces", tuple(film.data.polygons[0].normal))
-    for o in near + mid: e = o.data.edges; v = np.array([w.co for w in o.data.vertices]); ij = np.array([k.vertices[:] for k in e]); print(o.name, "longest edge", round(float(np.linalg.norm(v[ij[:, 0]] - v[ij[:, 1]], axis=1).max()), 1), "size", [round(float(x), 1) for x in np.ptp(v, 0)])
+    for o in near + mid: e = o.data.edges; v = np.array([w.co for w in o.data.vertices]); ij = np.array([k.vertices[:] for k in e]); print(o.name, "longest edge", round(float(np.linalg.norm(v[ij[:, 0]] - v[ij[:, 1]], axis=1).max()), 1), "size", [round(float(x), 1) for x in np.ptp(v, 0)], "nearest the axis", round(float(np.hypot(v[:, 0], v[:, 2]).min()), 2), "(steel ring ends at 81)")
     if "raw" not in ARGS:
         for o in near + mid + [st, far]: bake_vertex([o], 6, 8 if q else 48)  # one at a time: the designs share one spot in space
         bake_vertex(steel, 6, 8 if q else 48); settle(near + mid + steel + [st, far], 12, 256)
@@ -204,4 +204,4 @@ if __name__ == "__main__":
         c = st.copy(); c.name = "stone"; bpy.context.collection.objects.link(c); kit.append(c); film.hide_render = True; far.hide_render = "far" not in ARGS
         if "far" in ARGS: [setattr(o, "hide_render", True) for o in steel]
         parts = {o.name: o for o in kit}; views = [((-150, -430, 60), (0, 0, 0), 40), ((-38, -95, -52), (-60, 0, -70), 45), ((52, -30, 92), (30, -8, 92), 45), ((0, -640, 4), (0, 0, 0), 24), ((-19, -122, 3), (-31, -110, -2), 55), ((46, -36, 60), (62, -5, 74), 45), ((8, -14, 88), (25, -8, 90), 50), ((260, 160, 40), (0, 0, 0), 45)]
-        for i in [int(a) for a in ARGS if a.isdigit()] or range(len(views)): preview("gate" + ("-far" if "far" in ARGS else "") + f"-v{i}", [views[i]], samples=32, placements=None if "far" in ARGS else place, kit=kit, exposure=.8 if "bright" in ARGS else 0)
+        for i in [int(a) for a in ARGS if a.isdigit()] or range(len(views)): preview("gate" + ("-far" if "far" in ARGS else "") + f"-v{i}", [manned(views[i])], samples=32, placements=None if "far" in ARGS else place, kit=kit, exposure=.8 if "bright" in ARGS else 0)

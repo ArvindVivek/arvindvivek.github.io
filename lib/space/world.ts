@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import { SunLight } from "three/addons/lights/SunLight.js";
 import { loadAstronaut } from "./assets";
-import { FLIGHT, Flight, type Steer } from "./flight";
+import { FLIGHT, Flight, SHIP, SUIT, type Steer } from "./flight";
 import { Belt, makeFilm, makePool } from "./effects";
 import { Flyer } from "./flyer";
+import { Thrusters } from "./thrusters";
 import { makeHole } from "./hole";
 import { makeEnv } from "./light";
 import { EDGE, HOLE, PLACE_IDS, PLACES, setPlace, SUN, type PlaceId } from "./map";
@@ -22,6 +23,9 @@ const clamp = THREE.MathUtils.clamp, damp = THREE.MathUtils.damp, ease = (t: num
 const KEYS: Record<string, [keyof Omit<Steer, "boost">, number]> = { KeyW: ["z", 1], KeyS: ["z", -1], KeyD: ["x", 1], KeyA: ["x", -1], Space: ["y", 1], KeyC: ["y", -1], KeyQ: ["roll", 1], KeyE: ["roll", -1] };
 const TURNS: Record<string, [number, number]> = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
 const FIRST_SETS = ["hull", "mech", "trim", "rock"] as const;
+
+/** How near the Needle you can climb in, in meters: anywhere along its 19 m length counts as beside it. */
+const REACH = 16;
 
 export class World {
   private renderer: THREE.WebGLRenderer; private scene = new THREE.Scene(); private camera = new THREE.PerspectiveCamera(45, 1, 0.3, 5500); private pipe!: Pipeline; private tier: Tier; private ratio: number;
@@ -47,8 +51,8 @@ export class World {
     this.flyer = new Flyer(await body); scene.add(this.flyer.group); const suit = await this.optional(this.loader.scene("suitkit")); if (suit) { this.flyer.wear(suit, (o) => { o.material = this.materials.get("suit", (o.material as THREE.Material).name, this.wakes.get("needle")!); }, this.tier.name === "low" ? 900 : 2400); scene.add(this.flyer.jets!.group); }
     await Promise.all([this.bring("leviathan", ["leviathan-far"], [140, 700]), this.bring("needle", ["needle"], [80, 400])]); if (this.dead) return; await this.addKit();
     this.hole = makeHole(this.nebula.target.texture, this.tier.name === "low" ? 60 : this.tier.name === "mid" ? 90 : 130); this.hole.mesh.position.set(...PLACES.hole.at); scene.add(this.hole.mesh); this.dust = makeDust(this.tier.name === "low" ? 300 : 700); scene.add(this.dust.lines);
-    this.pipe = new Pipeline(renderer, scene, this.camera, this.flyer.group, this.sun, this.tier); for (const l of this.lamps) scene.add(l, l.target); this.addHaze(); this.resize(); this.listen(); this.home(); await renderer.compileAsync(scene, this.camera); if (this.dead) return;
-    this.opening = this.calm ? 0 : 1; this.started = true; this.last = performance.now(); this.tick(this.last); this.tell.ready(); this.later();
+    this.pipe = new Pipeline(renderer, scene, this.camera, this.flyer.group, this.sun, this.tier); for (const l of this.lamps) scene.add(l, l.target); setPlace(this.glow, "gate"); scene.add(this.glow); this.makeEngines(); this.addHaze(); this.resize(); this.listen(); this.home(); await renderer.compileAsync(scene, this.camera); if (this.dead) return;
+    this.opening = this.calm ? 0 : 1; this.started = true; this.last = performance.now(); this.pipe.warm(); this.tick(this.last); for (let i = 0; i < 4; i++) await new Promise((d) => requestAnimationFrame(d)); if (this.dead) return; this.opening = this.calm ? 0 : 1; this.last = performance.now(); this.tell.ready(); this.later();
   }
   /** A file that is not there leaves its part of the world out instead of ending it. */
   private async optional<T>(p: Promise<T>): Promise<T | null> { try { return await p; } catch (e) { console.warn(e); return null; } }
@@ -69,7 +73,7 @@ export class World {
     const [relay] = await Promise.all([this.optional(this.loader.scene("relay")), this.optional(this.materials.load("stone"))]); if (this.dead) return; await this.ready("relay", relay); if (this.dead) return; if (relay) { this.join(this.site("relay"), (s) => s.add(relay, limits.relay)); const g = new THREE.CylinderGeometry(0.035, 0.035, 600, 6, 1, true); g.translate(0, -300, 0); this.beam = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { on: { value: 0 } }, vertexShader: "varying float y; void main() { y = -position.y / 600.; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }", fragmentShader: "varying float y; uniform float on; void main() { float reach = smoothstep(on, on - .02, y); gl_FragColor = vec4(vec3(5., 2.6, .7) * reach * clamp(1. - y, 0., 1.) * step(.001, on), 1.); }" })); this.beam.frustumCulled = false; this.scene.add(this.beam); }
     const [gate, gateSets, flow, energy] = await Promise.all([this.optional(this.loader.scene("gate")), this.optional(this.loader.sets("gate")), this.optional(this.materials.image("flow-color-1k", false)), this.optional(this.materials.image("energy-color-1k", false))]); if (this.dead) return;
     await this.ready("gate", gate); if (this.dead) return;
-    if (gate && gateSets) this.join(this.site("gate"), (s) => { this.glow.position.set(0, 0, 0); s.root.add(this.glow); s.scatter(gate, gateSets, limits.gate); if (flow && energy) { this.film = makeFilm(flow, energy); s.root.traverse((o) => { if (o instanceof THREE.Mesh && o.name.startsWith("film")) { o.material = this.film!; o.castShadow = false; o.renderOrder = 6; } }); } });
+    if (gate && gateSets) this.join(this.site("gate"), (s) => {  s.scatter(gate, gateSets, limits.gate); if (flow && energy) { this.film = makeFilm(flow, energy); s.root.traverse((o) => { if (o instanceof THREE.Mesh && o.name.startsWith("film")) { o.material = this.film!; o.castShadow = false; o.renderOrder = 6; } }); } });
     const [garden, gardenSets] = await Promise.all([this.optional(this.loader.scene("garden")), this.optional(this.loader.sets("garden")), ...(["floor", "bark", "leaf"] as const).map((n) => this.optional(this.materials.load(n)))]); if (this.dead || !garden) return; await this.ready("garden", garden); if (this.dead) return;
     if (flow && energy) { this.lock = makeFilm(flow, energy); this.lock.uniforms.near.value = 0.6; }
     this.join(this.site("garden"), (s) => { if (gardenSets) s.scatter(garden, gardenSets, limits.garden, Object.fromEntries(["treea", "treeb", "treec"].map((t) => [t, [low ? 0 : 55, 1e5]]))); else s.add(garden, limits.garden); const skin = s.root.getObjectByName("skin_LOD0"); if (skin instanceof THREE.Mesh) { skin.visible = !!this.lock; if (this.lock) skin.material = this.lock; else skin.removeFromParent(); } const w = s.root.getObjectByName("pool_LOD0"); if (w) { this.pool = makePool(10, 6.5, this.tier.reflect); this.pool.pool.rotation.x = -Math.PI / 2; const b = new THREE.Box3().setFromObject(w), c = b.getCenter(new THREE.Vector3()); s.root.worldToLocal(c); this.pool.pool.position.copy(c); w.removeFromParent(); s.root.add(this.pool.pool); } }); this.addHaze(); this.probe("garden", "VL_dome", 1);
@@ -91,13 +95,13 @@ export class World {
 
   private paintSky(n: number) { const s = SKIES[(this.skyNow = n % SKIES.length)], u = this.sky.uniforms; this.nebula.paint(this.renderer, s); u.sunColor.value.copy(s.sun); u.tint.value.copy(s.planet); u.rim.value.copy(s.rim); this.sun.color.copy(s.sun); this.bounce.color.setRGB(s.rim.x * 0.6 + 0.06, s.rim.y * 0.6 + 0.06, s.rim.z * 0.6 + 0.06); }
   /** Back to where it all begins. */
-  home() { this.auto = null; const f = this.flight; f.at.set(0, 0, 0); f.velocity.set(0, 0, 0); f.yaw = 0.05; f.pitch = 0.02; f.roll = 0; f.look.setFromEuler(this.e.set(f.pitch, f.yaw, 0)); this.gaze.copy(f.look); this.eye.set(1e9, 0, 0); this.pipe?.taa.cut(); }
+  home() { this.auto = null; this.park(); const f = this.flight; f.at.set(0, 0, 0); f.velocity.set(0, 0, 0); f.yaw = 0.05; f.pitch = 0.02; f.roll = 0; f.look.setFromEuler(this.e.set(f.pitch, f.yaw, 0)); this.gaze.copy(f.look); this.eye.set(1e9, 0, 0); this.pipe?.taa.cut(); }
   /** For people who cannot use the flight keys: the suit flies there by itself. */
-  goTo(id: PlaceId) { if (!this.started) return; const p = PLACES[id], to = new THREE.Vector3(...p.stand), m = new THREE.Matrix4().lookAt(to, this.v.set(...p.at), new THREE.Vector3(0, 1, 0)), far = to.distanceTo(this.flight.at); this.opening = 0; this.auto = { from: this.flight.at.clone(), to, turn: new THREE.Quaternion().setFromRotationMatrix(m), id, t: 0, time: this.calm ? 0.01 : clamp(2.5 + far / 190, 3, 11) }; }
+  goTo(id: PlaceId) { if (!this.started || this.ride || (this.piloting && id === "needle")) return; const p = PLACES[id], mid = this.where(id, new THREE.Vector3()), to = new THREE.Vector3(...p.stand).sub(this.v.set(...p.at)).add(mid), m = new THREE.Matrix4().lookAt(to, mid, new THREE.Vector3(0, 1, 0)), far = to.distanceTo(this.flight.at); this.opening = 0; this.auto = { from: this.flight.at.clone(), to, turn: new THREE.Quaternion().setFromRotationMatrix(m), id, t: 0, time: this.calm ? 0.01 : clamp(2.5 + far / 190, 3, 11) }; }
 
   private listen() {
     const on = { signal: this.stop.signal }, c = this.canvas, typing = (e: KeyboardEvent) => e.metaKey || e.ctrlKey || e.altKey || (e.target instanceof HTMLElement && e.target.closest("a, button") !== null && (e.code === "Space" || e.code === "Enter"));
-    addEventListener("keydown", (e) => { if (typing(e)) return; if (e.code in KEYS || e.code in TURNS || e.code.startsWith("Shift")) { this.held.add(e.code); if (e.code === "Space" || e.code in TURNS) e.preventDefault(); this.touch = false; this.wakeUp(); } }, on); addEventListener("keyup", (e) => this.held.delete(e.code), on); addEventListener("blur", () => this.held.clear(), on);
+    addEventListener("keydown", (e) => { if (typing(e)) return; if (e.code === "KeyF" && !e.repeat) { this.use(); return; } if (e.code in KEYS || e.code in TURNS || e.code.startsWith("Shift")) { this.held.add(e.code); if (e.code === "Space" || e.code in TURNS) e.preventDefault(); this.touch = false; this.wakeUp(); } }, on); addEventListener("keyup", (e) => this.held.delete(e.code), on); addEventListener("blur", () => this.held.clear(), on);
     addEventListener("resize", () => this.resize(), on); const look = (dx: number, dy: number, k: number) => { this.aim.x -= dx * k; this.aim.y -= dy * k; if (Math.abs(dx) + Math.abs(dy) > 2) this.learn("look"); };
     c.addEventListener("pointerdown", (e) => {
       this.wakeUp(); if (e.pointerType === "touch") { this.touch = true; c.setPointerCapture(e.pointerId); if (e.clientX < innerWidth / 2 && this.stick.id < 0) this.stick = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }; else if (this.drag.id < 0) this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 }; return; }
@@ -116,7 +120,7 @@ export class World {
   private learn(did: Exclude<Hint, null>) { if (this.hint !== did) return; const next: Record<string, Hint> = { fly: "look", look: "boost", boost: null }; this.hint = next[did]; if (!this.hint) try { localStorage.setItem("flown", "1"); } catch { /* private window */ } setTimeout(() => { if (!this.dead) this.tell.hint(this.hint, this.touch); }, 700); }
   private teach() { if (this.taught) return; this.taught = true; let flown = false; try { flown = localStorage.getItem("flown") === "1"; } catch { /* private window */ } if (!flown) { this.hint = "fly"; this.tell.hint("fly", this.touch || matchMedia("(pointer: coarse)").matches); } }
 
-  private resize() { const w = innerWidth, h = innerHeight; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.renderer.setPixelRatio(this.ratio); this.pipe.composer.setSize(w, h); this.flyer.jets?.resize((h * this.ratio) / (2 * Math.tan(THREE.MathUtils.degToRad(this.fov / 2)))); }
+  private resize() { const w = innerWidth, h = innerHeight; this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.renderer.setPixelRatio(this.ratio); this.pipe.composer.setSize(w, h); for (const j of [this.flyer.jets, this.engines]) j?.resize((h * this.ratio) / (2 * Math.tan(THREE.MathUtils.degToRad(this.fov / 2)))); }
   private tick = (now: number) => {
     if (this.dead) return; this.frame = requestAnimationFrame(this.tick); const raw = (now - this.last) / 1000, dt = Math.min(raw, 0.05); this.last = now; this.time += dt; this.step(dt); this.renderer.info.reset(); this.pipe.render(dt);
     // Too slow for two seconds: draw fewer pixels. It never changes how it flies.
@@ -128,23 +132,23 @@ export class World {
     if (this.stick.id >= 0) { const r = Math.hypot(this.stick.dx, this.stick.dy); s.x = clamp(this.stick.dx, -1, 1); s.z = clamp(-this.stick.dy, -1, 1); if (Math.hypot(s.x, s.z) < 0.14) s.x = s.z = 0; s.boost = r > 1.7; } if (s.z || s.x || s.y) this.learn("fly"); if (s.boost && s.z) this.learn("boost");
   }
   private step(dt: number) {
-    const f = this.flight, t = this.time, m = this.calm ? 0 : 1; this.readKeys(); if (this.opening > 0.12) { this.steer.x = this.steer.y = this.steer.z = 0; this.aim.set(0, 0); }
+    const f = this.flight, t = this.time, m = this.calm ? 0 : 1; this.readKeys(); if (this.opening > 0.12 || this.ride) { this.steer.x = this.steer.y = this.steer.z = 0; this.aim.set(0, 0); }
     this.turning.x = damp(this.turning.x, this.aim.x / Math.max(dt, 1e-3), 14, dt); this.turning.y = damp(this.turning.y, this.aim.y / Math.max(dt, 1e-3), 14, dt); this.aim.set(0, 0); this.turning.clampLength(0, 3.4); f.turn(this.turning.x * dt, this.turning.y * dt);
-    if (this.auto) {
+    if (this.ride) this.climb(dt); else if (this.auto) {
       const a = this.auto; a.t = Math.min(1, a.t + dt / a.time); const k = ease(a.t); this.v.lerpVectors(a.from, a.to, k); this.v.y += Math.sin(Math.PI * k) * a.from.distanceTo(a.to) * 0.08; f.velocity.copy(this.v).sub(f.at).divideScalar(Math.max(dt, 1e-3)).clampLength(0, 260); f.at.copy(this.v);
       this.q.copy(f.look).slerp(a.turn, 1 - Math.exp(-dt * 2.2)); this.e.setFromQuaternion(this.q); f.yaw = this.e.y; f.pitch = this.e.x; f.look.setFromEuler(this.e.set(f.pitch, f.yaw, 0)); this.steer.z = a.t < 0.7 ? 1 : 0; this.steer.boost = a.t > 0.1 && a.t < 0.6; if (a.t >= 1) { this.auto = null; f.velocity.set(0, 0, 0); }
     } else { this.pull(dt); if (this.calm) this.steer.roll = 0; f.step(dt, this.steer); }
     if (f.bump > 8) this.shake = Math.min(1, f.bump / 60); const boosting = this.steer.boost && this.steer.z > 0;
-    this.flyer.update(dt, t, f, this.steer, this.turning, this.calm); this.watch(dt, boosting, m); this.places(dt);
+    this.flyer.update(dt, t, f, this.steer, this.turning, this.calm); this.sail(dt, boosting); this.watch(dt, boosting, m); this.places(dt);
     this.materials.time.value = t; this.sky.uniforms.time.value = t; const speed = f.speed; this.materials.wash.value.set(f.at.x, f.at.y, f.at.z, clamp(speed / 20, 0, 1)); this.dust.uniforms.middle.value.copy(this.camera.position); this.dust.uniforms.velocity.value.copy(f.velocity).multiplyScalar(m);
     const h = this.hole; h.mesh.quaternion.copy(this.camera.quaternion); h.mesh.scale.setScalar(HOLE.radius); h.uniforms.center.value.copy(h.mesh.position); h.uniforms.unit.value = HOLE.radius; h.uniforms.time.value = t; h.uniforms.turn.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromEuler(this.e.set(0.42, 0, 0.24, "YXZ"))).transpose();
-    this.flash = Math.max(0, this.flash - dt * 1.6); this.pipe.bloom.intensity = 0.55 + this.flash * 12; this.pipe.split.offset.setScalar(0.00025 + (clamp(speed / 180, 0, 1) * 0.0009 + this.flash * 0.004) * m);
+    this.flash = Math.max(0, this.flash - dt * 1.6); this.pipe.bloom.intensity = 0.55 + this.flash * 3.5; this.pipe.split.offset.setScalar(0.00025 + (clamp(speed / 180, 0, 1) * 0.0009 + this.flash * 0.004) * m);
   }
   /** The chase camera: a soft spring behind him, further back when he hurries, closer when walls are near. */
   private watch(dt: number, boost: boolean, m: number) {
-    const f = this.flight, c = this.camera, tall = c.aspect < 1; this.arm = damp(this.arm, (f.clear < 9 ? 5.5 : boost ? 10.5 : 8.5) * (tall ? 1.15 : 1), 2.4, dt); this.gaze.slerp(f.look, 1 - Math.exp(-dt * 11));
-    const near = PLACE_IDS.some((id) => id !== "hole" && f.at.distanceTo(this.w.set(...PLACES[id].at)) < PLACES[id].radius * 2.4); this.aside = damp(this.aside, near && !boost && !tall ? 1.7 : 0, 1.6, dt); // over the shoulder, so his helmet does not hide what he came to see
-    const want = this.v.set(this.aside, 1.55, this.arm).applyQuaternion(this.gaze).add(f.at); if (this.eye.distanceTo(want) > 400) this.eye.copy(want); this.eye.add(this.w.copy(f.velocity).multiplyScalar(dt)); this.eye.lerp(want, 1 - Math.exp(-dt * 9)); this.w.copy(this.eye).sub(want).clampLength(0, 1.6); this.eye.copy(want).add(this.w);
+    const f = this.flight, c = this.camera, tall = c.aspect < 1; this.arm = damp(this.arm, (this.piloting ? (boost ? 31 : 25) : f.clear < 9 ? 5.5 : boost ? 10.5 : 8.5) * (tall ? 1.15 : 1), 2.4, dt); this.gaze.slerp(f.look, 1 - Math.exp(-dt * 11));
+    const near = PLACE_IDS.some((id) => id !== "hole" && f.at.distanceTo(this.where(id, this.w)) < PLACES[id].radius * 2.4); this.aside = damp(this.aside, near && !boost && !tall && !this.piloting ? 1.7 : 0, 1.6, dt); // over the shoulder, so his helmet does not hide what he came to see
+    const want = this.v.set(this.aside, this.piloting ? this.arm * 0.2 : 1.55, this.arm).applyQuaternion(this.gaze).add(f.at); if (this.eye.distanceTo(want) > 400) this.eye.copy(want); this.eye.add(this.w.copy(f.velocity).multiplyScalar(dt)); this.eye.lerp(want, 1 - Math.exp(-dt * 9)); this.w.copy(this.eye).sub(want).clampLength(0, 1.6); this.eye.copy(want).add(this.w);
     this.q.copy(this.gaze).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), f.roll * 0.35 * m)); c.position.copy(this.eye); c.quaternion.copy(this.q);
     if (this.opening > 0) { // a glint of gold, around his shoulder, then the ship
       this.opening = Math.max(0, this.opening - dt / (this.opening > 0.12 ? 6.4 : 5)); const k = ease(clamp(1 - this.opening, 0, 1)), a = Math.PI * (1 - k) * 0.93, r = THREE.MathUtils.lerp(2.1, this.arm, k ** 1.6); this.w.set(Math.sin(a) * r, THREE.MathUtils.lerp(0.62, 1.55, k), Math.cos(a) * r).applyQuaternion(f.look).add(f.at);
@@ -164,11 +168,11 @@ export class World {
   private places(dt: number) {
     const at = this.flight.at, eye = this.camera.position; for (const s of this.sites.values()) { s.detail(eye); s.move(dt); } if (this.kit) { this.kit.cull(eye); this.kit.mesh.castShadow = eye.distanceTo(this.w.set(...PLACES.leviathan.at)) < PLACES.leviathan.radius + 60; } // from further off their shadows are too small to see and would draw thousands of parts twice more
     this.belt?.update(eye, this.time); this.gate(dt); this.relay(dt); this.garden(dt); this.light(dt);
-    const ship = this.sites.get("leviathan"); if (ship?.inside("TR_wake", at)) this.stir("leviathan", ship.point("TR_wake")); const n = this.sites.get("needle"); if (n) { const near = n.inside("TR_board", at); if (near) this.stir("needle", n.point("TR_board")); for (const p of ["PV_canopy", "PV_radl", "PV_radr"]) n.open(p, near ? 1 : 0); }
+    const ship = this.sites.get("leviathan"); if (ship?.inside("TR_wake", at)) this.stir("leviathan", ship.point("TR_wake")); const n = this.sites.get("needle"); if (n) { const near = !this.piloting && at.distanceTo(n.root.position) < REACH; this.offer(this.ride ? null : this.piloting ? "leave" : near ? "board" : null); if (near) this.stir("needle", n.root.position); for (const p of ["PV_canopy", "PV_radl", "PV_radr"]) n.open(p, near || this.ride ? 1 : 0); }
     for (const w of this.wakes.values()) if (w.reach.value >= 0 && w.reach.value < 900) w.reach.value += dt * 60;
     // A ring and a word on whatever you look at for a moment.
-    let best: PlaceId | null = null, least = Math.cos(THREE.MathUtils.degToRad(8)); this.v.set(0, 0, -1).applyQuaternion(this.camera.quaternion); for (const id of PLACE_IDS) { const p = PLACES[id], d = this.w.set(...p.at).sub(eye), far = d.length(); if (far < p.radius * 1.6) continue; const k = d.divideScalar(far).dot(this.v); if (k > least) { least = k; best = id; } }
-    this.onMark = best && best === this.markId ? this.onMark + dt : 0; this.markId = best; if (best && this.onMark > 0.4 && this.opening === 0) { this.w.set(...PLACES[best].at); const far = this.w.distanceTo(at); this.w.project(this.camera); this.tell.mark({ id: best, x: this.w.x * 0.5 + 0.5, y: 0.5 - this.w.y * 0.5, far, seen: this.seen.has(best) }); } else this.tell.mark(null);
+    let best: PlaceId | null = null, least = Math.cos(THREE.MathUtils.degToRad(8)); this.v.set(0, 0, -1).applyQuaternion(this.camera.quaternion); for (const id of PLACE_IDS) { if (this.piloting && id === "needle") continue; const p = PLACES[id], d = this.where(id, this.w).sub(eye), far = d.length(); if (far < p.radius * 1.6) continue; const k = d.divideScalar(far).dot(this.v); if (k > least) { least = k; best = id; } }
+    this.onMark = best && best === this.markId ? this.onMark + dt : 0; this.markId = best; if (best && this.onMark > 0.4 && this.opening === 0) { this.where(best, this.w); const far = this.w.distanceTo(at); this.w.project(this.camera); this.tell.mark({ id: best, x: this.w.x * 0.5 + 0.5, y: 0.5 - this.w.y * 0.5, far, seen: this.seen.has(best) }); } else this.tell.mark(null);
   }
   /** Three real lamps, lent to whichever room you are in. */
   private light(dt: number) {
@@ -183,7 +187,7 @@ export class World {
   /** The satellite looks at you, then points its beam at the nearest place you have not seen. */
   private relay(dt: number) {
     const s = this.sites.get("relay"), p = s?.pivots.get("PV_dish"), nose = s?.points.get("NZ_beam"); if (!s || !p || !nose) return; if (this.dish < 0) { if (s.inside("TR_wake", this.flight.at)) { this.stir("relay", s.point("TR_wake")); this.dish = 0; } else return; } this.dish += dt; let goal = this.w.copy(this.flight.at);
-    if (this.dish > 3.2) { let best = Infinity; for (const id of PLACE_IDS) if (!this.seen.has(id)) { const d = this.v.set(...PLACES[id].at).distanceTo(this.flight.at); if (d < best) { best = d; goal = this.w.copy(this.v); } } }
+    if (this.dish > 3.2) { let best = Infinity; for (const id of PLACE_IDS) if (!this.seen.has(id)) { const d = this.where(id, this.v).distanceTo(this.flight.at); if (d < best) { best = d; goal = this.w.copy(this.v); } } }
     const from = this.v.setFromMatrixPosition(nose.matrixWorld), now = new THREE.Vector3(0, -1, 0).transformDirection(nose.matrixWorld), want = this.level(goal.sub(from).normalize(), s.root, (p.o.userData.lowest as number | undefined) ?? -18), step = this.q.setFromUnitVectors(now, want), slow = new THREE.Quaternion().slerp(step, 1 - Math.exp(-dt * 1.4)), parent = p.o.parent!.getWorldQuaternion(new THREE.Quaternion()); p.o.quaternion.premultiply(parent.clone().invert().multiply(slow).multiply(parent)); p.o.updateMatrixWorld(true);
     if (this.beam) { nose.getWorldPosition(this.beam.position); this.beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), now); const u = this.beam.material.uniforms.on; u.value = this.dish > 5 ? damp(u.value, 1.02, 2.5, dt) : 0; }
   }
@@ -198,9 +202,44 @@ export class World {
     this.fall -= dt * (inside ? 0.6 + speed * 0.3 : 0); if (this.fall < 0) { this.fall = 1.4; const d = p.drops[this.drop++ % p.drops.length], a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 0.85; d.set(Math.cos(a) * r * 10, Math.sin(a) * r * 6.5, 0); }
   }
   private fall = 1; private drop = 0; private w2 = new THREE.Matrix4(); private warm = new THREE.Color(1, 0.62, 0.2);
-  /** For tests and tuning: where the flyer is, and how the world is doing. */
-  get state() { return { at: this.flight.at.toArray(), speed: this.flight.speed, look: [this.flight.yaw, this.flight.pitch], ratio: this.ratio, triangles: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls, top: FLIGHT.boost, awake: [...this.seen] }; }
-  place(at: [number, number, number], yaw: number, pitch: number) { this.opening = 0; this.auto = null; const f = this.flight; f.at.set(...at); f.velocity.set(0, 0, 0); f.yaw = yaw; f.pitch = pitch; f.look.setFromEuler(this.e.set(pitch, yaw, 0)); this.gaze.copy(f.look); this.eye.set(1e9, 0, 0); this.pipe.taa.cut(); }
+  /** Where a place is now. The Needle goes where you leave it. */
+  private where(id: PlaceId, out: THREE.Vector3) { const s = id === "needle" ? this.sites.get(id) : null; return s ? out.copy(s.root.position) : out.set(...PLACES[id].at); }
 
-  dispose() { this.dead = true; this.stop.abort(); cancelAnimationFrame(this.frame); if (document.pointerLockElement === this.canvas) document.exitPointerLock(); this.flyer?.jets?.dispose(); this.pipe?.dispose(); this.renderer.dispose(); }
+  // ---- the Needle: climb in, fly it, step out anywhere ----
+  private ride: { t: number; from: THREE.Vector3; turn: THREE.Quaternion } | null = null; private piloting = false; private flown = false; private hull = new THREE.Quaternion(); private engines: Thrusters | null = null; private offered: string | null = null; private static BACK = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
+  /** Made at the start, like every lamp: one more light in the scene rebuilds every material, which froze the picture for half a second. */
+  private makeEngines() { const n = this.sites.get("needle"); if (!n) return; const on = ["NZ_l", "NZ_r"].map((k) => n.points.get(k)).filter((o) => o !== undefined); this.engines = new Thrusters(on.map((o) => ({ on: o, at: new THREE.Vector3(), dir: new THREE.Vector3(0, -1, 0), size: 0.42, length: 7 })), 900); this.scene.add(this.engines.group); }
+  private offer(act: string | null) { if (act !== this.offered) { this.offered = act; this.tell.act(act); } }
+  /** The F key, or its button on a phone. */
+  use() {
+    const n = this.sites.get("needle"); if (!n || this.ride || this.opening > 0.12) return; const f = this.flight; if (this.piloting) { this.leave(n); return; } if (f.at.distanceTo(n.root.position) > REACH) return;
+    this.auto = null; this.ride = { t: 0, from: f.at.clone(), turn: f.look.clone() }; f.solids = f.solids.filter((s) => !n.solids.includes(s)); f.velocity.set(0, 0, 0);
+  }
+  /** He drifts over the rim and down into the seat, turning to face forward. */
+  private climb(dt: number) {
+    const r = this.ride!, n = this.sites.get("needle")!, f = this.flight, seat = n.point("SEAT", new THREE.Vector3()), up = new THREE.Vector3(0, 1, 0).applyQuaternion(n.root.quaternion); r.t = Math.min(1, r.t + dt / (this.calm ? 0.4 : 2.2)); const k = ease(r.t);
+    f.at.lerpVectors(r.from, seat, k).addScaledVector(up, Math.sin(Math.PI * Math.min(1, k * 1.02)) * 2.4 * (1 - k * 0.4)); this.hull.copy(n.root.quaternion).multiply(World.BACK); f.look.copy(r.turn).slerp(this.hull, k); this.e.setFromQuaternion(f.look); f.yaw = this.e.y; f.pitch = this.e.x; this.flyer.seated = k > 0.6;
+    if (r.t >= 1) { this.ride = null; this.piloting = this.flown = true; f.at.copy(n.root.position); f.craft = SHIP; f.roll = 0; this.pipe.taa.carry = n.root; this.pipe.taa.radius = 11; this.pipe.taa.cut(); }
+  }
+  /** While you fly it: the ship follows the flight and he sits in it. */
+  private sail(dt: number, boost: boolean) {
+    const n = this.sites.get("needle"); if (!n || !this.engines) return; const f = this.flight;
+    if (this.piloting) {
+      const turn = this.q.copy(f.look).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), this.calm ? 0 : f.roll * 1.3 + clamp(this.turning.x * 0.35, -0.6, 0.6))); this.hull.slerp(turn, 1 - Math.exp(-dt * 4.5)); n.root.position.copy(f.at); n.root.quaternion.copy(this.hull).multiply(World.BACK); n.moved(); this.wakes.get("needle")!.from.value.copy(f.at);
+      const g = this.flyer.group; g.quaternion.copy(this.hull); n.point("SEAT", g.position).add(this.v.set(0, 0.2, 0).applyQuaternion(this.hull)); g.updateMatrixWorld(true);
+    }
+    // After the ship has moved, or the flames would hang where the engines were a frame ago.
+    this.engines.power.fill(this.piloting ? (this.steer.z > 0 ? (boost ? 1 : 0.62) : 0.06) : 0); this.engines.update(dt, this.time, f.velocity);
+  }
+  private leave(n: Site) {
+    const f = this.flight; this.piloting = false; this.flyer.seated = false; f.craft = SUIT; f.at.copy(n.point("SEAT", this.w)).add(this.v.set(0, 3.6, 0).applyQuaternion(this.hull)); f.velocity.multiplyScalar(0.1); n.moved(); f.solids.push(...n.solids); this.pipe.taa.carry = this.flyer.group; this.pipe.taa.radius = 1.7; this.pipe.taa.cut();
+  }
+  /** Puts the Needle back where it was found. */
+  private park() { const n = this.sites.get("needle"); if (!n) return; if (this.ride) { this.ride = null; this.flight.solids.push(...n.solids); this.flyer.seated = false; } if (this.piloting) this.leave(n); if (this.flown) { this.flown = false; setPlace(n.root, "needle"); n.moved(); } }
+
+  /** For tests and tuning: where the flyer is, and how the world is doing. */
+  get state() { return { piloting: this.piloting, at: this.flight.at.toArray(), speed: this.flight.speed, look: [this.flight.yaw, this.flight.pitch], ratio: this.ratio, triangles: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls, top: FLIGHT.boost, awake: [...this.seen] }; }
+  place(at: [number, number, number], yaw: number, pitch: number) { this.opening = 0; this.auto = null; this.park(); const f = this.flight; f.at.set(...at); f.velocity.set(0, 0, 0); f.yaw = yaw; f.pitch = pitch; f.look.setFromEuler(this.e.set(pitch, yaw, 0)); this.gaze.copy(f.look); this.eye.set(1e9, 0, 0); this.pipe.taa.cut(); }
+
+  dispose() { this.dead = true; this.stop.abort(); cancelAnimationFrame(this.frame); if (document.pointerLockElement === this.canvas) document.exitPointerLock(); this.flyer?.jets?.dispose(); this.engines?.dispose(); this.pipe?.dispose(); this.renderer.dispose(); }
 }

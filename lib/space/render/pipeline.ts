@@ -21,6 +21,8 @@ export class Pipeline {
     this.bloom = new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1, luminanceSmoothing: 0.3, intensity: 0.7, radius: 0.72 }); const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false }); grain.blendMode.opacity.value = 0.05;
     this.composer.addPass(new EffectPass(eye, this.split)); this.composer.addPass(new EffectPass(eye, this.bloom, new ToneMappingEffect({ mode: ToneMappingMode.AGX }), new VignetteEffect({ darkness: 0.5, offset: 0.3 }), grain));
   }
+  /** Draws once with every pass on, so none is built in the middle of flying. */
+  warm() { this.haze.enabled = true; this.taa.begin(); this.composer.render(0.016); this.taa.cut(); }
   render(dt: number) { this.haze.aim(); this.taa.begin(); this.composer.render(dt); }
   dispose() { this.composer.dispose(); }
 }

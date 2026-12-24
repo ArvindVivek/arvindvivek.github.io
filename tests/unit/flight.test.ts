@@ -16,7 +16,7 @@ describe("flight", () => {
     for (let i = 0; i < 200; i++) { f.step(0.05, steer({ z: 1, boost: true })); expect(f.at.clone().sub(middle).applyQuaternion(turn.clone().invert()).z).toBeGreaterThan(0); }
   });
   it("slows down near a surface and is pushed out of a sphere", () => {
-    const f = new Flight([{ kind: "sphere", at: new Vector3(0, 0, -30), radius: 10 }]); fly(f, 6, { z: 1 }); expect(f.at.distanceTo(new Vector3(0, 0, -30))).toBeGreaterThanOrEqual(10 + FLIGHT.radius - 1e-6); expect(f.limit(true)).toBe(FLIGHT.slowest);
+    const f = new Flight([{ kind: "sphere", at: new Vector3(0, 0, -30), radius: 10 }]); fly(f, 6, { z: 1 }); expect(f.at.distanceTo(new Vector3(0, 0, -30))).toBeGreaterThanOrEqual(10 + FLIGHT.radius - 1e-6); expect(f.limit(false)).toBe(FLIGHT.slowest); expect(f.limit(true)).toBe(FLIGHT.hurry);
   });
   it("gives the same path at 30 and 120 frames a second", () => { const a = new Flight(), b = new Flight(); fly(a, 3, { z: 1 }, 30); fly(b, 3, { z: 1 }, 120); expect(a.at.distanceTo(b.at)).toBeLessThan(1.5); });
 });

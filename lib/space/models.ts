@@ -23,7 +23,7 @@ export class Site {
 
   /** Adds a file's contents. `limits` are the distances in meters at which a part steps down a level. */
   add(scene: THREE.Object3D, limits: number[], shadows = true) {
-    this.root.add(scene); this.root.updateMatrixWorld(true);
+    this.root.add(scene); this.root.updateMatrixWorld(true); if (!this.lods.size) this.first.copy(this.root.matrixWorld);
     scene.traverse((o) => {
       if (o instanceof THREE.Mesh) {
         const slot = (o.material as THREE.Material).name; o.material = this.materials.get(this.id, slot, this.wake); o.castShadow = shadows && !["glass", "film", "water", "lampgold", "lampice", "void"].includes(slot); o.receiveShadow = true;
@@ -56,6 +56,14 @@ export class Site {
       let show = -1; for (let i = want; i < 4 && show < 0; i++) if (l.levels[i]) show = i; for (let i = want; i >= 0 && show < 0; i--) if (l.levels[i]) show = i; l.levels.forEach((o, i) => { o.visible = i === show; });
     }
   }
+  /** After the whole place has moved: brings along what was worked out in world space. */
+  private home: { root: THREE.Matrix4; middles: Map<Lod, THREE.Vector3>; solids: THREE.Matrix4[] } | null = null;
+  moved() {
+    const inv = this.first.clone().invert(); this.home ??= { root: inv, middles: new Map([...this.lods.values()].map((l) => [l, l.middle.clone().applyMatrix4(inv)])), solids: this.solids.map((s) => (s.kind === "box" ? inv.clone().multiply(s.matrix) : new THREE.Matrix4().setPosition(s.at.clone().applyMatrix4(inv)))) };
+    this.root.updateMatrixWorld(true); const m = this.root.matrixWorld; for (const [l, at] of this.home.middles) l.middle.copy(at).applyMatrix4(m);
+    this.solids.forEach((s, i) => { if (s.kind === "box") { s.matrix.multiplyMatrices(m, this.home!.solids[i]); s.inverse.copy(s.matrix).invert(); } else s.at.setFromMatrixPosition(this.home!.solids[i]).applyMatrix4(m); });
+  }
+  private first = new THREE.Matrix4();
   reflect(env: THREE.Texture, strength: number) { this.materials.reflect(this.id, env, strength); }
   open(name: string, amount: number) { const p = this.pivots.get(name); if (p) p.to = amount; }
   move(dt: number) { for (const p of this.pivots.values()) { if (p.now === p.to) continue; const s = dt / p.time; p.now = p.to > p.now ? Math.min(p.to, p.now + s) : Math.max(p.to, p.now - s); const k = p.now * p.now * (3 - 2 * p.now); if (p.slides) p.o.position.copy(p.rest).add(this.v.copy(p.axis).applyQuaternion(p.turn).multiplyScalar(p.open * k)); else p.o.quaternion.copy(p.turn).multiply(this.q.setFromAxisAngle(p.axis, THREE.MathUtils.degToRad(p.open * k))); } }

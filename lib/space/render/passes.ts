@@ -63,7 +63,7 @@ export class TaaPass extends Pass {
   private now = new THREE.Matrix4(); private before = new THREE.Matrix4(); private was = new THREE.Matrix4(); private blend: THREE.ShaderMaterial; private copy: THREE.ShaderMaterial;
   private u = { map: { value: null as THREE.Texture | null }, past: { value: null as THREE.Texture | null }, depth: { value: null as THREE.Texture | null }, size: { value: new THREE.Vector2() }, inv: { value: new THREE.Matrix4() }, last: { value: new THREE.Matrix4() }, move: { value: new THREE.Matrix4() }, body: { value: new THREE.Vector4(0, 0, 0, 0) }, keep: { value: 0 }, jitter: { value: new THREE.Vector2() } };
 
-  constructor(private eye: THREE.PerspectiveCamera, private carry: THREE.Object3D, private radius: number) {
+  constructor(private eye: THREE.PerspectiveCamera, public carry: THREE.Object3D, public radius: number) {
     super("Taa"); this.needsDepthTexture = true;
     this.blend = shader(this.u, /* glsl */ `uniform sampler2D map, past, depth; uniform vec2 size, jitter; uniform mat4 inv, last, move; uniform vec4 body; uniform float keep; varying vec2 vUv;
       vec3 squash(vec3 c) { return c / (1. + max(c.r, max(c.g, c.b))); } vec3 open(vec3 c) { return c / max(1. - max(c.r, max(c.g, c.b)), 1e-3); }
