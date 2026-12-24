@@ -64,9 +64,20 @@ Silhouette: a long shell riding on a deep blade of a keel, a forked prow, and a 
 - **Fins** z -165 to -95: two rows of seven, one row each side of the trench, 2.2 thick, 28 long, 34 tall, raked back 20. One is snapped at half height and drifts beside its stump.
 - **Trench** x -8 to +8, floor y = +9, open at the top, z -170 to -4, cut clean through the shell's aft end. Ledges every 4 m, five bridges, walls dense with T3, floor quiet with one light line. The aft end is open between the fins.
 - **Hangar** mouth on the -X flank, z -2 to +46, y +7 to +23 (48 x 16 m), 46 m deep. Ribbed ceiling, two gantries, launch cradles (one empty: the Needle's), polished dark deck. A 14 x 14 m portal in its aft wall leads into the trench.
-- **Wound** on the -X flank, z +60 to +90, 30 x 18 m: plates peeled outward, bare ribs every 3 m, 60 drifting shards.
+- **Wound** on the -X flank, z +60 to +90, 30 x 18 m: plates peeled outward, bent ribs, 60 drifting shards. It opens into the core (3.1b).
 - **Surprise.** Come within 140 m of the mouth: one lamp, a beat, then gold runs outward from the hangar at 60 m/s along every trim light and window. In the trench the lines run ahead of you toward the Gate. It stays awake. Shows: displaced plates, trim sheet, instanced kit, PCSS (fin shadows softening across the trench), GTAO, volumetric spots in the hangar, wet-look deck by hangar probe.
 - Budget: 7 sections of 60 m: LOD0 30k each, LOD1 8k each; whole-ship LOD2 10k; hangar 24k; kit 30 parts, 7k in total, 4,000 placements. Slots hull, mech, trim, lamps, void. Far: sections switch at 140 m, whole-ship LOD2 past 700 m. Kit parts are drawn while size / distance > 1/400, so the first frame still has real detail.
+### 3.1b Inside the Leviathan
+Made by `inside.py` into `leviathan-in.glb` and `leviathan-in.json`, in the ship's own space. Everything drawn is solid. One way through, at least 3 m free, and two ways out: the hangar door and the wound.
+- **Door 1** in the hangar's front wall, z +46, x -14.5 to -9.5, y 7 to 12. **Hall** behind it to z +60: frames, pipes, a ceiling panel that came down.
+- **Core** z +60 to +96, wall to wall about 45 m, 18 m tall. A dead reactor (x 0, z 78): glass column with one ember, twelve vanes, three rings stopped at odd angles, a pit, two catwalks broken off toward the wound. The wound (oval, z 75, y 16.5, 30 x 17 m) opens into it; the ribs between z 67 and 83 are gone, so you can fly in and out.
+- **Door 2** z +96, x -2.5 to 2.5. **Crew passage** to z +118: bunks, lockers.
+- **Bridge** z +118 to +150: captain's seat, chart table in a sunken middle, desks, a window 12.8 x 7.6 m that looks out between the tines through the half-open lens.
+- **Light.** Three lamps a room (`LT_hall`, `LT_core`, `LT_crew`, `LT_bridge` 1 to 3), one cold lamp each in hall, core and bridge; the rest is dark on purpose.
+- **Loose things** `f00` to `f11`: crate, small crate, canister, wrench, drill, seat cushion, tablet, cut pipe, bent plate, empty helmet, cable coil, valve wheel; 74 copies, group `loose`.
+- **Checks.** `inside.py -- leaks show=9` looks from inside every room, then from outside with the rooms in place, and prints the free space along the way through. Run it after any change to the shell. Build order: `leviathan.py`, then `inside.py`.
+- Budget: rooms 30k each, all 125k, 2.2 MB. The rooms must stay drawn as far out as the ship's near model, or the wound shows an empty shell.
+
 ### 3.2 Needle (interceptor, the closest look at our craft)
 Two knife-thin booms 19 m long (1.1 wide, 1.6 high at the thickest, z -9.5 to +9.5) hold a teardrop pod 6.5 m long and 1.9 wide between them, z -3 to +3.5. An arched tail plane joins the booms at z = -7 (span 9, chord 2.4, swept forward 12). Slit engine nozzles 1.2 x 0.5 m at the boom ends. Radiator blades fold out of each boom, four a side. Pod inside width 1.5 m so the astronaut's helmet fits. T2: control surfaces, intake lips, access panels with 6 mm gaps. T3: hinges, latches, probes, vent rows.
 Look: black clear-coated paint, bone leading edges, one 4 cm gold line down each boom.

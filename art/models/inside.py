@@ -30,7 +30,7 @@ class Rooms(Ship):
         """The room side of the shell: `q` runs from the crown down the flank, and on the last tenth slants in to the edge of the floor."""
         mid = lambda a: np.stack([np.zeros_like(a), np.full_like(a, 11.), a], -1); base = Skin(lambda z, q: shell(z, q, side, .02), mid)
         def f(z, q):
-            z, q = np.broadcast_arrays(np.asarray(z, dtype=float), np.asarray(q, dtype=float)); p, n = base.at(z, np.clip(q / .9, 0, 1) * .9); k = np.clip((q - .9) / .1, 0, 1)[..., None]; return (p - n * d) * (1 - k) + np.stack([side * (.8 * half(z) - 1.7 - 1.6 * np.clip((z - 100) / 15, 0, 1)), np.full_like(z, FLOOR), z], -1) * k
+            z, q = np.broadcast_arrays(np.asarray(z, dtype=float), np.asarray(q, dtype=float)); p, n = base.at(z, np.clip(q / .9, 0, 1) * .9); k = np.clip((q - .9) / .1, 0, 1)[..., None]; return (p - n * d) * (1 - k) + np.stack([side * (.8 * half(z) - 1.7 - .5 - 1.1 * np.clip((z - 100) / 15, 0, 1)), np.full_like(z, FLOOR), z], -1) * k
         return Lining(f, mid)
     def beam(s, m, P, N, T, prof, slot, ends=False, wear=.0):
         """A profile drawn along a path: `prof` is a closed outline of (toward the room, along T), counterclockwise."""
@@ -314,7 +314,7 @@ def crew(s):
                     x1 = q * 4.75; inner(s, m, q * w, x1, lo, hi, u, v, q, "hull"); s.slab(m, A(q * 2.72, lo, u + .08), A(q * 4.7, lo + .2, v - .08), .06, "hull", "+y", tone=.75); head = u + .12 if D.rand() < .5 else v - .72; s.slab(m, A(q * 2.95, lo + .2, head), A(q * 4.4, lo + .34, head + .6), .06, "hull", "+y", tone=.95)
                     if D.rand() < .75:   # a blanket, left as it was thrown off
                         g = np.linspace(0, 1, 7); X_, Z_ = np.meshgrid(g, g, indexing="ij"); f = D.uniform(0, 6, 4); zz = u + .5 + (v - u - 1.4) * Z_ + .15 * np.sin(5 * X_ + f[0]); H = lo + .24 + .12 * np.abs(np.sin(4 * X_ + 6 * Z_ + f[1])) + .16 * np.clip(np.sin(3 * Z_ + f[2]), 0, 1) * X_; pts = np.stack([q * (2.85 + 1.7 * X_), H, zz], -1).reshape(-1, 3); k = np.arange(49).reshape(7, 7); F = np.stack([k[:-1, :-1], k[1:, :-1], k[1:, 1:], k[:-1, 1:]], -1).reshape(-1, 4); s.new(m, .1 + .3 * D.rand())
-                        for f_ in F: e = pts[f_]; nn = unit(np.cross(e[1] - e[0], e[3] - e[0])); nn = nn * np.sign(nn[1]); m.quad(e, "mech", n=nn); m.quad(e - UP * .012, "mech", n=-nn)
+                        for f_ in F: e = pts[f_]; nn = unit(np.cross(e[1] - e[0], e[3] - e[0])); g = 1 if nn[1] > 0 else -1; [m.add(e - UP * h, nn * g * w_, None, [(0, 1, 2)[::g * w_], (0, 2, 3)[::g * w_]], "mech") for h, w_ in ((0, 1), (.012, -1))]
                     s.trimq(m, A(x1 - q * .012, hi - .30, u + .3), A(x1 - q * .012, hi - .30, u + 1.5), A(x1 - q * .012, hi - .18, u + 1.5), A(x1 - q * .012, hi - .18, u + .3), "light", n) if D.rand() < .6 else None; s.slab(m, A(x1, lo + .75, c + .1), A(x1 - q * .28, lo + .82, v - .15), .015, "hull", away); [s.slab(m, A(x1 - q * .02, lo + .82, z), A(x1 - q * .2, lo + .82 + h, z + .14), .01, "mech", "+y") for z, h in zip(np.arange(c + .2, v - .4, .24), D.uniform(.1, .34, 9))]
                     if D.rand() < .6:   # a curtain on its rail, half drawn
                         e = np.arange(0, D.uniform(.8, 2.0), .13); z = (u + e) if D.rand() < .5 else (v - e); x = q * (w + .10) + .05 * (-1) ** np.arange(len(e)); s.new(m, .5)
@@ -465,17 +465,7 @@ DRIFT = {  # where they float: box, how many, and which (more of what belongs th
 
 def scatter(s, objs, around_):
     """About 70 copies in the free air of the rooms: a good hand's width from walls, from kit parts and from each other."""
-    from mathutils.bvhtree import BVHTree
-    size = [max(v.co.length for v in o.data.vertices) for o in objs]; kits = K_.make(False); parts = {o.name.split("_")[0]: (np.array([v.co[:] for v in o.data.vertices]), [tuple(p.vertices) for p in o.data.polygons]) for o in kits}; vs, fs, c = [], [], 0
-    for o in around_: M = np.array(o.matrix_world); v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get("co", v); v = v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; vs.append(v); fs += [tuple(c + i for i in p.vertices) for p in o.data.polygons]; c += len(v)
-    old = json.load(open(os.path.join(OUT, "leviathan.json")))["sets"]
-    for node, k in [(x["node"], x["m"]) for x in old] + [(n, v) for (n, _), v in s.kit.sets.items()]:
-        for i in range(0, len(k), 10):
-            x, y, z = k[i:i + 3]
-            if not (-32 < x < 28 and 4 < y < 27 and -3 < z < 152) or node not in parts: continue
-            T = Placements.TURN.inverted() @ Matrix.LocRotScale(V((x, y, z)), Quaternion((k[i + 6], *k[i + 3:i + 6])), V(k[i + 7:i + 10])) @ Placements.TURN; T = np.array(T); v, f = parts[node]; vs.append(v @ T[:3, :3].T + T[:3, 3]); fs += [tuple(c + j for j in q) for q in f]; c += len(v)
-    [bpy.data.objects.remove(o, do_unlink=True) for o in kits]
-    tree = BVHTree.FromPolygons(np.concatenate(vs).tolist(), fs); D, put, axes = np.random.RandomState(909), [], [V(a) for a in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    size = [max(v.co.length for v in o.data.vertices) for o in objs]; tree = everything(s, around_); D, put, axes = np.random.RandomState(909), [], [V(a) for a in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
     for room, (lo, hi, count, kinds) in DRIFT.items():
         n = tries = 0
         while n < count and tries < 4000:
@@ -483,6 +473,21 @@ def scatter(s, objs, around_):
             if near[3] < r_ + .15 or any(np.linalg.norm(p - a) < r_ + b + .25 for a, b in put) or any((h := tree.ray_cast(e, a))[0] is None and room != "core" and room != "hangar" or h[0] is not None and h[1].dot(a) > 1e-4 for a in axes) or room == "core" and torn(p) < 1.2 and p[0] < -20: continue
             s.kit.place(f"f{k:02d}", "loose", Matrix.LocRotScale(e, q, V((big,) * 3))); put.append((p, r_)); n += 1
         print("loose", room, n)
+
+
+def everything(s, around_):
+    """A search tree over all that is solid near the rooms, kit parts included."""
+    from mathutils.bvhtree import BVHTree
+    kits = K_.make(False); parts = {o.name.split("_")[0]: (np.array([v.co[:] for v in o.data.vertices]), [tuple(p.vertices) for p in o.data.polygons]) for o in kits}; vs, fs, c = [], [], 0
+    for o in around_: M = np.array(o.matrix_world); v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get("co", v); v = v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; vs.append(v); fs += [tuple(c + i for i in p.vertices) for p in o.data.polygons]; c += len(v)
+    old = json.load(open(os.path.join(OUT, "leviathan.json")))["sets"]
+    for node, k in [(x["node"], x["m"]) for x in old] + [(n, v) for (n, _), v in s.kit.sets.items()]:
+        for i in range(0, len(k), 10):
+            x, y, z = k[i:i + 3]
+            if not (-32 < x < 28 and 4 < y < 27 and -3 < z < 152) or node.split("_")[0] not in parts: continue
+            T = Placements.TURN.inverted() @ Matrix.LocRotScale(V((x, y, z)), Quaternion((k[i + 6], *k[i + 3:i + 6])), V(k[i + 7:i + 10])) @ Placements.TURN; T = np.array(T); v, f = parts[node.split("_")[0]]; vs.append(v @ T[:3, :3].T + T[:3, 3]); fs += [tuple(c + j for j in q) for q in f]; c += len(v)
+    [bpy.data.objects.remove(o, do_unlink=True) for o in kits]
+    return BVHTree.FromPolygons(np.concatenate(vs).tolist(), fs)
 
 
 # ---------- all together
@@ -523,13 +528,15 @@ def look(objs, show, n=40000):
     return worst
 
 
-def free(objs):
+def free(objs, s):
     """How much room the flyer has: the least clearance along the way through, and parts of the ship itself that stick into the rooms."""
     from mathutils.bvhtree import BVHTree
     way = [A(*p) for p in ((-12, 9.5, 40), (-12, 9.5, 62.5), (-16.4, 9.8, 70), (-16.4, 9.8, 84), (-9, 10.6, 90.6), (-3, 10.3, 91.8), (0, 9.7, 93.4), (0, 9.4, 97), (0, 9.2, 119.5), (5, 9.6, 123.4), (4.0, 9.8, 129), (4.4, 9.2, 135.6), (0, 9.6, 146))]; out = [A(-8, 10, 64), A(-17, 14, 74), A(-38, 16.5, 75)]; trees = []
     for o in objs: M = np.array(o.matrix_world); v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get("co", v); v = v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; trees.append((o.name, BVHTree.FromPolygons(v.tolist(), [tuple(p.vertices) for p in o.data.polygons]), v))
     for path in (way, out):
         for a, b in zip(path[:-1], path[1:]): d, who, at = min(((h[3], n, tuple(p)) for t in np.linspace(0, 1, 24) for p in [a + (b - a) * t] for n, tree, _ in trees if not n.startswith("door") for h in [tree.find_nearest(V(B(p)))] if h[0] is not None)); print(f"free {a.round(1).tolist()} to {b.round(1).tolist()}: {d:.2f} m, nearest {who} at {np.round(at, 1).tolist()}")
+    whole = everything(s, [o for o in objs if not o.name.startswith("door")])
+    for path in (way, out): print("free with kit parts:", [round(min(whole.find_nearest(V(B(a + (b - a) * t)))[3] for t in np.linspace(0, 1, 40)), 2) for a, b in zip(path[:-1], path[1:])])
     f = Rooms().lining(1).f
     for n, _, v in trees:
         if n.split("_")[0] not in ("s0", "s1", "s2", "s3", "hangar"): continue
@@ -550,12 +557,15 @@ if __name__ == "__main__":
     for name, at, d, extra in s.lamps: ex.append(empty(f"LT_{name}", B(at), V(B(d)).to_track_quat("-Z", "Y"), **extra))
     ex += [empty("TR_hall", B((-12, 9.5, 53)), scale=8.5), empty("TR_core", B((0, 14, 78)), scale=27), empty("VL_core", B((0, 13.5, 78)), scale=(24, 18, 11.5), density=.02), empty("TR_bridge", B((0, 12, 134)), scale=20), empty("VL_bridge", B((0, 12.5, 134)), scale=(17, 15.5, 7.5), density=.02)]
     small = things(); scatter(s, small, ship_ + list(objs.values())); print("things", [tris(o) for o in small]); [setattr(o, "hide_render", True) for o in small]
+    print("lamps", [(n, np.round(a, 1).tolist(), e["kind"], e["power"]) for n, a, _, e in s.lamps])
     print("rooms", {k: tris(o) for k, o in objs.items()}, sum(tris(o) for o in objs.values())); s.kit.save("leviathan-in")
-    if "leaks" in ARGS: still = [o for k, o in objs.items()]; look(ship_ + still, show); L.leaks(ship_ + still, "ship with rooms", show=show); free(ship_ + still); sys.exit()
+    if "leaks" in ARGS: still = [o for k, o in objs.items()]; look(ship_ + still, show); L.leaks(ship_ + still, "ship with rooms", show=show); free(ship_ + still, s); sys.exit()
     if "fast" not in ARGS: every = list(objs.values()); [shade([o], 6, 48, [p for p in every if p is not o] + ship_) for o in every]; [shade([o], .5, 48) for o in small]
     export("leviathan-in", list(objs.values()) + small + ex)
     if "preview" in ARGS:
         kits = K_.make(False); [setattr(o, "hide_render", True) for o in kits]; pick = next((a[6:].split(",") for a in ARGS if a.startswith("views=")), ["core"]); old = json.load(open(os.path.join(OUT, "leviathan.json"))); [s.kit.sets.setdefault((x["node"], "old" + x["group"]), x["m"]) for x in old["sets"]]
+        for (n, g), v in list(s.kit.sets.items()):
+            if g == "loose": s.kit.sets[(n + "_LOD0", g)] = s.kit.sets.pop((n, g))
         for name, at, d, e in s.lamps: l = bpy.data.lights.new("in", "SPOT" if e["kind"] == "spot" else "POINT"); l.energy = e["power"] * 11; l.color = (1, .62, .25) if e["color"] == "#FFB84A" else (.5, .7, 1); l.shadow_soft_size = .2; o = bpy.data.objects.new("in", l); bpy.context.collection.objects.link(o); o.location = B(at); o.rotation_euler = V(B(d)).to_track_quat("-Z", "Y").to_euler(); setattr(l, "spot_size", math.radians(e["angle"])) if e["kind"] == "spot" else None
         if "open" in ARGS: [setattr(o, "location", o.location + V(((1 if k[-1] == "r" else -1) * 2.48, 0, 0))) for k, o in objs.items() if k.startswith("door")]
         preview("in", [(B(e), B(t), f) for e, t, f in (VIEWS[k] for k in pick)], size=(1200, 700), samples=40, sun=B(spawn_view()[1]), placements=s.kit, kit=kits + small, exposure=next((float(a[4:]) for a in ARGS if a.startswith("exp=")), .6)); [print(f"in-{i}.png is {k}") for i, k in enumerate(pick)]
