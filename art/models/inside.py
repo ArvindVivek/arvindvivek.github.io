@@ -506,6 +506,9 @@ def build(s):
     hall(s); nave(s); reactor(s); crew(s); bridge(s)
 
 
+WAYS = [V(w) for w in unit(np.random.RandomState(1).normal(size=(60, 3)))]
+
+
 def look(objs, show, n=40000):
     """The leak check of leviathan.py from inside the rooms: backs of faces, and sky seen anywhere but through the wound or the bridge's window."""
     from mathutils.bvhtree import BVHTree
@@ -519,7 +522,9 @@ def look(objs, show, n=40000):
             if shut >= (2 if (p - near[0]).dot(near[1]) < 0 else 4): continue
             count += 1; at, nor, f, _ = tree.ray_cast(p, g); bad = None
             if at is None: bad = None if any(k(e, d) for k in OUTS.values()) else "SKY"; sky += bad is not None; at = p + g * 12
-            elif nor.dot(g) > 1e-4 and not clear_(own[f]) and not L.thin(tree, at, g): back += 1; bad = own[f]
+            elif nor.dot(g) > 1e-4 and not clear_(own[f]) and not L.thin(tree, at, g):
+                if np.mean([(h := tree.ray_cast(p, w))[0] is not None and h[1].dot(w) > 0 for w in WAYS]) > .3: count -= 1; continue   # the eye is inside a stand or a ring, which the six looks above can miss: real eyes see under 6% backs, these 38% and more
+                back += 1; bad = own[f]
             if bad and show:
                 if bad != "SKY": o = bpy.data.objects[bad[0]]; tr = K_.TRACE.get(bad[0]); q = o.data.polygons[bad[1]]; bad = f"{bad[0]} {tr[1][tr[0][q.vertices[0]]] if tr else ''} {o.data.materials[q.material_index].name}"
                 names.setdefault(bad, []).append((at.x, at.z, -at.y))

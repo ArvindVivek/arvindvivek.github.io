@@ -200,7 +200,7 @@ def k09(m):  # stepped generator
     m.part().box((0, 0, 0), (2.4, 3.2, .7), .07); m.part().box((-.15, .25, .7), (1.8, 2.2, .55), .07, top=(.86, .94)); m.part().box((-.2, .5, 1.25), (1.1, 1.2, .3), .05)
     m.part(); [m.box((1.02, -1.0 + i * .42, .7), (.22, .2, .36)) for i in range(4)]; m.part().tube([(-.9, -1.3, .6), (-.9, -1.3, 1.15), (-.7, -.7, 1.15)], .11, 6); m.tube([(.3, -1.3, .6), (.3, -1.3, 1.0), (.2, -.7, 1.0)], .08, 6)
 def k10(m):  # lying tank
-    e = .62; m.part().lathe([(.12, -1.7), (.42, -1.62), (e, -1.35), (e, 1.35), (.42, 1.62), (.12, 1.7)], 10, RY, (0, 0, .78), soft=True)
+    e = .62; m.part().lathe([(.01, -1.7), (.42, -1.62), (e, -1.35), (e, 1.35), (.42, 1.62), (.01, 1.7)], 10, RY, (0, 0, .78), soft=True)
     m.part(); [m.lathe([(e, y - .10), (e + .06, y - .03), (e + .06, y + .03), (e, y + .10)], 10, RY, (0, 0, .78), wear=.4, soft=True) for y in (-.95, .95)]; [m.box((0, y, 0), (1.05, .2, .5), .03, top=(.75, 1)) for y in (-.95, .95)]; m.part().tube([(0, 1.65, .78), (0, 1.95, .78), (0, 1.95, -.05)], .10, 6)
 def k11(m):  # three standing bottles
     for i, (y, h) in enumerate(((-.72, 1.5), (0, 1.85), (.72, 1.3))): m.part().cyl((0, y, 0), .32, h, 8, .10)
@@ -217,8 +217,9 @@ def k15(m):  # truss, 6 m
     c = [(-.42, .12), (.42, .12), (.42, .92), (-.42, .92)]; m.part(); [m.tube([(x, -3, z), (x, 3, z)], .062, 4, flat=True, up=(1, 0, 0)) for x, z in c]; ys = np.linspace(-3, 3, 6)
     m.part()
     for i in range(5):
-        a, b = ys[i], ys[i + 1]; f = i % 2; [m.tube([(x, a if f else b, .12), (x, b if f else a, .92)], .045, 2) for x in (-.42, .42)]; m.tube([(-.42, a, .92), (.42, b, .92)], .045, 2); m.box((0, a, .06), (.96, .09, .92), 0)
+        a, b = ys[i], ys[i + 1]; f = i % 2; [m.tube([(x, a if f else b, .12), (x, b if f else a, .92)], .045, 2) for x in (-.42, .42)]; m.tube([(-.42, a, .92), (.42, b, .92)], .045, 2); m.box((0, a, .06), (.96, .09, .92), 0, bottom=True)
 def k16(m):  # buttress of three ribs
+    m.seal = True   # a rib stands on edge, so both its sides show
     for y in (-1.0, 0, 1.0): m.part().prism([(-1.3, 0), (1.3, 0), (1.3, .25), (.55, .62), (-.35, 1.25), (-1.3, 1.25)], -.11, .11, .03, R=np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], dtype=float), at=(0, y, 0))
     m.part().box((-.95, 0, .3), (.4, 2.4, .5), .05)
 def k17(m):  # grille
@@ -247,8 +248,8 @@ def k25(m):  # stepped conduit
 def k26(m):  # searchlight head on a yoke
     m.part().cyl((0, 0, 0), .46, .20, 10, .03); [m.part().box((x, 0, .2), (.12, .4, .95), .03) for x in (-.5, .5)]; T = np.array(Matrix.Rotation(math.radians(-65), 3, "X")); m.part().lathe([(.01, -.42), (.26, -.42), (.38, -.18), (.40, .40), (.35, .40), (.30, .22), (.01, .16)], 10, T, (0, 0, .86), wear=.2)
 def k27(m):  # docking clamp
-    m.part().box((0, 0, 0), (2.0, 1.5, .4), .06)
-    for q in (-1, 1): m.part().prism([(0, 0), (.55, 0), (.70, .9), (.42, 1.5), (-.10, 1.5), (.14, .9)] if q > 0 else [(-.55, 0), (0, 0), (-.14, .9), (.10, 1.5), (-.42, 1.5), (-.70, .9)], -.22, .22, .04, R=np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], dtype=float), at=(q * .45, 0, .36)); m.part().tube([(q * .3, .42, .5), (q * .85, .42, 1.2)], .08, 5)
+    m.part().box((0, 0, 0), (2.0, 1.5, .4), .06); m.seal = True   # both sides of a claw show; its outline starts at the inner corner, or the cap folds over itself there
+    for q in (-1, 1): m.part().prism([(.14, .9), (0, 0), (.55, 0), (.70, .9), (.42, 1.5), (-.10, 1.5)] if q > 0 else [(-.14, .9), (.10, 1.5), (-.42, 1.5), (-.70, .9), (-.55, 0), (0, 0)], -.22, .22, .04, R=np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], dtype=float), at=(q * .45, 0, .36)); m.part().tube([(q * .3, .42, .5), (q * .85, .42, 1.2)], .08, 5)
 def k28(m):  # a street of boxes
     for y, w, l, h in ((-2.2, 1.3, 1.1, .5), (-1.05, 1.0, .9, .85), (0, 1.5, .9, .38), (.95, .9, .7, 1.05), (1.95, 1.3, 1.0, .6)): m.part().box(((w - 1.2) * .3, y, 0), (w, l, h), .05)
     m.part().tube([(.42, -2.4, .62), (.42, 2.2, .62)], .07, 5); m.part().box((0, .95, 1.05), (.5, .3, .18), .03)
