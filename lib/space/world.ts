@@ -42,8 +42,10 @@ const NEAREST = 0.4, FURTHEST = 4;
 const INTO: Partial<Record<PlaceId, THREE.Vector3[]>> = { garden: [new THREE.Vector3(0, 4, 38), new THREE.Vector3(0, 4.5, 14)], gate: [new THREE.Vector3(0, 0, -90)] };
 /** Rooms with three lamps of their own. The three real lights go to the one he is in. */
 const ROOMS = ["hangar", "hall", "core", "bridge", "pool"] as const;
-/** The rooms in the Leviathan are not modeled yet. Set this once `leviathan-in.glb` and `leviathan-in.json` are in `public/space`. */
-const INSIDE: boolean = false;
+/** Haze that stands in full sun has to be far thinner than in a dark room, or it hides what is behind it: the dome, and the reactor room behind the breach. */
+const SUNLIT: Record<string, number> = { VL_dome: 0.0006, VL_core: 0.0022 };
+/** From this far, in meters, the breach shows the rooms behind it: a little further than its part of the ship stays in its near shape. */
+const ROOMS_SHOW = 200;
 /** From this size in meters a part of the big ship casts its own shadow. */
 const BIG = 6;
 
@@ -86,7 +88,7 @@ export class World {
     const make = (big: boolean) => new Swarm(kit, data, site.root, this.materials.get("leviathan", "mech", site.wake), this.tier.name === "low" ? 220 : 400, (size) => size >= BIG === big, big); this.kit = make(true); this.bits = make(false); this.flight.solids.push(...this.kit.solids, ...this.bits.solids);
   }
   /** The rest arrives while you are already flying. */
-  private async later() { await this.firm("needle"); await this.bring("leviathan", ["leviathan"], [140, 700]); if (this.dead) return; await this.firm("leviathan"); if (INSIDE) await this.inside(); if (this.dead) return; this.addHaze(); await this.places2(); if (this.dead) return; for (const id of ["relay", "gate", "garden"] as const) { await this.firm(id); if (this.dead) return; } if ( this.tier.name === "low") return; for (const n of ["hull", "mech", "trim"] as const) { await this.optional(this.materials.load(n, "2k")); if (this.dead) return; } }
+  private async later() { await this.firm("needle"); await this.bring("leviathan", ["leviathan"], [140, 700]); if (this.dead) return; await this.firm("leviathan"); await this.inside(); if (this.dead) return; this.addHaze(); await this.places2(); if (this.dead) return; for (const id of ["relay", "gate", "garden"] as const) { await this.firm(id); if (this.dead) return; } if ( this.tier.name === "low") return; for (const n of ["hull", "mech", "trim"] as const) { await this.optional(this.materials.load(n, "2k")); if (this.dead) return; } }
 
   /** From here on he touches what is drawn at a place, to the triangle. */
   private async firm(id: PlaceId) { const s = this.sites.get(id); if (!s) return; const old = new Set(s.solids); await s.harden(); if (this.dead) return; const away = id === "needle" && (this.piloting || this.ride); this.flight.solids = [...this.flight.solids.filter((x) => !old.has(x)), ...(away ? [] : s.solids)]; }
@@ -94,9 +96,9 @@ export class World {
   private async inside() {
     const s = this.sites.get("leviathan"), [rooms, data, kit] = await Promise.all([this.optional(this.loader.scene("leviathan-in")), this.optional(this.loader.sets("leviathan-in")), this.optional(this.loader.scene("kit"))]); if (this.dead || !s || !rooms) return; await this.ready("leviathan", rooms); if (this.dead) return;
     if (data) { const sets = data.sets.filter((x) => x.group === "loose"); this.drifting = new Drifting(rooms, sets, s.root, (slot) => this.materials.get("leviathan", slot, s.wake)); for (const o of [...rooms.children]) if (/^f\d\d_LOD/.test(o.name)) o.removeFromParent(); const fixed = { ...data, sets: data.sets.filter((x) => x.group !== "loose") }; if (kit && fixed.sets.length) { this.stuff = new Swarm(kit, fixed, s.root, this.materials.get("leviathan", "mech", s.wake), this.tier.name === "low" ? 160 : 400, () => true, false); this.flight.solids.push(...this.stuff.solids); } }
-    s.add(rooms, [90], false); await this.firm("leviathan"); if (this.dead || !this.drifting) return; this.scene.add(this.drifting.group); this.flight.solids.push(...this.drifting.solids);
+    s.add(rooms, [140], false); this.rooms = rooms; await this.firm("leviathan"); if (this.dead || !this.drifting) return; this.scene.add(this.drifting.group); this.flight.solids.push(...this.drifting.solids);
   }
-  private stuff: Swarm | null = null;
+  private stuff: Swarm | null = null; private rooms: THREE.Object3D | null = null;
 
   private async places2() {
     const low = this.tier.name === "low", far = await Promise.all(["relay-far", "garden-far", "gate-far"].map((n) => this.optional(this.loader.scene(n)))); if (this.dead) return; const ids = ["relay", "garden", "gate"] as const, limits: Record<string, number[]> = { relay: [70, 350], garden: [200, 1e5], gate: [250, 900] };
@@ -119,7 +121,7 @@ export class World {
   private site(id: PlaceId) { let s = this.sites.get(id); if (!s) { s = new Site(id, this.materials, this.wakes.get(id)!); setPlace(s.root, id); this.sites.set(id, s); this.scene.add(s.root); } return s; }
   private join(s: Site, add: (s: Site) => void) { const n = s.solids.length; add(s); this.flight.solids.push(...s.solids.slice(n)); }
   /** Haze boxes and the lamps that light them. */
-  private addHaze() { const h = this.pipe.haze; h.fogs.length = 0; for (const s of this.sites.values()) for (const [n, o] of s.points) if (n.startsWith("VL_")) { const size = o.getWorldScale(new THREE.Vector3()); h.fogs.push({ box: o.matrixWorld.clone().invert(), density: n === "VL_dome" ? 0.0006 : ((o.userData.density as number | undefined) ?? 0.006), round: n === "VL_dome", /* the dome stands in full sun, so its haze is thin */ at: new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), radius: size.length() }); } }
+  private addHaze() { const h = this.pipe.haze; h.fogs.length = 0; for (const s of this.sites.values()) for (const [n, o] of s.points) if (n.startsWith("VL_")) { const size = o.getWorldScale(new THREE.Vector3()); h.fogs.push({ box: o.matrixWorld.clone().invert(), density: SUNLIT[n] ?? (o.userData.density as number | undefined) ?? 0.006, round: n === "VL_dome", at: new THREE.Vector3().setFromMatrixPosition(o.matrixWorld), radius: size.length() }); } }
   /** Takes a picture all round from inside a place, so its shiny things mirror that place and not open space. */
   private probe(id: PlaceId, point: string, strength: number) {
     const s = this.sites.get(id), o = s?.points.get(point); if (!s || !o || this.tier.name === "low") return; const t = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), c = new THREE.CubeCamera(0.3, 5000, t); c.position.setFromMatrixPosition(o.matrixWorld); s.detail(c.position); this.flyer.group.visible = false; const pool = this.pool?.pool; if (pool) pool.visible = false; this.scene.add(c); c.update(this.renderer, this.scene); c.removeFromParent(); this.flyer.group.visible = true; if (pool) pool.visible = true;
@@ -223,7 +225,7 @@ export class World {
     this.paintSky(this.skyNow + 1); }
   private stir(id: PlaceId, from: THREE.Vector3) { const w = this.wakes.get(id)!; if (w.reach.value < 0) { w.from.value.copy(from); w.reach.value = 0; this.seen.add(id); } }
   private places(dt: number) {
-    const at = this.flight.at, eye = this.camera.position; for (const s of this.sites.values()) { s.detail(eye); s.move(dt); } this.bits?.cull(eye); this.stuff?.cull(eye); if (this.kit) { this.kit.cull(eye); this.kit.mesh.castShadow = eye.distanceTo(this.w.set(...PLACES.leviathan.at)) < PLACES.leviathan.radius + 60; } // from further off their shadows are too small to see and would draw thousands of parts twice more
+    const at = this.flight.at, eye = this.camera.position; for (const s of this.sites.values()) { s.detail(eye); s.move(dt); } this.bits?.cull(eye); if (this.rooms) { const show = this.sites.get("leviathan")!.point("TR_core", this.w).distanceTo(eye) < ROOMS_SHOW; this.rooms.visible = show; if (this.stuff) { this.stuff.mesh.visible = show; if (show) this.stuff.cull(eye); } } if (this.kit) { this.kit.cull(eye); this.kit.mesh.castShadow = eye.distanceTo(this.w.set(...PLACES.leviathan.at)) < PLACES.leviathan.radius + 60; } // from further off their shadows are too small to see and would draw thousands of parts twice more
     this.belt?.update(eye, this.time, dt); this.gate(dt); this.relay(dt); this.garden(dt); this.light(dt);
     const ship = this.sites.get("leviathan"); if (ship?.inside("TR_wake", at)) this.stir("leviathan", ship.point("TR_wake")); if (ship) for (const d of [1, 2]) if (ship.points.has(`TR_door${d}`)) { const open = ship.inside(`TR_door${d}`, at) ? 1 : 0; ship.open(`PV_door${d}l`, open); ship.open(`PV_door${d}r`, open); } const n = this.sites.get("needle"); if (n) { const near = !this.piloting && at.distanceTo(n.root.position) < REACH; this.offer(this.ride ? null : this.piloting ? "leave" : near ? "board" : null); if (near) this.stir("needle", n.root.position); for (const p of ["PV_canopy", "PV_radl", "PV_radr"]) n.open(p, near || this.ride ? 1 : 0); }
     for (const w of this.wakes.values()) if (w.reach.value >= 0 && w.reach.value < 900) w.reach.value += dt * 60;
@@ -303,8 +305,11 @@ export class World {
   private park() { const n = this.sites.get("needle"); if (!n) return; if (this.ride) { this.ride = null; this.flight.solids.push(...n.solids); this.flyer.seated = false; } if (this.piloting) this.leave(n); if (this.flown) { this.flown = false; setPlace(n.root, "needle"); n.moved(); } }
 
   /** For tests and tuning: where the flyer is, and how the world is doing. */
-  get state() { const v = this.flight.at.clone().project(this.camera); return { middle: [v.x, v.y], arm: this.arm, zoom: this.zoom, sky: this.skyNow, tier: this.tier.name, piloting: this.piloting, at: this.flight.at.toArray() as [number, number, number], speed: this.flight.speed, look: [this.flight.yaw, this.flight.pitch], ratio: this.ratio, triangles: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls, top: FLIGHT.boost, awake: [...this.seen], /** meters to the nearest surface */ clear: this.flight.clear, /** whether every place is solid to the triangle yet */ firm: PLACE_IDS.every((id) => id === "hole" || !!this.sites.get(id)?.firm), /** lowest and highest point of the pool */ water: this.pool ? this.pool.range(this.renderer).slice(0, 2) : null }; }
+  get state() { const v = this.flight.at.clone().project(this.camera); return { middle: [v.x, v.y], arm: this.arm, zoom: this.zoom, sky: this.skyNow, tier: this.tier.name, piloting: this.piloting, at: this.flight.at.toArray() as [number, number, number], speed: this.flight.speed, look: [this.flight.yaw, this.flight.pitch], ratio: this.ratio, triangles: this.renderer.info.render.triangles, calls: this.renderer.info.render.calls, top: FLIGHT.boost, awake: [...this.seen], /** meters to the nearest surface */ clear: this.flight.clear, /** where he is in the Leviathan's own space */ ship: this.sites.get("leviathan")?.root.worldToLocal(this.flight.at.clone()).toArray() ?? [0, 0, 0], /** whether every place is solid to the triangle yet */ firm: PLACE_IDS.every((id) => id === "hole" || !!this.sites.get(id)?.firm), /** lowest and highest point of the pool */ water: this.pool ? this.pool.range(this.renderer).slice(0, 2) : null }; }
   place(at: [number, number, number], yaw: number, pitch: number) { this.opening = 0; this.auto = null; this.park(); const f = this.flight; f.at.set(...at); f.velocity.set(0, 0, 0); f.yaw = yaw; f.pitch = pitch; f.look.setFromEuler(this.e.set(pitch, yaw, 0)); this.gaze.copy(f.look); this.eye.set(1e9, 0, 0); this.pipe.taa.cut(); }
+
+  /** For tests: puts him at a point of the Leviathan's own space, looking at another. */
+  inShip(at: [number, number, number], to: [number, number, number]) { const m = this.sites.get("leviathan")!.root.matrixWorld, p = new THREE.Vector3(...at).applyMatrix4(m), d = new THREE.Vector3(...to).applyMatrix4(m).sub(p).normalize(); this.place([p.x, p.y, p.z], Math.atan2(-d.x, -d.z), Math.asin(d.y)); }
 
   dispose() { this.dead = true; this.stop.abort(); cancelAnimationFrame(this.frame); if (document.pointerLockElement === this.canvas) document.exitPointerLock(); this.flyer?.jets?.dispose(); this.engines?.dispose(); this.pool?.dispose(); this.pipe?.dispose(); this.renderer.dispose(); setTimeout(() => { if (!this.canvas.isConnected) this.renderer.forceContextLoss(); }, 0); } // gives back models and textures at once
 }

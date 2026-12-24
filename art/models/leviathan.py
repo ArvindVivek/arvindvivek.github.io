@@ -35,6 +35,35 @@ class Skin:
         q = np.linspace(0, 1, 200); return q[np.abs(s.f(np.full(200, float(a)), q)[:, axis] - value).argmin()]
 
 
+class Lining(Skin):
+    """The same sheet seen from inside: its plates stand toward the middle."""
+    def at(s, a, q): p, n = Skin.at(s, a, q); return p, -n
+
+
+# The wound: an oval on the port flank (middle z and y, half sizes). In `leviathan.glb` it is a real hole into the core room (inside.py).
+HOLE = (75., 16.5, 15., 8.7)
+torn = lambda p: ((np.asarray(p)[..., 2] - HOLE[0]) / HOLE[2]) ** 2 + ((np.asarray(p)[..., 1] - HOLE[1]) / HOLE[3]) ** 2   # under 1 is inside it
+lip = lambda z: MID - low(z) * (1 - .8 ** POWER) ** (1 / POWER)   # height of the shell's lower edge
+
+
+def flank(z, y, d=0.):
+    """A point of the port side at a given height, `d` meters under the skin, and the way out there."""
+    z, y, d = np.broadcast_arrays(np.asarray(z, dtype=float), np.asarray(y, dtype=float), np.asarray(d, dtype=float)); w = half(z); u = y - MID; h = np.where(u > 0, crown(z) - MID, low(z)); k = np.clip(np.abs(u) / h, 0, .999); x = w * (1 - k ** POWER) ** (1 / POWER); n = unit(np.stack([-(x / w) ** (POWER - 1) / w, np.sign(u) * k ** (POWER - 1) / h, np.zeros_like(z)], -1)); return np.stack([-x, y, z], -1) - n * d[..., None], n
+
+
+def edge(seed, wild, n=72):
+    """How far the torn edge lies from the oval, going round: a ragged line that closes."""
+    D = np.random.RandomState(seed); a = np.arange(n) / n * 2 * pi; k = 1 + wild * (sum(D.uniform(-1, 1) * np.sin(f * a + D.uniform(0, 7)) for f in (3, 5, 8)) * .4 + D.uniform(-.6, .6, n)); return a, k
+
+
+def around(m, d, k, z0, z1, top, slot, inward=False, rows=3):
+    """The port side at depth `d` from z0 to z1 and up to height `top`, with the wound left open."""
+    a = np.arange(len(k)) / len(k) * 2 * pi; c, s_ = np.cos(a), np.sin(a); zi, yi = HOLE[0] + HOLE[2] * k * c, HOLE[1] + HOLE[3] * k * s_; f = np.minimum(np.where(c > 0, z1 - HOLE[0], z0 - HOLE[0]) / np.where(c > 0, np.maximum(c, 1e-6), np.minimum(c, -1e-6)), (top - HOLE[1]) / np.maximum(s_, 1e-6)); f = np.minimum(f, (HOLE[1] - 6.) / np.maximum(-s_, 1e-6)); zo, yo = HOLE[0] + f * c, HOLE[1] + f * s_
+    for e in (z0, z1):   # the corners of the frame belong to the ray nearest to them
+        for y in (top, 6.): i = np.hypot(zo - e, yo - y).argmin(); zo[i], yo[i] = e, y
+    q = np.linspace(0, 1, rows + 1)[:, None]; Z, Y = zi * (1 - q) + zo * q, yi * (1 - q) + yo * q; Y = np.clip(Y, lip(Z) + .02, crown(Z) - .05); p, n = flank(Z, Y, d); g = np.arange(p[..., 0].size).reshape(Z.shape); h = np.roll(g, -1, 1); m.add(p.reshape(-1, 3), (n * (-1 if inward else 1)).reshape(-1, 3), np.stack([g[:-1], h[:-1], h[1:], g[1:]], -1).reshape(-1, 4), None, slot)
+
+
 class Ship:
     def __init__(s, lod):
         s.lod = lod; s.sec = [Shape(40 + i, True, (4.3, 4.3, 4.3, 4.3, 4.3, 5.2, 4.7)[i] if lod == 0 else 13) for i in range(7)]; s.T = np.random.RandomState(5); s.D = np.random.RandomState(6); s.kit = Placements("kit.glb"); s.taken = []; s.zoom = 1   # how much larger than life the hull texture lies on the next plates
@@ -89,7 +118,7 @@ class Ship:
         L, out = abs(a1 - a0), [0.]
         while out[-1] < L: out.append(out[-1] + s.T.uniform(short, long))
         out = np.array(out[:-1] if L - out[-2] < short * .6 and len(out) > 2 else out); return a0 + (a1 - a0) * out / out[-1]
-    def clad(s, skin, a0, a1, lanes, short=6, long=14, skip=None, slot="hull", back=-.9, rise=.3, kits=1.0, gap=.07):
+    def clad(s, skin, a0, a1, lanes, short=6, long=14, skip=None, slot="hull", back=-.9, rise=.3, kits=1.0, gap=.07, lined=False):
         """Covers a skin with lanes (strakes) that run along it, each with its own plate lengths; laid front over back, like slate."""
         gap = 0 if s.lod else gap
         for q0, q1, kind in lanes:
@@ -97,6 +126,7 @@ class Ship:
             for z0, z1 in zip(c[:-1], c[1:]):
                 m = s.m((z0 + z1) / 2); w = skin.girth((z0 + z1) / 2, q0, q1); g = gap / max(skin.girth((z0 + z1) / 2), .1); drop = skip and skip(skin.f(np.linspace(z0, z1, 5)[:, None].repeat(4, 1), np.linspace(q0, q1, 4)[None].repeat(5, 0)).reshape(-1, 3)); r = s.T.rand(6)
                 if drop: continue
+                if lined: s.sheet(Lining(skin.f, skin.inside), z0, z1, q0, q1, .1 - back)
                 if s.lod == 0 or kind != "plate" and kind != "belt" or r[0] < .018: s.sheet(skin, z0, z1, q0, q1, back)
                 else: s.new(m)   # far away the plates touch, so nothing behind them shows; the dice still roll the same
                 if kind == "recess": s.recess(skin, z0, z1, q0, q1, back, r, kits); continue
@@ -157,7 +187,7 @@ def carapace(s):
             if side < 0 and a0 == 91.5:
                 # Around the wound the armor is broken into small pieces, so the hole has a torn edge and not a cut one.
                 hi, lo_ = sk.find(75, 1, 25.0), sk.find(75, 1, 5.0); e = np.linspace(hi, lo_, 9); q, k = [0, j(.10), hi, *e[1:], 1], ["plate", "plate"] + ["plate"] * 8 + ["plate"]; tear = np.random.RandomState(3); s.clad(sk, a0 - .1, a1 + .1, lanes(q[:3], k[:2])); s.clad(sk, a0 - .1, a1 + .1, [(lo_, 1, "plate")])
-                s.clad(sk, a0 - .1, a1 + .1, lanes(e, ["plate"] * 8), 1.8, 4.6, skip=lambda p: ((p[:, 2].mean() - 75) / 15.5) ** 2 + ((p[:, 1].mean() - 14) / 8.6) ** 2 < tear.uniform(.72, 1.12), kits=0, rise=.1); continue
+                s.clad(sk, a0 - .1, a1 + .1, lanes(e, ["plate"] * 8), 1.8, 4.6, skip=lambda p: torn(p.mean(0)) < tear.uniform(.80, 1.12), kits=0, rise=.1, lined=s.lod == 0); continue
             s.clad(sk, a0 - .1, a1 + .1, lanes(q, k), skip=skip); plan.append((side, a0, a1, sk))
             # Frames around the whole girth, on the section seams: they carry the hull and hide the joints.
             for z in [z for z in (126, 98, 90, 50, 30, -30, -50, -90, -128, -150) if a1 < z <= a0]:
@@ -228,28 +258,48 @@ def ring(s, m, R, at, p0, p1, n, strip, r, rows=1):
 def octagon(cx, cy, hx, hy, c): return np.stack([np.stack([cx + a, cy + b], -1) for a, b in ((-hx + c, hy), (hx - c, hy), (hx, hy - c), (hx, -hy + c), (hx - c, -hy), (-hx + c, -hy), (-hx, -hy + c), (-hx, hy - c))], 0)
 
 
+PANE = (6.4, 8.6, 16.2)   # the bridge's window: half width, sill, top
+
+
+def clip(o, ax, sg, at):
+    """The part of a convex outline where sg * coordinate `ax` is over `at`."""
+    out = []; o = np.reshape(o, (-1, 2)); v = sg * o[:, ax] - at
+    for i in range(len(o)):
+        j = (i + 1) % len(o)
+        if v[i] >= 0: out.append(o[i])
+        if v[i] * v[j] < 0: out.append(o[i] + (o[j] - o[i]) * v[i] / (v[i] - v[j]))
+    return np.array(out)
+
+
 def prow(s):
     """Two armored tines around a dark throat, with a dead lens hung between their roots."""
+    buried = lambda p: ((p[:, 2] < 151.2) & np.where(p[:, 1] < MID, (np.abs(p[:, 0]) < .8 * half(p[:, 2]) + .4) & (p[:, 1] > 2), False) | (p[:, 2] < 151.2) & ((np.abs(p[:, 0]) / (half(p[:, 2]) - .3)) ** POWER + (np.abs(p[:, 1] - MID) / (np.where(p[:, 1] > MID, crown(p[:, 2]) - MID, low(p[:, 2])) - .3)) ** POWER < 1)).all()   # roots of the tines deep in the hull, or over its closed belly: the rooms are there
     # The hull ends in a stepped bulkhead that the tines grow out of.
     m = s.sec[0]; k = 33
     for z, f, d, slot in ((150.2, .985, 1.6, "hull"), (151.9, .90, 2.4, "mech"), (154.3, .78, 2.0, "hull"), (156.3, .62, 1.6, "mech")):
-        a = np.linspace(0, 2 * pi, 41)[:-1]; w, up, dn = float(half(150)) * f, (float(crown(150)) - MID) * f, float(low(150)) * f; sp = lambda t: np.sign(t) * np.abs(t) ** (2 / POWER); s.new(m, .4); m.prism(np.stack([w * sp(np.cos(a)), np.where(np.sin(a) > 0, up, dn) * sp(np.sin(a))], 1)[:: 1 if s.lod == 0 else 2], 0, d, .18 if s.lod == 0 else 0, slot, at=(0, MID, z - .4), smooth=True)
+        a = np.linspace(0, 2 * pi, 41)[:-1]; w, up, dn = float(half(150)) * f, (float(crown(150)) - MID) * f, float(low(150)) * f; sp = lambda t: np.sign(t) * np.abs(t) ** (2 / POWER); o = np.stack([w * sp(np.cos(a)), np.where(np.sin(a) > 0, up, dn) * sp(np.sin(a))], 1)[:: 1 if s.lod == 0 else 2]
+        if s.lod: s.new(m, .4); m.prism(o, 0, d, 0, slot, at=(0, MID, z - .4), smooth=True); continue
+        # The bridge looks out here: four pieces around its window.
+        x, y0, y1 = PANE[0], PANE[1] - MID, PANE[2] - MID
+        for ax, sg, at_, rest in ((0, 1, x, ()), (0, -1, x, ()), (1, 1, y1, ((0, x),)), (1, -1, -y0, ((0, x),))): s.new(m, .4); q = clip(o, ax, sg, at_); q = clip(clip(q, 0, 1, -x), 0, -1, -x) if rest else q; len(q) > 2 and m.prism(q, 0, d, .12, slot, at=(0, MID, z - .4))
     for side in (-1, 1):
         t = lambda z: np.clip((z - 146) / 64, 0, 1); grow = lambda z: .70 + .30 * np.sin(pi / 2 * np.clip((z - 122) / 34, 0, 1)); hx, hy, cy = lambda z: (6.5 - 4.0 * t(z) ** 1.15) * grow(z), lambda z: (8.6 - 4.1 * t(z) ** 1.25) * grow(z), lambda z: 12.5 - .5 * t(z); P = lambda z: octagon(side * (7 + hx(z)), cy(z), hx(z), hy(z), 1.7 - .7 * t(z)); inn = lambda a: np.stack([side * (7 + hx(a)), cy(a), a], -1)
         for f in range(8):
             sk = Skin(lambda z, q, f=f: np.concatenate([P(z)[f] * (1 - q)[..., None] + P(z)[(f + 1) % 8] * q[..., None], z[..., None]], -1), inn); mouth = (f == 6) == (side > 0) and f in (2, 6); mouth = f == (6 if side > 0 else 2)
-            if f % 2 and True: s.clad(sk, 126, 206, [(0, 1, "plate")], 7, 15, back=-.5, rise=.12, kits=0, slot="mech" if f in (3, 5) else "hull"); continue
+            if f % 2: [s.clad(sk, a, b, [(0, 1, "plate")], 7, 15, back=-.5, rise=.12, kits=0, slot="mech" if f in (3, 5) else "hull", skip=buried) for a, b in ((126, 133), (133, 139), (139, 145), (145, 151), (151, 206))]; continue
             if mouth: s.clad(sk, 157, 205, [(0, .30, "plate"), (.30, .52, "recess"), (.52, .70, "plate"), (.70, 1, "plate")], 6, 11, back=-.7, slot="mech", kits=1.4)
-            elif f in (0, 4): s.clad(sk, 126, 206, [(0, .46, "plate"), (.46, .60, "recess"), (.60, 1, "plate")], 7, 14, back=-.7, kits=.8)
-            else: s.clad(sk, 126, 206, [(0, .27, "plate"), (.27, .37, "recess"), (.37, .74, "belt"), (.74, 1, "plate")], 6, 13, back=-.7, kits=.8)
+            elif f in (0, 4): [s.clad(sk, a, b, [(0, .46, "plate"), (.46, .60, "recess"), (.60, 1, "plate")], 7, 14, back=-.7, kits=.8, skip=buried) for a, b in ((126, 133), (133, 139), (139, 145), (145, 151), (151, 206))]
+            else: [s.clad(sk, a, b, [(0, .27, "plate"), (.27, .37, "recess"), (.37, .74, "belt"), (.74, 1, "plate")], 6, 13, back=-.7, kits=.8, skip=buried) for a, b in ((126, 133), (133, 139), (139, 145), (145, 151), (151, 206))]
         # The tip: a blunt machined snout with a socket, cut back at an angle.
         z = 206.; p = P(A(z))[::-1, 0]; q = p.mean(0); s.new(m); m.prism(p - q, 0, 3.6, .25 if s.lod == 0 else 0, "hull", at=(*q, z - .6), inset=.7); s.new(m); m.prism((p - q) * .66, 0, 2.6, .2 if s.lod == 0 else 0, "mech", at=(*q, z + 2.0), inset=.6); s.new(m); m.prism((p - q) * .36, 0, 1.0, .1 if s.lod == 0 else 0, "mech", at=(*q, z + 4.2), inset=.2); s.new(m); [m.tube([(q[0] + side * a, q[1] + b, z - 1), (q[0] + side * a, q[1] + b, z + 4), (q[0] + side * a, q[1] + b, z + l)], [.24, .16, .05], 5, "mech", up=(0, 1, 0)) for a, b, l in ((-1.2, 3.1, 13), (1.4, 2.6, 8), (1.0, -3.2, 10))]
-        for i in range(7): s.put(int(s.D.choice([28, 9, 10, 2, 23, 29])), A(side * (3 + 2.0 * (i % 3)), 7 + 1.7 * i, 157.7), (0, 0, 1), scale=.7)
+        for i in range(7): k, x, y = int(s.D.choice([28, 9, 10, 2, 23, 29])), 3 + 2.0 * (i % 3), 7 + 1.7 * i; y > PANE[2] + 1.6 and s.put(k, A(side * x, y, 157.7), (0, 0, 1), scale=.7)
+    if s.lod == 0:   # the frame of the bridge's window
+        x, y0, y1 = PANE; z = 157.8; [s.slab(m, A(sg * x, y0 - .7, z - .3), A(sg * (x + .7), y1 + .7, z + .45), .1, "hull", "+z", tone=.6) for sg in (-1, 1)]; [s.slab(m, A(-x, a, z - .3), A(x, b, z + .45), .1, "hull", "+z", tone=.6) for a, b in ((y0 - .7, y0), (y1, y1 + .7))]; [s.trimq(m, A(-x + .3, y, z + .462), A(x - .3, y, z + .462), A(x - .3, y + .12, z + .462), A(-x + .3, y + .12, z + .462), "light", (0, 0, 1)) for y in (y0 - .3, y1 + .2)]; [s.trimq(m, A(sg * (x + .22), y0 + .2, z + .462), A(sg * (x + .22), y1 - .2, z + .462), A(sg * (x + .34), y1 - .2, z + .462), A(sg * (x + .34), y0 + .2, z + .462), "light", (0, 0, 1)) for sg in (-1, 1)]
     # The lens: a braced ring, twelve closed shutter blades, a dead black eye.
     c = A(0, 12.3, 163.5); n = 32 if s.lod == 0 else 20; s.new(m, .5); m.lathe([(6.0, -1.2), (6.0, 1.0), (5.6, 1.4), (5.0, 1.4), (4.6, .7), (4.6, -1.2), (6.0, -1.2)], n, None, c, "hull", wear=.35); s.new(m); m.lathe([(4.62, .5), (4.2, .2), (4.0, -.5), (3.9, -.5)], n, None, c, "mech"); s.new(m, .1)
-    for i in range(12):
-        a = i * pi / 6; r = np.array(Matrix.Rotation(a, 3, "Z")); q = np.array([[3.95, -1.1, -.45], [3.95, 1.15, -.45], [1.0, .75, -1.15], [1.0, -.15, -.95]]) @ r.T + c; m.quad(q, "mech")
-    m.part(); m.lathe([(1.35, -1.0), (.01, -1.3)], 12, None, c, "void")
+    for i in range(12):   # shutter blades, two of them stuck half way: the bridge looks out through the ring
+        a = i * pi / 6; r = np.array(Matrix.Rotation(a, 3, "Z")); far = (3.6, 3.7, 3.5, 3.7, 2.0, 3.6, 3.7, 3.4, 3.7, 3.6, 2.7, 3.6)[i]; q = np.array([[4.0, -1.1, -.45], [4.0, 1.15, -.45], [far, .75 * far / 3 + .1, -.75], [far, -.45 * far / 3 - .1, -.65]]); o = A(0, 0, .05); s.new(m, .1 + .2 * (i % 3 == 0)); m.quad((q + o) @ r.T + c, "mech", wear=.3); s.lod or m.quad(((q - o) @ r.T + c)[::-1], "mech", wear=.3)
+    if s.lod: m.part(); m.lathe([(4.3, -1.0), (.01, -1.3)], 12, None, c, "void")
     for a in (0, 1, 2, 3, 4, 5): t = a * pi / 3 + .52; d = A(np.cos(t), np.sin(t), 0); s.new(m); s.bar(m, c + d * 5.8, c + d * (8.0 if a % 3 else 9.5) + A(0, 0, -3), .38); s.slab(m, c + d * 6.0 - A(.7, .7, 1.0), c + d * 6.0 + A(.7, .7, 1.2), .12, closed=True)
 
 
@@ -275,7 +325,7 @@ def stern(s):
             a = i * 2 * pi / (18 if r == 1 else 12); R = aft @ np.array(Matrix.Rotation(a, 3, "Z")); s.new(m, .2 + .5 * s.T.rand()); short = s.T.rand() < .12
             # Vanes: outer petals, each a tapered blade; a few are burnt short.
             m.box(at + R @ A(9.55 * r, 0, -3.4 * r), A(.8, 2.75 if r == 1 else 3.9, 5.6 if not short else 3.4) * r, .08 if s.lod == 0 and r == 1 else 0, (.45, .72), (-.35 * r, 0), "mech", False, R)
-            if s.lod == 0: blade = (np.array([[2.6, -.15, -8.6], [6.9, -.5, -8.9], [6.9, .5, -7.6], [2.6, .25, -7.2]]) * r) @ R.T + at; m.quad(blade, "mech"); m.quad(blade[::-1], "mech")
+            if s.lod == 0: blade = (np.array([[2.6, -.15, -8.6], [6.9, -.5, -8.9], [6.9, .5, -7.6], [2.6, .25, -7.2]]) * r) @ R.T + at; m.quad(blade, "mech"); m.quad(blade[[0, 3, 2, 1]], "mech")   # both sides split along the same corner line
     # Between the bells: struts, tanks and pipes on the bulkhead.
     for i in range(46): t = s.D.rand(3); x, y = (t[0] - .5) * 54, 5 - 34 * t[1]; ok = all(np.hypot(x - a, y - b) > r for a, b, r in ((-20.4, -5.6, 10.6), (0, -5.6, 10.6), (20.4, -5.6, 10.6), (-8.6, -23.6, 6.4), (8.6, -23.6, 6.4))) and abs(x) < 28 - max(0, -13 - y) * .62; s.put(int(s.D.choice([9, 3, 10, 11, 16, 28, 29, 23, 15])), A(x, y, -198.5), (0, 0, -1), turn=float(int(t[2] * 4)) * pi / 2, scale=1.3) if ok else None
     for x, y, w, h in ((-10.2, 4.2, 5, 5), (10.2, 4.2, 5, 5), (-22, -21, 7, 9), (22, -21, 7, 9), (0, -20.5, 7, 6), (0, -30, 8, 5), (-28.3, -8, 3, 16), (28.3, -8, 3, 16), (0, 6.4, 14, 1.6)): s.slab(m, A(x - w / 2, y - h / 2, -199.8), A(x + w / 2, y + h / 2, -198), .15, "hull", "-z", top=(.92, .92), tone=.15)
@@ -335,7 +385,7 @@ def fin(s, m, base, height, lean, chord, thick, a0=0., a1=1., jag=0):
     up = unit(A(lean, np.cos(math.radians(20)), -np.sin(math.radians(20)))); c = lambda t: chord * (1 - .66 * np.maximum(t, 0) ** 1.15); th = lambda t: thick * (1 - .70 * t); sweep = lambda t: A(0, 0, -1) * (height * .16 * np.maximum(t, 0) ** 2.2)[..., None]; q = [(0, 0), (.20, .5), (.74, .5), (1, .16), (1, -.16), (.74, -.5), (.20, -.5)]
     def P(t, k): x, y = q[k % 7]; o = A(1, 0, 0); return base + sweep(t) + up * (t * height)[..., None] + (o * (y * th(t))[..., None]) + A(0, 0, 1) * (chord * .5 - x * c(t))[..., None]
     inn = lambda t: base + sweep(t) + up * (np.asarray(t) * height)[..., None] + A(0, 0, 1) * (chord * .5 - .5 * c(np.asarray(t)))[..., None]; H = height
-    s.cur = m; e = np.array([0, .13, .155, .52, 1.] if s.lod == 0 else [0, .15, .45, .75, 1.]); e = np.unique(np.clip(e, a0, a1))
+    s.cur = m; e = np.array([0, .13, .155, .52, 1.] if s.lod == 0 else [0, .2, .6, 1.]); e = np.unique(np.clip(e, a0, a1))
     for k in range(7):
         sk = Skin(lambda t, r, k=k: P(t / H, k) * (1 - r)[..., None] + P(t / H, k + 1) * r[..., None], lambda t: inn(t / H), turn=True)
         for t0, t1 in zip(e[:-1], e[1:]):
@@ -370,6 +420,7 @@ def core(s):
             m = s.m((a + b) / 2); aft = b < -5; sk = Skin(lambda z, q, side=side, aft=aft: shell(z, q, side, 9.3 if aft else .02), lambda a: np.stack([np.zeros_like(a), np.full_like(a, 11.), a], -1)); end = 1.
             if side < 0 and a > -4 and b < 50 or side < 0 and a > 58 and b < 92: end = min(sk.find(z, 1, 25.6) for z in (a, b))   # the mouth and the wound stay open
             q = np.linspace(.02 if aft else 0, end, 9 if end == 1 else 4); X, Y = np.meshgrid([a, b], q, indexing="ij"); p, n = sk.at(X, Y); p = p - n * 1.5; s.new(m, .1); [m.quad([p[0, i], p[1, i], p[1, i + 1], p[0, i + 1]], slot, n=n[0, i] + n[1, i + 1]) for i in range(len(q) - 1)]
+    if slot == "void" and s.lod == 0: s.new(s.sec[2], .1); around(s.sec[2], 1.5, edge(2, .05)[1] + .05, 58.9, 98., 26., slot)
     bot = lambda z: float(np.where(z < -60, -31 - 3 * np.sin(pi / 2 * np.clip((z + 170) / 110, 0, 1)), -34 + 22 * np.clip((z + 60) / 210, 0, 1) ** 1.5)); top = lambda z: float(15 - 9.5 * np.clip((z - 60) / 96, 0, 1) ** 1.6); foot = lambda z: float(4 - 1.6 * np.clip((z - 20) / 130, 0, 1))
     def blade(z): d = bot(z) + 5.4; return [(top(z) - 2.7, 1.1), (top(z) - 3.0, -3.4), (top(z) + (foot(z) - top(z)) * .62 - 2.6, -3.2 + d * .55), (foot(z) - 1.1, bot(z) + 1.2)]
     zs = np.linspace(155, -166, 23)
@@ -432,23 +483,37 @@ def wound(s):
     """Something struck the port flank from inside: bare ribs, torn decks, plates peeled outward, shards that never left."""
     sk = Skin(lambda z, q: shell(z, q, -1, 2.2), lambda a: np.stack([np.zeros_like(a), np.full_like(a, 11.), a], -1)); z0, z1 = 91.5, 58.5; D, E = np.random.RandomState(81), np.random.RandomState(82)
     for z in np.arange(60, 91, 3.):
-        m = s.m(z); a, b = sk.find(z, 1, 24.5), sk.find(z, 1, 4.6); q = np.linspace(a, b, 9 if s.lod == 0 else 5); keep = D.rand() > .25; p, n = sk.at(np.full(len(q), z), q); p = p - n * 1.3; cut = len(q) if keep else max(2, int(len(q) * D.uniform(.35, .75))); s.new(m)
-        for o in (-.28, .28): m.tube(p[:cut] + A(0, 0, o), .16, 4, "mech", up=(0, 0, 1), flat=True)
-        m.tube(p[:cut] - n[:cut] * .5, .24, 4, "mech", up=(0, 0, 1), flat=True)
-    for a, b in ((z0, 75), (75, z1)):
+        # Near the ends of the tear the ribs are only bent; in the middle they are gone, and there one can fly in.
+        m = s.m(z); mid = 67 < z < 83; q = np.linspace(sk.find(z, 1, 25.5), sk.find(z, 1, 4.6), 13 if s.lod == 0 else 5); p, n = sk.at(np.full(len(q), z), q); u, L = np.linspace(0, 1, len(q)), D.uniform(.10, .34, 2); r = D.uniform(-1, 1, 4)
+        for run, t in ((u < L[0], u / L[0]), (u > 1 - L[1], (1 - u) / L[1])) if mid else ((u > -1, np.sin(pi * u)),):
+            if run.sum() < 2: run = np.arange(len(u)) < 2 if run[0] else np.arange(len(u)) > len(u) - 3
+            c = p[run] - n[run] * 1.3 + (n[run] * (1.4 * abs(r[0]) + .3) + A(0, 0, r[1] * 1.2)) * (np.clip(t[run], 0, 1) ** 2)[:, None]; s.new(m)
+            for o in (-.28, .28): m.tube(c + A(0, 0, o), .16, 4, "mech", up=(0, 0, 1), flat=True, caps=mid)
+            m.tube(c - n[run] * .5, .24, 4, "mech", up=(0, 0, 1), flat=True, caps=mid)
+    if s.lod == 0: rim(s)
+    for a, b in ((z0, 75), (75, z1)) if s.lod else ():   # from afar: decks and a wall
         m = s.m((a + b) / 2); s.new(m, .1); m.quad([A(-21, 4.6, a), A(-21, 4.6, b), A(-21, roof(21, b) - .8, b), A(-21, roof(21, a) - .8, a)], "mech", n=(-1, 0, 0))
         for y in (8, 12, 16, 20):
             # Decks with torn outer edges: a jagged row of floor slabs.
-            for z in np.arange(b, a - .1, 1.9 if s.lod == 0 else 5.5): w = 1.8 if s.lod == 0 else 5.4; x = -23.5 - E.uniform(0, 1) ** .7 * (8.2 - abs(z - 75) * .05); s.slab(m, A(-21, y - .35, z + .05), A(x, y, min(z + w, a)), 0, "mech", "-x", tone=.3)
+            for z in np.arange(b, a - .1, 5.5): w = 5.4; x = -23.5 - E.uniform(0, 1) ** .7 * (8.2 - abs(z - 75) * .05); s.slab(m, A(-21, y - .35, z + .05), A(x, y, min(z + w, a)), 0, "mech", "-x", tone=.3)
             s.trimq(m, A(-21.05, y + .8, a), A(-21.05, y + .8, b), A(-21.05, y + 2.3, b), A(-21.05, y + 2.3, a), "windows" if y in (12, 20) else "louvers", (-1, 0, 0))
-            if s.lod == 0: [s.put(int(s.D.choice([9, 28, 11, 4, 23, 3])), A(-21.1, y + 1.4, b + (a - b) * (i + .5) / 5), (-1, 0, 0)) for i in range(5)]
-    for z, m in ((z0, s.sec[1]), (z1, s.sec[2])): s.new(m, .1); pp, nn = sk.at(np.full(9, z), np.linspace(sk.find(z, 0, -21), .995, 9)); pp = np.vstack([[A(-21, 4.6, z)], pp - nn * .8]); pp[:, 2] = z; m.add(pp, (0, 0, -1 if z > 75 else 1), None, [(0, i, i + 1) for i in range(1, 9)], "mech")
+    for z, m in ((z0, s.sec[1]), (z1, s.sec[2])) if s.lod else (): s.new(m, .1); pp, nn = sk.at(np.full(9, z), np.linspace(sk.find(z, 0, -21), .995, 9)); pp = np.vstack([[A(-21, 4.6, z)], pp - nn * .8]); pp[:, 2] = z; m.add(pp, (0, 0, -1 if z > 75 else 1), None, [(0, i, i + 1) for i in range(1, 9)], "mech")
     # Peeled plates: each hinges on the rim and curls away from the ship.
     for i in range(18):
-        t = i / 18 * 2 * pi + D.uniform(-.12, .12); zc, yc = 75 + 14.6 * np.cos(t), 14 + 8.6 * np.sin(t); q = sk.find(zc, 1, yc); p, n = sk.at(zc, q); d = unit(A(0, yc - 14, (zc - 75) * .7)); d = unit(d - n * (d @ n)); w = np.cross(n, d); L, rad, wide = D.uniform(3, 7.5), D.uniform(3.5, 9), D.uniform(1.6, 3.6); tw = D.uniform(-.35, .35)
-        f = lambda a, b, p=p, n=n, d=d, w=w, L=L, rad=rad, wide=wide, tw=tw: p + d * (-.8 + rad * np.sin(a / rad) * .8)[..., None] + n * (.3 + rad * (1 - np.cos(a / rad)) + a * .25)[..., None] + (w + n * tw * 0) * ((b - .5) * wide * (1 - .35 * a / L) + a * tw)[..., None]; sk2 = Skin(f, p + n * 30 - d * 6); s.plate(s.m(zc), sk2, 0, L, 0, 1, .06, .06, bev=.03, wall=.19, slot="hull", fine=1.6); sk3 = Skin(f, p - n * 30 + d * 6); e = .1 if s.lod == 0 else 0; s.plate(s.m(zc), sk3, e, L - e, e / 5, 1 - e / 5, .12, .12, bev=.03, wall=0, slot="mech", fine=1.6)
+        t = i / 18 * 2 * pi + D.uniform(-.12, .12); zc, yc = 75 + 14.8 * np.cos(t), HOLE[1] + 8.4 * np.sin(t); q = sk.find(zc, 1, yc); p, n = sk.at(zc, q); d = unit(A(0, yc - HOLE[1], (zc - 75) * .7)); d = unit(d - n * (d @ n)); w = np.cross(n, d); L, rad, wide = D.uniform(3, 7.5), D.uniform(3.5, 9), D.uniform(1.6, 3.6); tw = D.uniform(-.35, .35)
+        f = lambda a, b, p=p, n=n, d=d, w=w, L=L, rad=rad, wide=wide, tw=tw: p + d * (-.8 + rad * np.sin(a / rad) * .8)[..., None] + n * (.3 + rad * (1 - np.cos(a / rad)) + a * .25)[..., None] + (w + n * tw * 0) * ((b - .5) * wide * (1 - .35 * a / L) + a * tw)[..., None]; sk2 = Skin(f, p + n * 30 - d * 6); s.plate(s.m(zc), sk2, 0, L, 0, 1, .06, .06, bev=.03, wall=.19, slot="hull", fine=1.6); sk3 = Skin(f, p - n * 30 + d * 6); e = .02 if s.lod == 0 else 0; s.plate(s.m(zc), sk3, e, L - e, e / 5, 1 - e / 5, .12, .12, bev=.03, wall=0, slot="mech", fine=1.6)
     for i in range(60):
         z = 75 + D.normal(0, 11); m = s.m(np.clip(z, 58, 92)); r = 2 + 17 * D.rand() ** 1.4; pos = A(-34 - r, 14 + D.normal(0, 5.5), z); sz = .5 + 2.6 * D.rand() ** 3; k = D.randint(4, 7); an = np.sort(D.rand(k)) * 1.2 + np.arange(k) * 2 * pi / k; R = np.array(Euler(D.uniform(-3, 3, 3)).to_matrix()); s.new(m); m.prism(np.stack([np.cos(an) * D.uniform(.6, 1.2, k), np.sin(an) * D.uniform(.5, .9, k)], 1) * sz, -.05, .05, 0, "hull" if i % 3 else "mech", R, pos); m.prism(np.stack([np.cos(an) * .5, -np.sin(an) * .5], 1)[::-1] * sz, .04, .07, 0, "mech", R @ np.diag([1., -1., -1.]), pos)
+
+
+def rim(s):
+    """The torn edge of the wound seen from the side: armor, a dark layer, the wall of the room behind, each torn along its own line; pipes and bars stick out of it."""
+    D = np.random.RandomState(83); a, kA = edge(1, .05); kB, kC = edge(2, .05)[1] + .05, edge(3, .05)[1]; P = lambda k, d: flank(HOLE[0] + HOLE[2] * k * np.cos(a), np.maximum(HOLE[1] + HOLE[3] * k * np.sin(a), lip(HOLE[0] + HOLE[2] * k * np.cos(a)) + .02), d); mid = A(-22, HOLE[1], HOLE[0]); L = [P(kA, -.1), P(kA, 1.), P(kB, 1.), P(kB, 2.1), P(kC, 2.1), P(kC, 2.56)]; j = np.roll(np.arange(72), -1); K = (kA, kA, kB, kB, kC, kC)
+    for i, slot in enumerate(("hull", "mech", "mech", "mech", "hull")):
+        p, q, n = L[i][0], L[i + 1][0], L[i][1]
+        for f in range(72): c = (p[f] + q[j[f]]) / 2; w = np.cross(p[j[f]] - p[f], q[f] - p[f]); w = w * np.sign(w @ (mid - c) if i % 2 == 0 else w @ n[f] * (K[i][f] - K[i + 1][f])); f % 6 == 0 and s.new(s.m(c[2]), .1 + .3 * D.rand()); s.m(c[2]).quad([p[f], p[j[f]], q[j[f]], q[f]], slot, n=unit(w), wear=.5 if i in (0, 4) else 0)
+    for i in range(34):
+        f = D.randint(72); z, y = HOLE[0] + HOLE[2] * 1.08 * np.cos(a[f]), HOLE[1] + HOLE[3] * 1.08 * np.sin(a[f]); p, n = flank(z, max(y, lip(z) + .1), D.uniform(1.1, 2.8)); d = unit(A(p[0] * 0 - n[1] * 0, HOLE[1] - y, HOLE[0] - z)); d = unit(d - n * (d @ n)); L_ = D.uniform(1.2, 3.4); k = np.linspace(0, 1, 5)[:, None]; e = D.uniform(-1, 1, 3); thick = D.choice([.05, .08, .16]); m = s.m(p[2]); s.new(m); m.tube(p + d * L_ * k + (n * (.3 + e[0]) * 1.1 + np.cross(d, n) * e[1]) * k ** 2.2 * L_ * .35, thick, 6 if thick > .1 else 4, "mech", up=(.2, .3, .9), flat=thick < .06, caps=True)
 
 
 def lifter(s, m, at, seed, parts=range(5), whole=True):
@@ -528,13 +593,29 @@ def furnish(s, m, x0, x1, y0, y1, z0, z1):
     y = 11.8; pod(m, A(-14, y, 30)); [s.bar(m, A(-14 + a, y1 - 9.8, 30), A(-14 + a, y + .85, 30), .05) for a in (-.9, .9)]; s.new(m, .5); s.slab(m, A(-18.6, 14.6, 28.8), A(-16.2, 17.4, 31.2), .12, "hull", "-y", closed=True); s.trimq(m, A(-16.4, 15.5, 28.78), A(-18.4, 15.5, 28.78), A(-18.4, 16.9, 28.78), A(-16.4, 16.9, 28.78), "windows", (0, 0, -1))
     # Crates by the far wall, tanks by the forward one.
     for x, z, w, h, y, k in ((5.6, 9.0, 2.3, 1.9, 0, 0), (5.4, 11.7, 2.4, 2.2, 0, 1), (5.7, 14.4, 2.2, 1.7, 0, 0), (5.6, 9.4, 1.9, 1.5, 1.9, 1), (3.5, 14.8, 1.5, 1.2, 0, 1)): s.slab(m, A(x - w / 2, y0 + y, z - w / 2), A(x + w / 2, y0 + y + h, z + w / 2), .09, ("hull", "mech")[k], tone=.3 + .4 * D.rand()); [s.trimq(m, *(A(x - w / 2 - .01, y0 + y + v, z + u * (w / 2 - .2)) for u, v in ((-1, .3), (1, .3), (1, .3 + .55), (-1, .3 + .55))), "louvers", (0, 0, -1))]
-    for x in (-24.2, -21, -17.8): s.new(m, .4 + .2 * D.rand()); m.lathe([(.9, 0), (.9, .5), (1.25, .5), (1.25, 2.3), (1.18, 2.3), (1.18, 2.5), (1.25, 2.5), (1.25, 4.3), (.8, 5.1), (.3, 5.1), (.3, 5.5), (.01, 5.5)], 14, A(1, 0, 0, 0, 0, 1, 0, -1, 0).reshape(3, 3), A(x, y0, 43), "hull", wear=.2)
-    m.part(.2); m.tube([A(-24.2, y0 + 5.4, 43), A(-24.2, y0 + 6.1, 43), A(-17.8, y0 + 6.1, 43), A(-17.8, y0 + 5.4, 43)], .16, 7, up=(0, 0, 1))
+    for x in (-25.8, -22.6, -19.4): s.new(m, .4 + .2 * D.rand()); m.lathe([(.9, 0), (.9, .5), (1.25, .5), (1.25, 2.3), (1.18, 2.3), (1.18, 2.5), (1.25, 2.5), (1.25, 4.3), (.8, 5.1), (.3, 5.1), (.3, 5.5), (.01, 5.5)], 14, A(1, 0, 0, 0, 0, 1, 0, -1, 0).reshape(3, 3), A(x, y0, 43), "hull", wear=.2)
+    m.part(.2); m.tube([A(-25.8, y0 + 5.4, 43), A(-25.8, y0 + 6.1, 43), A(-19.4, y0 + 6.1, 43), A(-19.4, y0 + 5.4, 43)], .16, 7, up=(0, 0, 1))
     # Cables: slack runs between the girders, torn ends over the wreck, power lines to the sleepers.
     for z in (5, 9.5, 13, 24.5, 35.5): sag(m, (-21, y1 - 3.2, z), (-9, y1 - 3.2, z + D.uniform(-1.5, 1.5)), D.uniform(.7, 1.6), D.choice([.06, .10])); sag(m, (-9, y1 - 3.2, z), (3, y1 - 2.2, z + D.uniform(-2, 2)), D.uniform(.4, .9))
     for i in range(7): x, z, L = -21 + D.uniform(-1, 1) + 12 * (i % 2) * .5, 4 + 6 * D.rand(), D.uniform(2.5, 6.5); k = np.linspace(0, 1, 7)[:, None]; e = D.uniform(-1, 1, 2); m.part(.2); m.tube(A(x, y1 - 2.4, z) - A(0, L, 0) * k + A(e[0], 0, e[1]) * k ** 2.5, .06, 5, up=(0, 0, 1))
     for x, z in CRADLES[1:]:
         for q in (-.4, .4): k = np.linspace(0, 1, 10); m.part(.2); m.tube(np.stack([x + 7.2 - 2.8 * k, y0 + .08 + 2.2 * np.clip(k - .6, 0, 1) ** 1.3 * 2.2, z + q + .5 * np.sin(k * 7 + q * 9) * (1 - k)], 1), .07, 5, up=(0, 0, 1))
+
+
+DOOR = (-14.5, -9.5, 7., 12.)   # the way into the ship's rooms: x from and to, floor, top, in the wall at z = 46
+
+
+def gateway(s, m, x0, x1, y0, y1, z, d, deep=1.1):
+    """A heavy blast-door frame around an opening in a wall at `z`; `d` is the way the wall faces. Slanted warning bars, a line of light, lamps, a control box."""
+    w, out = ("+z" if d > 0 else "-z"), A(0, 0, d); F = lambda a, b, h, slot, bev=.12, tone=None: s.slab(m, A(*a, z), A(*b, z + d * h), bev, slot, w, tone=tone)
+    for q, e in ((-1, x0), (1, x1)):
+        F((e, y0), (e + q * 1.1, y1 + 1.1), deep, "hull", .16, .62); F((e + q * 1.05, y0), (e + q * 1.65, y1 + .7), deep * .62, "mech"); F((e + q * .38, y0 + 1.5), (e + q * .95, y0 + 3.4), deep + .16, "mech", .07); s.new(m, .5)
+        for i in range(5): y = y0 + .12 + i * .24; m.quad([A(e + q * .12, y, z + d * (deep + .012)), A(e + q * .98, y + .30, z + d * (deep + .012)), A(e + q * .98, y + .42, z + d * (deep + .012)), A(e + q * .12, y + .12, z + d * (deep + .012))], "hullblack", n=out)
+        s.trimq(m, A(e + q * .30, y0 + 1.4, z + d * (deep + .01)), A(e + q * .30, y1 - .1, z + d * (deep + .01)), A(e + q * .19, y1 - .1, z + d * (deep + .01)), A(e + q * .19, y0 + 1.4, z + d * (deep + .01)), "light", out)
+    F((x0 - 1.1, y1), (x1 + 1.1, y1 + 1.35), deep + .1, "hull", .16, .62); F((x0 + .5, y1 + .25), (x1 - .5, y1 + 1.1), deep + .28, "mech", .07); s.trimq(m, A(x0 + .8, y1 + .42, z + d * (deep + .30)), A(x1 - .8, y1 + .42, z + d * (deep + .30)), A(x1 - .8, y1 + .92, z + d * (deep + .30)), A(x0 + .8, y1 + .92, z + d * (deep + .30)), "louvers", out)
+    for x in (x0 - .2, x1 + .2): s.new(m); m.quad([A(x - .16, y1 + .5, z + d * (deep + .115)), A(x + .16, y1 + .5, z + d * (deep + .115)), A(x + .16, y1 + .78, z + d * (deep + .115)), A(x - .16, y1 + .78, z + d * (deep + .115))], "lampgold", n=out)
+    F((x1 + 1.75, y0 + 1.1), (x1 + 2.3, y0 + 1.9), .3, "mech", .04); s.slab(m, A(x0, y0 - .3, z), A(x1, y0 + .012, z + d * 1.2), .01, "mech", "+y"); s.new(m, .5); [m.quad([A(x, y0 + .02, z + d * .25), A(x + .3, y0 + .02, z + d * .25), A(x + .75, y0 + .02, z + d * .95), A(x + .45, y0 + .02, z + d * .95)], "hull", n=UP) for x in np.arange(x0 + .1, x1 - .7, .62)]
+    s.put(13, A(x1 + 1.35, y0 + 3.3, z + d * deep * .62), out, scale=.5); s.put(21, A(x0 - 1.35, y0 + 3.6, z + d * deep * .62), out, scale=.5)
 
 
 CRADLES = ((-22., 21.), (-5., 21.), (-5., 39.))
@@ -545,7 +626,7 @@ def hangar(s):
     m = Shape(90, True, 4.3); m.steps = 4096; m.seal = True; x0, x1, y0, y1, z0, z1 = -33., 9., 7., 23., -2., 46.; D = np.random.RandomState(12); put = s.put
     for i in range(7):
         for j in range(8): a, b = x0 + 6 * i, z0 + 6 * j; s.new(m, .5 + .1 * D.rand()); m.box(A(a + 3, y0 - .4, b + 3), A(5.94, .4, 5.94)[[0, 2, 1]], .03, slot="hullblack", R=np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], dtype=float))
-    s.new(m); [m.quad(p, "mech", n=n) for p, n in (([A(x0, y0 - .3, z1), A(x1, y0 - .3, z1), A(x1, y0 - .3, z0), A(x0, y0 - .3, z0)], (0, 1, 0)), ([A(x0, y1, z1), A(x1, y1, z1), A(x1, y1, z0), A(x0, y1, z0)], (0, -1, 0)), ([A(x1, y0 - .3, z1), A(x1, y1, z1), A(x1, y1, z0), A(x1, y0 - .3, z0)], (-1, 0, 0)), ([A(x0, y0 - .3, z1), A(x1, y0 - .3, z1), A(x1, y1, z1), A(x0, y1, z1)], (0, 0, -1)), ([A(x0, y0 - .3, z0), A(-7.6, y0 - .3, z0), A(-7.6, y1, z0), A(x0, y1, z0)], (0, 0, 1)), ([A(-7.6, 22.7, z0), A(7.6, 22.7, z0), A(7.6, y1, z0), A(-7.6, y1, z0)], (0, 0, 1)), ([A(7.6, y0 - .3, z0), A(x1, y0 - .3, z0), A(x1, y1, z0), A(7.6, y1, z0)], (0, 0, 1)))]
+    s.new(m); [m.quad(p, "mech", n=n) for p, n in (([A(x0, y0 - .3, z1), A(x1, y0 - .3, z1), A(x1, y0 - .3, z0), A(x0, y0 - .3, z0)], (0, 1, 0)), ([A(x0, y1, z1), A(x1, y1, z1), A(x1, y1, z0), A(x0, y1, z0)], (0, -1, 0)), ([A(x1, y0 - .3, z1), A(x1, y1, z1), A(x1, y1, z0), A(x1, y0 - .3, z0)], (-1, 0, 0)), *(([A(a, b, z1), A(c, b, z1), A(c, y1, z1), A(a, y1, z1)], (0, 0, -1)) for a, b, c in ((x0, y0 - .3, DOOR[0]), (DOOR[0], DOOR[3], DOOR[1]), (DOOR[1], y0 - .3, x1))), ([A(x0, y0 - .3, z0), A(-7.6, y0 - .3, z0), A(-7.6, y1, z0), A(x0, y1, z0)], (0, 0, 1)), ([A(-7.6, 22.7, z0), A(7.6, 22.7, z0), A(7.6, y1, z0), A(-7.6, y1, z0)], (0, 0, 1)), ([A(7.6, y0 - .3, z0), A(x1, y0 - .3, z0), A(x1, y1, z0), A(7.6, y1, z0)], (0, 0, 1)))]
     # Ceiling: deep ribs across, girders along, light between them.
     for i in range(8):
         x = x0 + 2 + i * 5.6; s.slab(m, A(x - .55, y1 - 2.0, z0), A(x + .55, y1, z1), .10, "mech", "-y"); s.slab(m, A(x - .85, y1 - 2.35, z0), A(x + .85, y1 - 2.0, z1), .07, "hull", "-y", tone=.2)
@@ -560,10 +641,10 @@ def hangar(s):
     # Walls: decks, windows, doors a person fits through.
     for y in (11.2, 15.2, 19.2):
         s.slab(m, A(x1 - 1.6, y - .3, z0), A(x1, y, z1), .06, "hull", "-x"); s.trimq(m, A(x1 - 1.61, y - .27, z1), A(x1 - 1.61, y - .27, z0), A(x1 - 1.61, y - .02, z0), A(x1 - 1.61, y - .02, z1), "light" if y < 12 else "step", (-1, 0, 0)); s.trimq(m, A(x1 - .06, y + .7, z1), A(x1 - .06, y + .7, z0), A(x1 - .06, y + 2.2, z0), A(x1 - .06, y + 2.2, z1), "windows", (-1, 0, 0)); [put(6, A(x1 - 1.4, y, z), (0, 1, 0), scale=(1, 1.2, 1)) for z in np.arange(z0 + 3, z1, 4.8)]
-        s.slab(m, A(x0 + 3, y - .3, z1 - 1.3), A(x1, y, z1), .06, "hull", "-z"); s.trimq(m, A(x0 + 3, y + .7, z1 - .06), A(x1, y + .7, z1 - .06), A(x1, y + (2.2 if y < 18 else 1.45), z1 - .06), A(x0 + 3, y + (2.2 if y < 18 else 1.45), z1 - .06), "windows" if y < 18 else "louvers", (0, 0, -1))
+        for a, b in ((x0 + 3, DOOR[0] - 1.7), (DOOR[1] + 1.7, x1)) if y < 12 else ((x0 + 3, x1),): s.slab(m, A(a, y - .3, z1 - 1.3), A(b, y, z1), .06, "hull", "-z"); s.trimq(m, A(a, y + .7, z1 - .06), A(b, y + .7, z1 - .06), A(b, y + (2.2 if y < 18 else 1.45), z1 - .06), A(a, y + (2.2 if y < 18 else 1.45), z1 - .06), "windows" if y < 18 else "louvers", (0, 0, -1))
         for a, b in ((x0 + 3, -9.4),): s.trimq(m, A(a, y + .7, z0 + .06), A(b, y + .7, z0 + .06), A(b, y + 1.45, z0 + .06), A(a, y + 1.45, z0 + .06), "louvers", (0, 0, 1)); s.slab(m, A(a, y - .3, z0), A(b, y, z0 + 1.0), .06, "hull", "+z")
     for i in range(7): z = z0 + 3.4 + i * 6.9; s.slab(m, A(x1 - 1.9, y0, z - .5), A(x1, y1 - 2, z + .5), .12, "mech", "-x"); put([4, 3, 9, 4, 28, 11, 4][i], A(x1 - .02, y0 + (1.35 if i in (0, 3, 6) else 2), z + 3), (-1, 0, 0))
-    for i in range(7): x = x0 + 3.5 + i * 6; s.slab(m, A(x - .5, y0, z1 - 1.6), A(x + .5, y1 - 2, z1), .12, "mech", "-z"); put([9, 4, 11, 28, 3, 4, 10][i], A(x + 3, y0 + (1.35 if i in (1, 5) else 2), z1 - .02), (0, 0, -1)); i < 4 and (s.slab(m, A(x - .5, y0, z0), A(x + .5, y1 - 2, z0 + 1.3), .12, "mech", "+z"), put([3, 9, 28, 4][i], A(x + 3, y0 + (1.35 if i == 3 else 2), z0 + .02), (0, 0, 1)))
+    for i in range(7): x = x0 + 3.5 + i * 6; s.slab(m, A(x - .5, y0 if i != 3 else DOOR[3] + 1.5, z1 - 1.6), A(x + .5, y1 - 2, z1), .12, "mech", "-z"); i in (2, 3) or put([9, 4, 11, 28, 3, 4, 10][i], A(x + 3, y0 + (1.35 if i in (1, 5) else 2), z1 - .02), (0, 0, -1)); i < 4 and (s.slab(m, A(x - .5, y0, z0), A(x + .5, y1 - 2, z0 + 1.3), .12, "mech", "+z"), put([3, 9, 28, 4][i], A(x + 3, y0 + (1.35 if i == 3 else 2), z0 + .02), (0, 0, 1)))
     # Panels between the columns, in three tiers, set at uneven depths so the walls never read as one flat sheet.
     for y, tall in ((7.3, 3.3), (11.5, 3.1), (15.5, 3.1)):
         for i in range(4):
@@ -572,7 +653,7 @@ def hangar(s):
             put(int(D.choice([13, 21, 0, 23, 2])), A(x + w * .75, y + tall * .5, z0 + .3), (0, 0, 1), scale=.6)
         for i in range(7):
             x = x0 + 4.2 + i * 6; w = 4.5 if i < 6 else 2; c = D.uniform(.35, .65); k = D.rand(3)
-            if y > 12 or i in (0, 3, 6): s.slab(m, A(x, y - .1, z1), A(x + w * c - .08, y + .55, z1 - .5), .06, "hull", "-z"); s.slab(m, A(x + w * c + .08, y - .1, z1), A(x + w, y + .55, z1 - .3 - .3 * k[0]), .06, "mech", "-z")
+            if y > 12 or i in (0, 6): s.slab(m, A(x, y - .1, z1), A(x + w * c - .08, y + .55, z1 - .5), .06, "hull", "-z"); s.slab(m, A(x + w * c + .08, y - .1, z1), A(x + w, y + .55, z1 - .3 - .3 * k[0]), .06, "mech", "-z")
         for i in range(6): z = z0 + 4.2 + i * 6.9; s.slab(m, A(x1, y - .1, z), A(x1 - .35 - .3 * D.rand(), y + .5, z + 5.6), .06, "hull", "-x")
     # The portal to the trench: a deep eight-sided frame with a line of light.
     for q in (-1, 1): s.slab(m, A(q * 7.0, y0, -4.6), A(q * 8.6, 22.6, z0 + .9), .2, "hull", "+z", tone=.7); s.slab(m, A(q * 7.0, y0 + .5, z0 + .5), A(q * 9.6, 21.8, z0 + 1.5), .15, "mech", "+z"); s.trimq(m, A(q * 6.99, y0 + 2.2, z0 + .2), A(q * 6.99, 21.4, z0 + .2), A(q * 6.99, 21.4, z0 + .45), A(q * 6.99, y0 + 2.2, z0 + .45), "light", (-q, 0, 0))
@@ -585,8 +666,8 @@ def hangar(s):
         put(27, A(x - 4.6, y0 + .5, z), (0, 1, 0), turn=pi / 2); put(13, A(x + 5.8, y0, z + 1.5), (0, 1, 0)); put(28, A(x + 7.4, y0, z), (0, 1, 0), scale=.8)
     for i in range(16):
         t = D.rand(3); x, z = -31 + 38 * t[0], z1 - 3.2 if i % 2 else 1.6
-        if i % 2 == 0 or not -26.5 < x < -15.5: put(int(D.choice([29, 28, 9, 11, 2])), A(x if i % 2 else -31 + 20 * t[0], y0, z), (0, 1, 0), scale=.8, turn=float(int(t[2] * 4)) * pi / 2)
-    furnish(s, m, x0, x1, y0, y1, z0, z1)
+        if i % 2 == 0 or not -28.5 < x < -7.4: put(int(D.choice([29, 28, 9, 11, 2])), A(x if i % 2 else -31 + 20 * t[0], y0, z), (0, 1, 0), scale=.8, turn=float(int(t[2] * 4)) * pi / 2)
+    furnish(s, m, x0, x1, y0, y1, z0, z1); gateway(s, m, *DOOR, z1, -1)
     for z in (4, 16, 28, 40): s.new(m); m.box(A(-26, y1 - 2.35, z), A(1.2, 1.8, .25), .04, slot="mech", R=np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], dtype=float)); m.part(); m.quad([A(-26.45, y1 - 2.61, z - .7), A(-25.55, y1 - 2.61, z - .7), A(-25.55, y1 - 2.61, z + .7), A(-26.45, y1 - 2.61, z + .7)], "lampgold", n=(0, -1, 0))
     return m
 
@@ -608,7 +689,7 @@ def distant():
         w = lambda z: float(half(z)) * .8 - 1.6; [m.quad([shell(a, 1., side, 0.) + A(-side * .3, .6, 0), shell(b, 1., side, 0.) + A(-side * .3, .6, 0), A(side * (w(b) - .2), 4.6, b), A(side * (w(a) - .2), 4.6, a)], "mech", n=(side, -.4, 0)) for a, b in zip(np.linspace(150, -170, 33)[:-1], np.linspace(150, -170, 33)[1:])]; [s.slab(m, A(side * 9.9, 8, a), A(side * 8, float(shell(a, 0, 1, 9.2)[1]) + .1, b), 0, "mech", "-x" if side > 0 else "+x") for a, b in zip(np.linspace(-170, -4, 5)[:-1], np.linspace(-170, -4, 5)[1:])]; e = np.vstack([shell(np.full(9, -169.6), np.linspace(0, 1, 9), side, 9.2), A(side * 9.2, 4.6, -169.6)[None]]); m.add(e, (0, 0, -1), None, [(0, i, i + 1) for i in range(1, 9)], "mech"); [(m.quad([A(side * w(a), 1, a), A(side * w(b), 1, b), A(side * w(b), 5, b), A(side * w(a), 5, a)], "mech", n=(side, 0, 0)), m.quad([A(0, 1, a), A(0, 1, b), A(side * w(b), 1, b), A(side * w(a), 1, a)], "mech", n=(0, -1, 0))) for a, b in zip(np.linspace(150, -170, 17)[:-1], np.linspace(150, -170, 17)[1:])]
         for z in np.arange(150, 204, 13.5): t0, t1 = (z - 150) / 60, (z + 13.5 - 150) / 60; s.slab(m, A(side * 7, 12.3 - 8.4 + 4 * t0, z), A(side * (20 - 7.6 * t0), 12.3 + 8.4 - 4 * t0, z + 13.4), 0, "hull", "+z", top=(1, 1))
     for lo, hi in ((A(-38, 23, -4), A(-25, 25.2, 50.2)), (A(-38.6, 5.3, -4), A(-26, 7, 50.2)), (A(-38.4, 7, 46), A(-31, 23, 50.2)), (A(-38.4, 7, -4), A(-31, 23, -2))): s.slab(m, lo, hi, 0, "hull", "-x")
-    sk = Skin(lambda z, q: shell(z, q, -1, 2.2), mid); a = np.linspace(0, 2 * pi, 12)[:-1]; pp, nn = sk.at(75 + 14 * np.cos(a) * (1 + .15 * np.sin(5 * a)), np.array([sk.find(75, 1, 14 + 7.5 * np.sin(x)) for x in a])); pp = np.vstack([pp + nn * .7, [A(-36.2, 14, 75)]]); s.new(m); m.add(pp, (-1, 0, 0), None, [(11, i, (i + 1) % 11) for i in range(11)], "void")
+    sk = Skin(lambda z, q: shell(z, q, -1, 2.2), mid); a = np.linspace(0, 2 * pi, 12)[:-1]; pp, nn = sk.at(75 + 14 * np.cos(a) * (1 + .15 * np.sin(5 * a)), np.array([sk.find(75, 1, HOLE[1] + 8 * np.sin(x)) for x in a])); pp = np.vstack([pp + nn * .7, [A(-31, HOLE[1], 75)]]); s.new(m); m.add(pp, (-1, 0, 0), None, [(11, i, (i + 1) % 11) for i in range(11)], "void")
     for side in (-1, 1):
         for z, inner in ((126, 0), (98, 0), (50, 0), (-30, 9.2), (-50, 9.2), (-90, 9.2), (-128, 9.2)): sk = Skin(lambda z, q, side=side, inner=inner: shell(z, q, side, inner), mid); loft(sk, np.array([z + .9, z - .9]), np.linspace(0, .3 if side < 0 and z == 50 else 1, 5), 1.0, "hull")
     m.quad([A(-33, 7, 46), A(-33, 7, -2), A(-33, 23, -2), A(-33, 23, 46)], "void", n=(-1, 0, 0)); s.slab(m, A(-8, 8, -170), A(8, 9, -4), 0, "mech"); s.slab(m, A(-16, 4, 149), A(16, 21, 156), 0, "mech", "+z", top=(.8, .8))
@@ -657,7 +738,7 @@ def solids():
     for z in (30., 41.): box((-30.5, 17.3, z - 1), (6.5, 19.1, z + 1)); [box((x - .8, 7, z - 1.3), (x + .8, 17.4, z + 1.3)) for x in (-29., 5.)]
     for i, (x, z) in enumerate(CRADLES): w = 2.6 if i == 0 else 4.2; box((x - 5.6, 6.7, z - w), (x + 5.5, 8.6 if i == 0 else 11.6, z + w))
     # The broken lifter, the hanging engine with its cab, the crates, the tanks.
-    box((-25.5, 6.7, 4.2), (-12.4, 10.4, 10.2)); box((-18.6, 10.8, 28.8), (-11.8, 17.4, 31.2)); box((3, 6.7, 7.8), (6.9, 10.3, 15.6)); box((-25.4, 6.7, 41.8), (-16.6, 12.6, 44.3))
+    box((-25.5, 6.7, 4.2), (-12.4, 10.4, 10.2)); box((-18.6, 10.8, 28.8), (-11.8, 17.4, 31.2)); box((3, 6.7, 7.8), (6.9, 10.3, 15.6)); box((-27.1, 6.7, 41.8), (-18.1, 12.6, 44.3))
     return out
 
 
@@ -689,6 +770,11 @@ def quiet(kit, parts):
 OPEN = "outside", "hangar", "trench"
 
 
+def thin(tree, at, g):
+    """The back of a thin sheet, with its own front no more than 12 cm behind: backs are not drawn, so the visitor sees that front and no hole."""
+    p, n, _, _ = tree.ray_cast(at + g * 1e-3, g, .12); return p is not None and n.dot(g) < 0
+
+
 def leaks(objs, label, n=60000, show=0, near=True):
     """Looks at the ship along `n` rays from each of three places (all round it, inside the hangar, inside the trench) and counts what a visitor must never see:
     the back of a face, or the sky straight through the body. Prints the shares; `show` lists the lines of code behind the worst."""
@@ -704,7 +790,7 @@ def leaks(objs, label, n=60000, show=0, near=True):
     def way_in(e, d):
         """Where the ray goes through the skin of the shell (or its place of start, for the other parts)."""
         p = e + d * np.arange(0, 400, .25)[:, None]; z = p[:, 2]; ok = (np.abs(z + 10) < 159.9) & (p[:, 1] > low_end(z)) & ((np.abs(p[:, 0]) / half(z)) ** POWER + (np.abs(p[:, 1] - MID) / np.where(p[:, 1] > MID, crown(z) - MID, low(z))) ** POWER < .97); return p[ok.argmax()] if ok.any() else e
-    low_end = lambda z: MID - low(z) * .729
+    low_end = lambda z: MID - low(z) * .729; glass = lambda w: (o := bpy.data.objects[w[0]]).data.materials[o.data.polygons[w[1]].material_index].name.startswith("glass")   # drawn from both sides
     for place in OPEN if near else OPEN[:1]:
         # Nobody floats inside a tank or a beam: an eye that sees backs on four of its six sides, or on two while it is behind the surface nearest to it, is dropped.
         e = eyes(place); keep = []
@@ -718,9 +804,9 @@ def leaks(objs, label, n=60000, show=0, near=True):
         for i in range(len(e)):
             at, nor, f, _ = tree.ray_cast(E[i], G[i])
             if at is None: through += bool(body[i]) and place == "outside"; bad = "SKY" if body[i] and place == "outside" else None; at = V(E[i])
-            else: bad = nor.dot(V(G[i])) > 1e-4 and own[f]; back += bool(bad)
+            else: bad = nor.dot(V(G[i])) > 1e-4 and not glass(own[f]) and not thin(tree, at, V(G[i])) and own[f]; back += bool(bad)
             if bad and show:
-                if bad != "SKY": o = bpy.data.objects[bad[0]]; P_, src = K_.TRACE[bad[0]]; q = o.data.polygons[bad[1]]; bad = f"{bad[0][:3]} {src[P_[q.vertices[0]]]} {o.data.materials[q.material_index].name}"
+                if bad != "SKY": o = bpy.data.objects[bad[0]]; tr = K_.TRACE.get(bad[0]); q = o.data.polygons[bad[1]]; bad = f"{bad[0][:5]} {tr[1][tr[0][q.vertices[0]]] if tr else ''} {o.data.materials[q.material_index].name}"
                 names.setdefault((place, bad), []).append((at.x, at.z, -at.y, *way_in(e[i], d[i])))
         out[place] = (back / len(e), through / len(e))
     print(f"LEAKS {label}:", ", ".join(f"{k} {len(e)} rays, back {a:.3%}, through {b:.3%}" for k, (a, b) in out.items()), flush=True)

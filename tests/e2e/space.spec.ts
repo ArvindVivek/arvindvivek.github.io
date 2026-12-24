@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-type State = { middle: number[]; arm: number; tier: string; at: number[]; speed: number; piloting: boolean; awake: string[]; top: number; firm: boolean; clear: number; water: number[] | null };
+type State = { middle: number[]; arm: number; tier: string; at: number[]; speed: number; piloting: boolean; awake: string[]; top: number; firm: boolean; clear: number; water: number[] | null; ship: number[] };
 type Stage = HTMLCanvasElement & { world: { state: State; place: (at: number[], yaw: number, pitch: number) => void } };
 const errors: string[] = [];
 const open = async (page: Page, flown = true) => {
@@ -78,6 +78,13 @@ test("every place draws, and the ship wakes when you come near", async ({ page }
 test("nothing can be flown through: the hull stops him at boost, and he stands off it by his own size", async ({ page, isMobile }) => {
   test.skip(!!isMobile, "the same code on both"); await open(page); await expect.poll(async () => (await state(page)).firm, { timeout: 40_000 }).toBe(true); await place(page, [-60, 45, -230], 0.3, -0.12); await page.keyboard.down("KeyW"); await page.keyboard.down("ShiftLeft");
   let least = 99; for (let i = 0; i < 24; i++) { await page.waitForTimeout(150); least = Math.min(least, (await state(page)).clear); } expect(least).toBeLessThan(1.3); expect(least).toBeGreaterThan(1.05); expect(errors).toEqual([]);
+});
+
+test("the Leviathan can be entered: the door opens for him and the hall leads to the reactor room", async ({ page, isMobile }) => {
+  test.skip(!!isMobile, "the same code on both"); await open(page); await expect.poll(async () => (await state(page)).firm, { timeout: 40_000 }).toBe(true);
+  // From inside the hangar, straight along the ship's own axis: in through the door at 46 m, out of the hall at 60 m.
+  const at = (x: number, y: number, z: number) => page.evaluate(([p, q]) => (document.querySelector("canvas") as unknown as { world: { inShip: (p: number[], to: number[]) => void } }).world.inShip(p, q), [[x, y, z], [x, y, z + 20]]);
+  await at(-12, 9.5, 36); await page.waitForTimeout(2200); await page.keyboard.down("KeyW"); await expect.poll(async () => (await state(page)).ship[2], { timeout: 15_000 }).toBeGreaterThan(61); await page.keyboard.up("KeyW"); expect(errors).toEqual([]);
 });
 
 test("the pool is real water: still until he drops in, then it moves, then it settles", async ({ page, isMobile }) => {
